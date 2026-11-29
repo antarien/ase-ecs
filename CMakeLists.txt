@@ -133,7 +133,12 @@ add_library(${PROJECT_NAME} STATIC
     core/ase-ecs selbst gefahren wurde: die Einheit liegt in KEINEM Tier-Zuschnitt, also hat
     dieses Tor sie nie gesehen. Eine vergessene Eintragung, keine tote Datei - der Meldetext
     sagt es selbst, und die Loeschung waere hier der Verlust des Regionstors gewesen.
+
+    ecs_app_sta_mod_ent_comp: beside the time row of a (module, schedule) pair, on the same
+    entity, how many live entities that module's systems left more and fewer than they found -
+    the measurement that names the producer before the registry reaches its 20-bit entity space.
     ]]
+    include/ase/ecs/components/app/state/ecs_app_sta_mod_ent_comp.hpp
     include/ase/ecs/components/app/state/ecs_app_sta_mod_tim_comp.hpp
     include/ase/ecs/components/app/state/ecs_app_sta_shtd_comp.hpp
     include/ase/ecs/components/app/state/ecs_app_sta_tim_comp.hpp

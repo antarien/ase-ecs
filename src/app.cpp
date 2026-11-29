@@ -40,6 +40,7 @@
 
 #include <ase/ecs/app.hpp>
 #include <ase/ecs/components/app/request/ecs_app_req_schd_comp.hpp>
+#include <ase/ecs/components/app/state/ecs_app_sta_mod_ent_comp.hpp>
 #include <ase/ecs/components/app/state/ecs_app_sta_mod_tim_comp.hpp>
 #include <ase/ecs/components/app/state/ecs_app_sta_shtd_comp.hpp>
 #include <ase/ecs/components/app/state/ecs_app_sta_tim_comp.hpp>
@@ -677,6 +678,17 @@ void App::run_schedule(Schedule schedule, float dt) {
     ase::containers::Vector<uint32_t> pass_hash;
     ase::containers::Vector<uint32_t> pass_grp;
     ase::containers::Vector<uint64_t> pass_us;
+    ase::containers::Vector<uint64_t> pass_born;
+    ase::containers::Vector<uint64_t> pass_gone;
+
+    /**
+     * ENTITY SPACE BRACKET (PLAN_ASE_VIVARIUM_PHASE_12_PERF, P1): the registry aborts once its live
+     * entities reach the 20-bit entity space, and the abort names no unit. The live count is read
+     * right before and right after every tick - the entity storage's free_list(), the live part in
+     * front of the released slots; size() is the high-water mark and never shrinks. The reads stand
+     * OUTSIDE the time bracket, so time_us measures the tick alone as before.
+     */
+    auto& live = world_.registry().storage<Registry::entity_type>();
 
     for (size_t i = 0; i < systems.size(); ++i) {
         auto& system = systems[i];
@@ -690,10 +702,14 @@ void App::run_schedule(Schedule schedule, float dt) {
         if (region_hold && gate_info != nullptr && gate_info->plane == APP_PLANE_SIM) {
             continue;  // held plane: no coverage, no work - the gate, not the system, decides
         }
+        const size_t live_begin = live.free_list();
         const int64_t sys_begin = utils::monotonic_nanos();
         system->tick(world_.registry(), dt);
         const uint64_t sys_us = static_cast<uint64_t>(
             (utils::monotonic_nanos() - sys_begin) / utils::NANOS_PER_MICRO);
+        const size_t live_end = live.free_list();
+        const uint64_t sys_born = live_end > live_begin ? static_cast<uint64_t>(live_end - live_begin) : 0u;
+        const uint64_t sys_gone = live_begin > live_end ? static_cast<uint64_t>(live_begin - live_end) : 0u;
 
         if (gate_info == nullptr) {
             continue;  // lockstep info missing (never expected) - keep ticking, skip attribution
@@ -703,6 +719,8 @@ void App::run_schedule(Schedule schedule, float dt) {
         for (size_t p = 0; p < pass_hash.size(); ++p) {
             if (pass_hash[p] == info.mod_hash) {
                 pass_us[p] += sys_us;
+                pass_born[p] += sys_born;
+                pass_gone[p] += sys_gone;
                 merged = true;
                 break;
             }
@@ -711,13 +729,18 @@ void App::run_schedule(Schedule schedule, float dt) {
             pass_hash.push_back(info.mod_hash);
             pass_grp.push_back(info.grp_id);
             pass_us.push_back(sys_us);
+            pass_born.push_back(sys_born);
+            pass_gone.push_back(sys_gone);
         }
     }
 
     /**
      * Upsert one EcsAppStaModTimComponent row per touched (module, schedule).
      * Running totals only ever grow (dlt_count/dlt_seen cursor discipline);
-     * consumers difference against their own cursors.
+     * consumers difference against their own cursors. The entity totals stand on
+     * the same row entity (EcsAppStaModEntComponent). The row-creating
+     * registry.create() below runs after every system of the pass, outside every
+     * bracket, so a row is never counted as a module's growth.
      */
     auto& registry = world_.registry();
     const uint32_t sched_id = static_cast<uint32_t>(schedule);
@@ -734,6 +757,9 @@ void App::run_schedule(Schedule schedule, float dt) {
         tim.sched_id = sched_id;
         tim.time_us += pass_us[p];
         tim.runs++;
+        auto& ent = registry.get_or_emplace<EcsAppStaModEntComponent>(row_it->second);
+        ent.born += pass_born[p];
+        ent.gone += pass_gone[p];
     }
 }
 

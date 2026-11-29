@@ -70,9 +70,14 @@
 #include <ase/ecs/app_plane.hpp>
 #include <ase/ecs/app_system_builder.hpp>
 #include <ase/ecs/app_unit.hpp>
+#include <ase/ecs/components/app/state/ecs_app_sta_mod_ent_comp.hpp>
+#include <ase/ecs/components/app/state/ecs_app_sta_mod_tim_comp.hpp>
 #include <ase/ecs/components/app/tag/ecs_app_rgn_gate_tag.hpp>
 #include <ase/ecs/system.hpp>
 
+#include <entt/core/hashed_string.hpp>
+
+#include <cstdint>
 #include <string_view>
 
 namespace ase::ecs {
@@ -114,8 +119,56 @@ struct PartsKernModule {
     void build(App& app) { app.add_system_with<PartsMoveSystem>(Schedule::Dynamics).done(); }
 };
 
+// How many entities the birth system creates per pass: data on a row, read every tick.
+struct PartsBirthOrder {
+    uint32_t per_tick = 0;
+};
+
+// Marks the entities the birth system created, so the death system finds exactly those.
+struct PartsBornTag {};
+
+// Creates per_tick entities of every PartsBirthOrder row per pass, each marked PartsBornTag.
+class PartsBirthSystem : public ecs::System {
+public:
+    const char* name() const override { return "PartsBirthSystem"; }
+
+    void tick(Registry& registry, float dt) override {
+        (void)dt;
+        for (auto [order_entity, order] : registry.view<PartsBirthOrder>().each()) {
+            (void)order_entity;
+            for (uint32_t k = 0u; k < order.per_tick; ++k) {
+                registry.emplace<PartsBornTag>(registry.create());
+            }
+        }
+    }
+};
+
+// Destroys every marked entity in one batch (EnTT destroy(first, last)), after the births of the pass.
+class PartsDeathSystem : public ecs::System {
+public:
+    const char* name() const override { return "PartsDeathSystem"; }
+
+    void tick(Registry& registry, float dt) override {
+        (void)dt;
+        auto born = registry.view<PartsBornTag>();
+        registry.destroy(born.begin(), born.end());
+    }
+};
+
+struct PartsBirthModule {
+    static constexpr const char* name() { return "ase-parts-birth"; }
+    void build(App& app) { app.add_system_with<PartsBirthSystem>(Schedule::Dynamics).done(); }
+};
+
+struct PartsDeathModule {
+    static constexpr const char* name() { return "ase-parts-death"; }
+    void build(App& app) { app.add_system_with<PartsDeathSystem>(Schedule::Conclusion).done(); }
+};
+
 static_assert(Module<PartsSimModule>);
 static_assert(Module<PartsKernModule>);
+static_assert(Module<PartsBirthModule>);
+static_assert(Module<PartsDeathModule>);
 static_assert(APP_PLANE_SIM != APP_PLANE_KERN);
 static_assert(APP_LIFE_PROCESS != APP_LIFE_HOST);
 
@@ -168,6 +221,49 @@ TEST_CASE("test_app_parts - without coverage the plane of app_plane.hpp holds SI
     registry.remove<EcsAppRgnGateTag>(gate);
     app.run_schedule(Schedule::Dynamics, 0.1f);
     CHECK(registry.get<PartsPosition>(entity).x == doctest::Approx(3.0f));
+}
+
+TEST_CASE("test_app_parts - the module rows count the live entities a unit's systems add and remove") {
+    App app;
+    app.add_module<PartsBirthModule>();
+    app.add_module<PartsDeathModule>();
+
+    Registry& registry = app.registry();
+    const auto order = registry.create();
+    registry.emplace<PartsBirthOrder>(order, 3u);
+    auto& live = registry.storage<Registry::entity_type>();
+    const size_t live_before = live.free_list();
+
+    // Five ticks: three births per Dynamics pass, all of them destroyed in the Conclusion pass.
+    for (int tick = 0; tick < 5; ++tick) {
+        app.run_schedule(Schedule::Dynamics, 0.1f);
+        app.run_schedule(Schedule::Conclusion, 0.1f);
+    }
+
+    const uint32_t birth_hash = static_cast<uint32_t>(entt::hashed_string::value("ase-parts-birth"));
+    const uint32_t death_hash = static_cast<uint32_t>(entt::hashed_string::value("ase-parts-death"));
+    uint32_t rows = 0u;
+    for (auto [row, tim, ent] : registry.view<EcsAppStaModTimComponent, EcsAppStaModEntComponent>().each()) {
+        (void)row;
+        CHECK(tim.runs == 5u);
+        if (tim.mod_hash == birth_hash) {
+            CHECK(tim.sched_id == static_cast<uint32_t>(Schedule::Dynamics));
+            CHECK(ent.born == 15u);
+            CHECK(ent.gone == 0u);
+            rows += 1u;
+        }
+        if (tim.mod_hash == death_hash) {
+            CHECK(tim.sched_id == static_cast<uint32_t>(Schedule::Conclusion));
+            CHECK(ent.born == 0u);
+            CHECK(ent.gone == 15u);
+            rows += 1u;
+        }
+    }
+    CHECK(rows == 2u);
+    // Positive control: nothing marked is left, and the live count grew by the two row entities only -
+    // the rows the App creates after a pass are no unit's growth.
+    CHECK(registry.view<PartsBornTag>().size() == 0u);
+    CHECK(live.free_list() == live_before + 2u);
 }
 
 }  // namespace ase::ecs

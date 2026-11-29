@@ -16,9 +16,11 @@
  * @module      ase-ecs
  * @layer       1 (Core)
  * @category    property/temporal/duration
+ * @usecase     usecase:100357 - run the tick loop
+ * @actor       Entity Component System (ECS)
  * @parity      server_only
  * @created     2026-02-01
- * @modified    2026-08-20
+ * @modified    2026-11-29
  * @version     00.01.13.00063 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
@@ -44,7 +46,7 @@
  * [ ] Pointer components in codegen.json components.server_only
  * [ ] Strings < 64 bytes use char[N] fixed arrays
  * [ ] Strings 64-256 bytes use appropriately sized char[N]
- * [ ] Strings > 256 bytes use registry.ctx() mit Lookup-ID?
+ * [ ] Strings > 256 bytes use registry.ctx() with lookup ID?
  * [ ] NO Entity-per-Character (strings are single attributes, not N-Items!)
  * [ ] Lookup-only strings use uint32_t hash (entt::hashed_string)
  * [ ] NO std::shared_ptr in components (use Flyweight Pattern via ctx!)
@@ -70,6 +72,10 @@ namespace ase::ecs {
  * Counter discipline (WorldCchRgnDltComponent precedent): time_us and runs are
  * running totals the writer only ever grows; consumers difference them against
  * their own cursors, so no float drift and every sample folds exactly once.
+ *
+ * The same bracket counts the live entities the module's systems leave more or
+ * fewer; those totals stand on the same row entity in EcsAppStaModEntComponent
+ * (ecs_app_sta_mod_ent_comp.hpp), keyed by the fields of this row.
  *
  * No Hub values: ase-ecs is L1 and ase-hub is an L3 module, so these rows
  * cannot be published through the Hub - consumers read them from the registry.
