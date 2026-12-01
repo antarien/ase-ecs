@@ -15,7 +15,7 @@
  * @actor       Entity Component System (ECS)
  * @created     2026-02-01
  * @modified    2026-12-01
- * @version     00.01.27.00077 [feat]
+ * @version     00.01.28.00078 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -49,6 +49,22 @@ namespace {
 // one half a pass that catches up can never grow the next pass without bound: a pass of W seconds of other work
 // ends at most at 2 W, never in the spiral of a catch-up that pays for itself.
 constexpr float KINETIC_CATCHUP_WALL_SHARE = 0.5f;
+
+// The longest substep of the fixed-step tier, in seconds (register B1378, walk point TAKT). The tick divides its real
+// span into substeps of at most this length, so a contact, a fall and a push never jump further than one substep
+// carries a body at walking and falling speed.
+constexpr float KINETIC_SUBSTEP_MAX_S = 0.05f;
+
+// The most substeps of the fixed-step tier in one tick (register B1378). The last of them takes the whole rest of
+// the span. The count bounds the wall time a slow pass spends on the bodies: a pass that steps the tier never runs
+// more than this many steps, so it never grows the next pass in the spiral of a catch-up that pays for itself
+// (P0773).
+constexpr uint32_t KINETIC_SUBSTEPS_MAX = 8u;
+
+// The shortest rest of a span that still runs as a substep of its own, in seconds. Subtracting substeps of 0.05 s
+// from a float span leaves roundings of about 1e-8 s; a rest within this bound goes with the substep before it, so
+// a span of 0.25 s runs five substeps, never a sixth of a hundred-millionth of a second.
+constexpr float KINETIC_SUBSTEP_REST_MIN_S = 0.000001f;
 
 // The longest real span one tick moves the fixed-step tier by, in seconds (B1347). The other tiers keep the frame
 // ceiling max_frame_time_; the tier that carries every body and the walking figure follows the real time of a pass
@@ -219,41 +235,34 @@ void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* u
             }
             ++tier_runs_[tier];
         } else if (config.fixed_timestep) {
-            // Physics tier: ONE STEP PER TICK OF THE REAL SPAN CLAMPED TO THE INTERVAL, THEN CATCH-UP STEPS OF THE
-            // INTERVAL, THEN ONE CLOSING STEP FOR WHAT THE WALL BUDGET LEFT (register B0967, P0773, B1347). The
-            // walking figure and every body move in this tier: with one step per tick a pass of 2 s moved them by
-            // 1/30 s, so they crept, and their pace followed the length of the pass instead of real time. The span
-            // is the real time of the tick up to KINETIC_SPAN_MAX, not the frame clamped to max_frame_time_: the
-            // clamp alone held a pass of 3 s to 0.25 s of walking. The rest of the span goes onto the tier's
-            // account; whole intervals of it run as further steps while the wall time this tier spent in the tick
-            // stays under its share of the span, so a slow pass never pays for itself with a longer one. What is
-            // still on the account then runs as ONE closing step of its whole length: the bodies cover the real
-            // span of the pass in coarser steps instead of losing it, and the account keeps less than one interval.
-            const float step = span < config.interval ? span : config.interval;
+            // Physics tier: THE REAL SPAN OF THE TICK IN SUBSTEPS (register B1378, walk point TAKT; before it B0967,
+            // P0773, B1347). The walking figure and every body move in this tier, every frame, by the real time of
+            // the frame: one step per tick of at most the interval let a pass of 2 s move them by 1/30 s, so they
+            // crept and their pace followed the length of the pass. The span is the real time of the tick up to
+            // KINETIC_SPAN_MAX, not the frame clamped to max_frame_time_: the clamp alone held a pass of 3 s to
+            // 0.25 s of walking. It is cut into substeps of at most KINETIC_SUBSTEP_MAX_S, at most
+            // KINETIC_SUBSTEPS_MAX of them, and the last takes the whole rest: a frame of 1/120 s is one substep of
+            // its own length, a frame of 0.12 s is 0.05, 0.05 and 0.02. No time goes onto an account and none is
+            // lost, so the pace of every body is the same at every frame rate, and the count bounds the wall time
+            // a slow pass spends here. Beside the count the wall budget holds (P0773): once the substeps of this tick
+            // have taken their share KINETIC_CATCHUP_WALL_SHARE of the span in wall time, the next substep is the
+            // last and takes the rest, so a pass of W seconds of other work still ends at most at 2 W.
+            float rest = span;
             const int64_t began_ns = ase::utils::monotonic_nanos();
-            for (size_t i = 0; i < config.schedule_count; ++i) {
-                run(user, config.schedules[i], step);
-            }
-            ++tier_runs_[tier];
-            accumulators_[tier] += span - step;
             const int64_t budget_ns = static_cast<int64_t>(
                 span * KINETIC_CATCHUP_WALL_SHARE * static_cast<float>(ase::utils::NANOS_PER_SECOND));
-            while (accumulators_[tier] >= config.interval &&
-                   ase::utils::monotonic_nanos() - began_ns < budget_ns) {
+            for (uint32_t substep = 0u; substep < KINETIC_SUBSTEPS_MAX && rest > 0.0f; ++substep) {
+                const bool spent = substep > 0u && ase::utils::monotonic_nanos() - began_ns >= budget_ns;
+                const bool last = substep + 1u == KINETIC_SUBSTEPS_MAX ||
+                                  rest <= KINETIC_SUBSTEP_MAX_S + KINETIC_SUBSTEP_REST_MIN_S || spent;
+                const float step = last ? rest : KINETIC_SUBSTEP_MAX_S;
                 for (size_t i = 0; i < config.schedule_count; ++i) {
-                    run(user, config.schedules[i], config.interval);
+                    run(user, config.schedules[i], step);
                 }
                 ++tier_runs_[tier];
-                accumulators_[tier] -= config.interval;
+                rest -= step;
             }
-            if (accumulators_[tier] >= config.interval) {
-                const float closing = accumulators_[tier];
-                for (size_t i = 0; i < config.schedule_count; ++i) {
-                    run(user, config.schedules[i], closing);
-                }
-                ++tier_runs_[tier];
-                accumulators_[tier] = 0.0f;
-            }
+            accumulators_[tier] = 0.0f;
         } else {
             // Variable timestep: at most one run per tick with the interval as dt; the account never keeps a
             // whole interval after a run.
