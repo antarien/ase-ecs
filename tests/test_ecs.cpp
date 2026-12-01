@@ -36,7 +36,7 @@
  * @actor       Engine Unit Test (ENGUTEST)
  * @created     2026-08-20
  * @modified    2026-12-01
- * @version     00.01.15.00065 [feat]
+ * @version     00.01.16.00066 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -64,6 +64,7 @@
 // App is where systems are registered and run - here as in the module and plugin files.
 #include <ase/ecs/app.hpp>
 #include <ase/ecs/internal/tick_scheduler.hpp>
+#include <chrono>
 // Core tag EcsDtyTag, declared in its own header.
 #include <ase/ecs/components/tag/ecs_dty_tag.hpp>
 // Layer 0: ase::math::abs carries the two float comparisons in the system case below. The
@@ -344,6 +345,50 @@ TEST_CASE("test_kinetic_catchup - a frame longer than the step moves the Kinetic
     scheduler.tick(0.01f, kinetic_tally_run, kinetic_tally_drain, &tally);
     CHECK(tally.dynamics_runs == 8u);
     CHECK(ase::math::abs(tally.dynamics_s - (7.0f / 30.0f + 0.01f)) < 0.0001f);
+}
+
+/** What a measured pass handed the Kinetic and the Frame tier, and how long each Dynamics run holds the wall. */
+struct PassTally {
+    float dynamics_s = 0.0f;
+    float reception_s = 0.0f;
+    int64_t dynamics_wall_ns = 0;
+};
+
+void pass_tally_run(void* user, Schedule schedule, float dt) {
+    auto* tally = static_cast<PassTally*>(user);
+    if (schedule == Schedule::Reception) {
+        tally->reception_s += dt;
+    }
+    if (schedule != Schedule::Dynamics) {
+        return;
+    }
+    tally->dynamics_s += dt;
+    // the test target links no ase-utils; the wall is held with the steady clock the scheduler's own clock reads
+    const auto began = std::chrono::steady_clock::now();
+    while (std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - began).count() <
+           tally->dynamics_wall_ns) {
+    }
+}
+
+TEST_CASE("test_kinetic_pass_span - a pass of the length measured on VM100 moves the Kinetic tier by its real span (B1347)") {
+    // RED-WHEN: TickScheduler::tick moves the Kinetic tier by the frame clamped to max_frame_time_ (0.25 s), or drops
+    // the account the wall budget left: a pass of 3.19 s then walks the figure 0.25 s, and the first CHECK fails.
+    internal::TickScheduler scheduler;
+    PassTally tally;
+    scheduler.tick(3.19f, pass_tally_run, kinetic_tally_drain, &tally);
+    // less than one interval of 1/30 s stays on the account for the next pass, never more
+    CHECK(tally.dynamics_s > 3.19f - 1.0f / 30.0f);
+    CHECK(tally.dynamics_s < 3.19f + 0.0001f);
+    // the Frame tier keeps the frame ceiling: only the bodies follow the real span
+    CHECK(ase::math::abs(tally.reception_s - scheduler.max_frame_time()) < 0.0001f);
+
+    // RED-WHEN: the catch-up beyond the wall budget is dropped - each Dynamics run holds the wall for 20 ms, the
+    // budget of a 0.78 s pass ends after about 20 runs, and the closing step must carry the rest of the span.
+    PassTally slow;
+    slow.dynamics_wall_ns = 20000000;
+    scheduler.reset();
+    scheduler.tick(0.78f, pass_tally_run, kinetic_tally_drain, &slow);
+    CHECK(ase::math::abs(slow.dynamics_s - 0.78f) < 0.001f);
 }
 
 }  // namespace ase::ecs

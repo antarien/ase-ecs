@@ -15,7 +15,7 @@
  * @actor       Entity Component System (ECS)
  * @created     2026-02-01
  * @modified    2026-12-01
- * @version     00.01.26.00076 [feat]
+ * @version     00.01.27.00077 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -49,6 +49,12 @@ namespace {
 // one half a pass that catches up can never grow the next pass without bound: a pass of W seconds of other work
 // ends at most at 2 W, never in the spiral of a catch-up that pays for itself.
 constexpr float KINETIC_CATCHUP_WALL_SHARE = 0.5f;
+
+// The longest real span one tick moves the fixed-step tier by, in seconds (B1347). The other tiers keep the frame
+// ceiling max_frame_time_; the tier that carries every body and the walking figure follows the real time of a pass
+// up to this bound, because passes of 0.78 to 3.19 s on VM100 moved the figure by 0.25 s each and it crept. Beyond
+// the bound (an app that lay in the background) the clock seeks, and the bodies do not walk the whole absence.
+constexpr float KINETIC_SPAN_MAX = 4.0f;
 
 }  // namespace
 
@@ -194,7 +200,9 @@ void TickScheduler::note_event_run(Schedule schedule) noexcept {
 }
 
 void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* user) {
-    // Clamp frame time
+    // The real span of this tick for the fixed-step tier, bounded by KINETIC_SPAN_MAX; every other tier and
+    // Conclusion take the frame time clamped to max_frame_time_ (B1347).
+    const float span = dt < KINETIC_SPAN_MAX ? dt : KINETIC_SPAN_MAX;
     if (dt > max_frame_time_) {
         dt = max_frame_time_;
     }
@@ -211,23 +219,25 @@ void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* u
             }
             ++tier_runs_[tier];
         } else if (config.fixed_timestep) {
-            // Physics tier: ONE STEP PER TICK OF THE FRAME TIME CLAMPED TO THE INTERVAL, THEN BOUNDED CATCH-UP
-            // STEPS OF THE INTERVAL FOR THE REST OF THE FRAME TIME (register B0967, P0773). The walking figure and
-            // every body move in this tier: with one step per tick a pass of 2 s moved them by 1/30 s, so they
-            // crept, and their pace followed the length of the pass instead of real time. The rest of a frame
-            // longer than the interval goes onto the tier's account; whole intervals of it run as further steps
-            // while the wall time this tier spent in the tick stays under its share of the frame time. Beyond
-            // that share the account is dropped below one interval and the simulation runs slower than real
-            // time, as a frame longer than max_frame_time_ already makes it: a slow frame never pays for itself.
-            const float step = dt < config.interval ? dt : config.interval;
+            // Physics tier: ONE STEP PER TICK OF THE REAL SPAN CLAMPED TO THE INTERVAL, THEN CATCH-UP STEPS OF THE
+            // INTERVAL, THEN ONE CLOSING STEP FOR WHAT THE WALL BUDGET LEFT (register B0967, P0773, B1347). The
+            // walking figure and every body move in this tier: with one step per tick a pass of 2 s moved them by
+            // 1/30 s, so they crept, and their pace followed the length of the pass instead of real time. The span
+            // is the real time of the tick up to KINETIC_SPAN_MAX, not the frame clamped to max_frame_time_: the
+            // clamp alone held a pass of 3 s to 0.25 s of walking. The rest of the span goes onto the tier's
+            // account; whole intervals of it run as further steps while the wall time this tier spent in the tick
+            // stays under its share of the span, so a slow pass never pays for itself with a longer one. What is
+            // still on the account then runs as ONE closing step of its whole length: the bodies cover the real
+            // span of the pass in coarser steps instead of losing it, and the account keeps less than one interval.
+            const float step = span < config.interval ? span : config.interval;
             const int64_t began_ns = ase::utils::monotonic_nanos();
             for (size_t i = 0; i < config.schedule_count; ++i) {
                 run(user, config.schedules[i], step);
             }
             ++tier_runs_[tier];
-            accumulators_[tier] += dt - step;
+            accumulators_[tier] += span - step;
             const int64_t budget_ns = static_cast<int64_t>(
-                dt * KINETIC_CATCHUP_WALL_SHARE * static_cast<float>(ase::utils::NANOS_PER_SECOND));
+                span * KINETIC_CATCHUP_WALL_SHARE * static_cast<float>(ase::utils::NANOS_PER_SECOND));
             while (accumulators_[tier] >= config.interval &&
                    ase::utils::monotonic_nanos() - began_ns < budget_ns) {
                 for (size_t i = 0; i < config.schedule_count; ++i) {
@@ -237,6 +247,11 @@ void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* u
                 accumulators_[tier] -= config.interval;
             }
             if (accumulators_[tier] >= config.interval) {
+                const float closing = accumulators_[tier];
+                for (size_t i = 0; i < config.schedule_count; ++i) {
+                    run(user, config.schedules[i], closing);
+                }
+                ++tier_runs_[tier];
                 accumulators_[tier] = 0.0f;
             }
         } else {
