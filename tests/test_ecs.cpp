@@ -35,8 +35,8 @@
  * @usecase     usecase:101396 - assure engine component quality
  * @actor       Engine Unit Test (ENGUTEST)
  * @created     2026-08-20
- * @modified    2026-11-30
- * @version     00.01.14.00064 [feat]
+ * @modified    2026-12-01
+ * @version     00.01.15.00065 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -63,6 +63,7 @@
 #include <ase/ecs/system.hpp>
 // App is where systems are registered and run - here as in the module and plugin files.
 #include <ase/ecs/app.hpp>
+#include <ase/ecs/internal/tick_scheduler.hpp>
 // Core tag EcsDtyTag, declared in its own header.
 #include <ase/ecs/components/tag/ecs_dty_tag.hpp>
 // Layer 0: ase::math::abs carries the two float comparisons in the system case below. The
@@ -308,6 +309,41 @@ TEST_CASE("test_destroy_batch - the range goes from every pool, small or large, 
         CHECK(reg.get<Position>(entity).y == 2.0f);
     }
     CHECK(reg.storage<EcsDtyTag>().empty());
+}
+
+/** What the tick scheduler handed the Dynamics schedule: the seconds it covered and how often it ran. */
+struct KineticTally {
+    float dynamics_s = 0.0f;
+    uint32_t dynamics_runs = 0u;
+};
+
+void kinetic_tally_run(void* user, Schedule schedule, float dt) {
+    if (schedule != Schedule::Dynamics) {
+        return;
+    }
+    auto* tally = static_cast<KineticTally*>(user);
+    tally->dynamics_s += dt;
+    tally->dynamics_runs += 1u;
+}
+
+void kinetic_tally_drain(void* user) {
+    (void)user;
+}
+
+TEST_CASE("test_kinetic_catchup - a frame longer than the step moves the Kinetic tier by the whole frame (P0773)") {
+    // RED-WHEN: TickScheduler::tick runs one Kinetic step of min(dt, 1/30 s) per tick and keeps no account;
+    // Dynamics then covers 1/30 s of the 0.25 s frame in one run, and the first two CHECKs fail.
+    internal::TickScheduler scheduler;
+    KineticTally tally;
+    // 0.25 s is max_frame_time_: one step of 1/30 s, then six catch-up steps of 1/30 s, 1/60 s stays on account
+    scheduler.tick(0.25f, kinetic_tally_run, kinetic_tally_drain, &tally);
+    CHECK(tally.dynamics_runs == 7u);
+    CHECK(ase::math::abs(tally.dynamics_s - 7.0f / 30.0f) < 0.0001f);
+    // a frame faster than the step runs exactly one step of its own length, as before: the account of 1/60 s
+    // and this 1/100 s stay under one interval
+    scheduler.tick(0.01f, kinetic_tally_run, kinetic_tally_drain, &tally);
+    CHECK(tally.dynamics_runs == 8u);
+    CHECK(ase::math::abs(tally.dynamics_s - (7.0f / 30.0f + 0.01f)) < 0.0001f);
 }
 
 }  // namespace ase::ecs
