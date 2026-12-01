@@ -35,8 +35,8 @@
  * @usecase     usecase:101396 - assure engine component quality
  * @actor       Engine Unit Test (ENGUTEST)
  * @created     2026-08-20
- * @modified    2026-11-05
- * @version     00.01.13.00063 [feat]
+ * @modified    2026-11-30
+ * @version     00.01.14.00064 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -69,6 +69,8 @@
 // engine reaches std:: arithmetic through ase-math and through nothing else, so a test spelling
 // it directly would be teaching the form it exists to pin.
 #include <ase/math/math.hpp>
+// destroy_batch, the range destroy that touches only the pools that can hold the range
+#include <ase/ecs/destroy.hpp>
 #include <type_traits>
 
 /**
@@ -256,6 +258,56 @@ TEST_CASE("test_tags - a tag-filtered view sees only tagged entities, before and
         ++dirty_count;
     });
     CHECK(dirty_count == 0);
+}
+
+// Counts the destroy signal of the entity storage, the signal the hub managers listen on.
+struct DropCount {
+    int dropped = 0;
+    void on_drop(Registry&, Entity) { ++dropped; }
+};
+
+TEST_CASE("test_destroy_batch - the range goes from every pool, small or large, and the rest stays") {
+    Registry reg;
+    DropCount drops;
+    reg.on_destroy<Entity>().connect<&DropCount::on_drop>(drops);
+
+    // Five entities to retire, every one with Position (a pool larger than the range); one also with Name
+    // and one with Velocity (pools smaller than the range); EcsDtyTag stays empty.
+    Entity doomed[5];
+    Entity kept[6];
+    for (Entity& entity : kept) {
+        entity = reg.create();
+        reg.emplace<Position>(entity, 1.0f, 2.0f, 3.0f);
+    }
+    for (Entity& entity : doomed) {
+        entity = reg.create();
+        reg.emplace<Position>(entity, 0.0f, 0.0f, 0.0f);
+    }
+    reg.emplace<Name>(doomed[2], std::string{"gone"});
+    reg.emplace<Name>(kept[1], std::string{"stays"});
+    reg.emplace<Velocity>(doomed[4], 1.0f, 0.0f, 0.0f);
+    reg.emplace<Velocity>(kept[3], 0.0f, 1.0f, 0.0f);
+    reg.storage<EcsDtyTag>();
+
+    destroy_batch(reg, doomed, doomed + 5);
+
+    // RED when: an entity of the range stays alive, or the entity storage is not erased last.
+    for (Entity entity : doomed) {
+        CHECK(!reg.valid(entity));
+    }
+    CHECK(drops.dropped == 5);
+    // RED when: the large pool keeps a retired entity (remove over the range skipped).
+    CHECK(reg.storage<Position>().size() == 6u);
+    // RED when: a small pool is walked wrong - it keeps the retired entity or loses the one that stays.
+    CHECK(reg.storage<Name>().size() == 1u);
+    CHECK(reg.get<Name>(kept[1]).value == "stays");
+    CHECK(reg.storage<Velocity>().size() == 1u);
+    CHECK(reg.all_of<Velocity>(kept[3]));
+    for (Entity entity : kept) {
+        CHECK(reg.valid(entity));
+        CHECK(reg.get<Position>(entity).y == 2.0f);
+    }
+    CHECK(reg.storage<EcsDtyTag>().empty());
 }
 
 }  // namespace ase::ecs

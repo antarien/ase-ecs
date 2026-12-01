@@ -11,8 +11,8 @@ ASE CORE BUILD CONFIGURATION
 @module      ase-ecs
 @layer       1 (Core)
 @created     2025-12-15
-@modified    2026-09-08
-@version     00.01.11.00061 [feat]
+@modified    2026-11-30
+@version     00.01.12.00062 [feat]
 
 Copyright (c) Jan Ohlmann. All rights reserved.
 Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -105,6 +105,13 @@ add_library(${PROJECT_NAME} STATIC
     include/ase/ecs/world.hpp
     include/ase/ecs/schedule.hpp
     include/ase/ecs/plugin_interface.hpp
+
+    #[[
+    HEADERS - LIFECYCLE
+    destroy.hpp carries ecs::destroy_batch, the range destroy that touches only the pools able to hold the
+    range. A file of its own, so only its callers include it and no unit of the tree recompiles for it.
+    ]]
+    include/ase/ecs/destroy.hpp
 
     #[[
     HEADERS - INTERNAL
