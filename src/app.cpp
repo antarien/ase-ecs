@@ -15,8 +15,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Component System (ECS)
  * @created     2025-12-01
- * @modified    2026-10-25
- * @version     00.01.13.00063 [feat]
+ * @modified    2026-12-02
+ * @version     00.01.13.00064 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -744,10 +744,28 @@ void App::run_schedule(Schedule schedule, float dt) {
      */
     auto& registry = world_.registry();
     const uint32_t sched_id = static_cast<uint32_t>(schedule);
+    /**
+     * A ROW IS LAID ONLY WHERE THE ENTITY SPACE HAS ROOM (ARCH_ASE_HUB section 2a, register F1582): at the entity
+     * mask of EnTT, create() aborts the process (entity_at, storage.hpp:960), measured 2026-12-02 in
+     * ase-adp-godot-prune-test, where the growing units had filled the space and this row was the create that hit
+     * the mask. Like hub::set and hub::row_create, the row is refused while the living entities stand at the mask,
+     * and what stands stays; the refused key is kept as null, so the warning names it once and the next pass with
+     * room lays it. The attribution of a pass without its row is not summed.
+     */
+    const auto alive = static_cast<uint32_t>(registry.storage<Entity>().free_list());
+    const bool room = alive < static_cast<uint32_t>(entt::entt_traits<Entity>::entity_mask);
     for (size_t p = 0; p < pass_hash.size(); ++p) {
         const uint64_t key = (static_cast<uint64_t>(pass_hash[p]) << 32) | sched_id;
         auto row_it = mod_tim_rows_.find(key);
         if (row_it == mod_tim_rows_.end() || !registry.valid(row_it->second)) {
+            if (!room) {
+                if (row_it == mod_tim_rows_.end()) {
+                    log::warn(log::WRN::CAT::CAPACITY_REACHED, "App", "mod_tim_row", static_cast<float>(alive),
+                              static_cast<float>(entt::entt_traits<Entity>::entity_mask));
+                    mod_tim_rows_[key] = Entity{entt::null};
+                }
+                continue;
+            }
             mod_tim_rows_[key] = registry.create();
             row_it = mod_tim_rows_.find(key);
         }
