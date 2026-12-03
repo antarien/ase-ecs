@@ -14,8 +14,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Component System (ECS)
  * @created     2026-02-01
- * @modified    2026-12-01
- * @version     00.01.28.00078 [feat]
+ * @modified    2026-12-03
+ * @version     00.01.28.00079 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -160,7 +160,8 @@ const Schedule DIURNAL_SCHEDULES[] = {
 static const TierConfig TIER_CONFIGS[TIER_COUNT] = {
     // Frame (~60Hz) - every tick
     {"Frame",       0.0f,       false, FRAME_SCHEDULES,       4},
-    // Kinetic (30Hz) - physics with fixed timestep
+    // Kinetic (every frame) - physics over the real span of the tick in substeps of at most
+    // KINETIC_SUBSTEP_MAX_S, at most KINETIC_SUBSTEPS_MAX; the interval is read by no branch of tick()
     {"Kinetic",     1.0f/30.0f, true,  KINETIC_SCHEDULES,     3},
     // Reactive (20Hz) - network sync
     {"Reactive",    1.0f/20.0f, false, REACTIVE_SCHEDULES,    2},
