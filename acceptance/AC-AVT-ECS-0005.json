@@ -1,0 +1,40 @@
+{
+    "id": "AC-AVT-ECS-0005",
+    "statement": "Die Kappe gegen die Todesspirale ist nur ein Netz: im Betrieb greift sie nie, und nach einem einzelnen langen Takt laeuft die Kinetik weiter nur in Schritten von 1/30 s und holt die Zeit vollstaendig nach.",
+    "origin": "Betreiberansage 2026-12-06: die ASE-Physik rechnet in festen, gleich langen Schritten von 1/30 s (33 ms); Restzeit, die fuer einen vollen Schritt nicht reicht, wird aufgehoben und im naechsten Durchgang mitgerechnet; die Bildrate darf das Physikergebnis nicht veraendern. Design: ARCH_ASE_SCHEDULE 2.1 und 6.1 (Fixed timestep loops with accumulator, Betreiber 2026-01-16). Betreiberansage 2026-12-06: kein Tausch eines Problems gegen ein anderes.",
+    "usecase": "usecase:100357 - run the tick loop",
+    "state": "active",
+    "scenario": "kinetic_cap_net",
+    "given": "ein Tick-Scheduler mit Takten von einem Schritt, dann ein Takt von outlier_s, dann recover_s Sekunden Takte von einem Schritt",
+    "when": "die Takte laufen",
+    "then": "jeder Kinetik-Lauf hat 1/30 s und nach der Erholung fehlt keine Zeit",
+    "params": {
+        "outlier_s": 0.5,
+        "recover_s": 8.0,
+        "free_dt": 0.0
+    },
+    "ranges": {
+        "outlier_s": [
+            0.034,
+            4.0
+        ]
+    },
+    "counter": {
+        "free_dt": 1.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "cap_net_error_s",
+        "bound": 0.0,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "cap_net_error_s ist die Abweichung jedes Kinetik-dt von 1/30 s und am Ende die gelieferte Zeit minus die gerechnete minus ein Schritt; Grenze 0. Der Gegentest gibt jeden Takt unveraendert an die Stufe.",
+    "sources": {
+        "params.outlier_s": "measured: VM100 2026-12-05 Durchgang max 576 ms",
+        "ranges.outlier_s": "ein Schritt bis KINETIC_SPAN_MAX 4 s",
+        "params.recover_s": "8 s: Zeit, in der Takte von einem Schritt einen Rueckstand von 4 s bei 8 Schritten je Takt nachholen",
+        "measure.bound": "Design: fester Schritt",
+        "counter.free_dt": "Gegentest: dt aus der Taktlaenge"
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "id": "AC-AVT-ECS-0002",
+    "statement": "Zeit, die fuer einen vollen Schritt nicht reicht, bleibt auf dem Konto und wird im naechsten Durchgang mitgerechnet; nach jedem Takt fehlt der Kinetik hoechstens weniger als ein Schritt der gelieferten Zeit, und keine Zeit geht verloren.",
+    "origin": "Betreiberansage 2026-12-06: die ASE-Physik rechnet in festen, gleich langen Schritten von 1/30 s (33 ms); Restzeit, die fuer einen vollen Schritt nicht reicht, wird aufgehoben und im naechsten Durchgang mitgerechnet; die Bildrate darf das Physikergebnis nicht veraendern. Design: ARCH_ASE_SCHEDULE 2.1 und 6.1 (Fixed timestep loops with accumulator, Betreiber 2026-01-16).",
+    "usecase": "usecase:100357 - run the tick loop",
+    "state": "active",
+    "scenario": "kinetic_account",
+    "given": "ein Tick-Scheduler, dem der Host Takte der Laenge tick_s liefert",
+    "when": "seconds Sekunden Takte laufen",
+    "then": "gelieferte Zeit minus gerechnete Zeit liegt nach jedem Takt unter einem Schritt",
+    "params": {
+        "tick_s": 0.332,
+        "seconds": 60.0,
+        "drop_rest": 0.0
+    },
+    "ranges": {
+        "tick_s": [
+            0.001,
+            0.5
+        ]
+    },
+    "counter": {
+        "drop_rest": 1.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "time_lost_s",
+        "bound": 1e-06,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "time_lost_s ist die gelieferte Zeit minus die von der Kinetik gerechnete Zeit minus ein Schritt, nie negativ; was darueber liegt, ist verlorene Zeit. 1e-6 s ist die Rundung von float ueber eine Minute. Der Gegentest rechnet je Takt nur ganze Schritte und wirft den Rest weg.",
+    "sources": {
+        "params.tick_s": "measured: VM100 window run 2026-12-05 22:15 (UTC-3), long_frame tick_usec p50 315 ms, p99 496 ms; PLAN_ASE_VIVARIUM_PHASE_16_TICK, section Wo die Rechenzeit eines Durchgangs liegt",
+        "ranges.tick_s": "measured: VM100 2026-12-05 Durchgaenge bis 496 ms (p99)",
+        "params.seconds": "Betreiberansage 60 s",
+        "measure.bound": "Rundung von float",
+        "counter.drop_rest": "Gegentest: Rest verworfen"
+    }
+}

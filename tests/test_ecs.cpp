@@ -35,7 +35,7 @@
  * @usecase     usecase:101396 - assure engine component quality
  * @actor       Engine Unit Test (ENGUTEST)
  * @created     2026-08-20
- * @modified    2026-12-01
+ * @modified    2026-12-06
  * @version     00.01.17.00067 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
@@ -64,7 +64,6 @@
 // App is where systems are registered and run - here as in the module and plugin files.
 #include <ase/ecs/app.hpp>
 #include <ase/ecs/internal/tick_scheduler.hpp>
-#include <chrono>
 // Core tag EcsDtyTag, declared in its own header.
 #include <ase/ecs/components/tag/ecs_dty_tag.hpp>
 // Layer 0: ase::math::abs carries the two float comparisons in the system case below. The
@@ -312,120 +311,8 @@ TEST_CASE("test_destroy_batch - the range goes from every pool, small or large, 
     CHECK(reg.storage<EcsDtyTag>().empty());
 }
 
-/** What the tick scheduler handed the Dynamics schedule: the seconds it covered and how often it ran. */
-struct KineticTally {
-    float dynamics_s = 0.0f;
-    uint32_t dynamics_runs = 0u;
-};
-
-void kinetic_tally_run(void* user, Schedule schedule, float dt) {
-    if (schedule != Schedule::Dynamics) {
-        return;
-    }
-    auto* tally = static_cast<KineticTally*>(user);
-    tally->dynamics_s += dt;
-    tally->dynamics_runs += 1u;
-}
-
-void kinetic_tally_drain(void* user) {
-    (void)user;
-}
-
-TEST_CASE("test_kinetic_catchup - a frame longer than the step moves the Kinetic tier by the whole frame (P0773)") {
-    // RED-WHEN: TickScheduler::tick runs one Kinetic step of min(dt, 1/30 s) per tick, or keeps part of the frame on
-    // an account; Dynamics then covers less than the 0.25 s frame, and the first two CHECKs fail.
-    internal::TickScheduler scheduler;
-    KineticTally tally;
-    // 0.25 s is max_frame_time_: five substeps of 0.05 s cover it whole, nothing stays on an account
-    scheduler.tick(0.25f, kinetic_tally_run, kinetic_tally_drain, &tally);
-    CHECK(tally.dynamics_runs == 5u);
-    CHECK(ase::math::abs(tally.dynamics_s - 0.25f) < 0.0001f);
-    // a frame shorter than a substep runs exactly one step of its own length
-    scheduler.tick(0.01f, kinetic_tally_run, kinetic_tally_drain, &tally);
-    CHECK(tally.dynamics_runs == 6u);
-    CHECK(ase::math::abs(tally.dynamics_s - 0.26f) < 0.0001f);
-}
-
-/** What a measured pass handed the Kinetic and the Frame tier, and how long each Dynamics run holds the wall. */
-struct PassTally {
-    float dynamics_s = 0.0f;
-    float reception_s = 0.0f;
-    int64_t dynamics_wall_ns = 0;
-};
-
-void pass_tally_run(void* user, Schedule schedule, float dt) {
-    auto* tally = static_cast<PassTally*>(user);
-    if (schedule == Schedule::Reception) {
-        tally->reception_s += dt;
-    }
-    if (schedule != Schedule::Dynamics) {
-        return;
-    }
-    tally->dynamics_s += dt;
-    // the test target links no ase-utils; the wall is held with the steady clock the scheduler's own clock reads
-    const auto began = std::chrono::steady_clock::now();
-    while (std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - began).count() <
-           tally->dynamics_wall_ns) {
-    }
-}
-
-TEST_CASE("test_kinetic_pass_span - a pass of the length measured on VM100 moves the Kinetic tier by its real span (B1347)") {
-    // RED-WHEN: TickScheduler::tick moves the Kinetic tier by the frame clamped to max_frame_time_ (0.25 s), or drops
-    // the account the wall budget left: a pass of 3.19 s then walks the figure 0.25 s, and the first CHECK fails.
-    internal::TickScheduler scheduler;
-    PassTally tally;
-    scheduler.tick(3.19f, pass_tally_run, kinetic_tally_drain, &tally);
-    // the eighth substep takes the whole rest of the span: the pass moves the tier by all of it
-    CHECK(ase::math::abs(tally.dynamics_s - 3.19f) < 0.0001f);
-    // the Frame tier keeps the frame ceiling: only the bodies follow the real span
-    CHECK(ase::math::abs(tally.reception_s - scheduler.max_frame_time()) < 0.0001f);
-
-    // RED-WHEN: the rest beyond the wall budget is dropped - each Dynamics run holds the wall for 200 ms, the budget
-    // of a 0.78 s pass (0.39 s) ends after two runs, and the third substep must carry the rest of the span.
-    PassTally slow;
-    slow.dynamics_wall_ns = 200000000;
-    scheduler.reset();
-    scheduler.tick(0.78f, pass_tally_run, kinetic_tally_drain, &slow);
-    CHECK(ase::math::abs(slow.dynamics_s - 0.78f) < 0.001f);
-}
-
-/** The substeps the tick scheduler handed the Dynamics schedule: how many, the longest and the last. */
-struct SubstepTally {
-    uint32_t runs = 0u;
-    float longest_s = 0.0f;
-    float last_s = 0.0f;
-};
-
-void substep_tally_run(void* user, Schedule schedule, float dt) {
-    if (schedule != Schedule::Dynamics) {
-        return;
-    }
-    auto* tally = static_cast<SubstepTally*>(user);
-    tally->runs += 1u;
-    tally->longest_s = ase::math::max(tally->longest_s, dt);
-    tally->last_s = dt;
-}
-
-TEST_CASE("test_kinetic_substeps - a frame runs in substeps of at most 0.05 s, at most eight, the last takes the rest (B1378)") {
-    // RED-WHEN: TickScheduler::tick runs the Kinetic tier in steps of the interval 1/30 s, in one step of the whole
-    // frame, or in more than eight substeps: the walking figure then moves by another pace at another frame rate.
-    internal::TickScheduler scheduler;
-    // a frame of 0.12 s: 0.05, 0.05 and the rest 0.02
-    SubstepTally cut;
-    scheduler.tick(0.12f, substep_tally_run, kinetic_tally_drain, &cut);
-    CHECK(cut.runs == 3u);
-    CHECK(ase::math::abs(cut.longest_s - 0.05f) < 0.0001f);
-    CHECK(ase::math::abs(cut.last_s - 0.02f) < 0.0001f);
-    // a frame of 1/120 s: one substep of its own length
-    SubstepTally fast;
-    scheduler.tick(1.0f / 120.0f, substep_tally_run, kinetic_tally_drain, &fast);
-    CHECK(fast.runs == 1u);
-    CHECK(ase::math::abs(fast.last_s - 1.0f / 120.0f) < 0.00001f);
-    // a frame of 1 s: seven substeps of 0.05 s and the eighth with the rest of 0.65 s
-    SubstepTally long_frame;
-    scheduler.tick(1.0f, substep_tally_run, kinetic_tally_drain, &long_frame);
-    CHECK(long_frame.runs == 8u);
-    CHECK(ase::math::abs(long_frame.last_s - 0.65f) < 0.0001f);
-}
+// The Kinetic tier, its fixed step, its account and the slow tiers are judged by the acceptance criteria of
+// core/ase-ecs/acceptance/ in test_ecs_acceptance.cpp (PLAN_ASE_VIVARIUM_PHASE_16_TICK, T.1). The three cases that
+// stood here (catch-up, pass span, substeps) judged the variable rest step and the dropped slow-tier account as correct.
 
 }  // namespace ase::ecs

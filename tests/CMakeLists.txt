@@ -132,3 +132,38 @@ add_test(NAME ase-ecs-app-parts-test COMMAND ase-ecs-app-parts-test)
 set_target_properties(ase-ecs-app-parts-test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
+
+#[[
+THE ACCEPTANCE PROGRAM OF THE TICK SCHEDULER (PLAN_ASE_VIVARIUM_PHASE_16_TICK, T.1; usecase:100357 - run the
+tick loop). ase-ecs-acceptance-test reads every criterion of core/ase-ecs/acceptance/, drives the real
+internal::TickScheduler through the scenario it names, judges the trace, runs its counter probe and the
+RapidCheck draws, and writes core/ase-ecs/acceptance/verdict/verdict.json for the gate. It replaces the three
+Kinetic cases of test_ecs.cpp (catch-up, pass span, substeps), which judged the variable rest step as correct.
+One source, so the target-wide DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN holds one main(). The folder and the build
+reach the program as compile definitions, the form of ase-physics-acceptance-test.
+]]
+add_executable(ase-ecs-acceptance-test
+    test_ecs_acceptance.cpp
+)
+
+target_compile_definitions(ase-ecs-acceptance-test
+    PRIVATE
+        DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+        ASE_ECS_ACCEPTANCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../acceptance"
+        ASE_ACCEPTANCE_BUILD="${CMAKE_BINARY_DIR}"   # the build the verdict came from (acceptance_verdict.hpp)
+)
+
+target_compile_features(ase-ecs-acceptance-test PRIVATE cxx_std_20)
+
+target_link_libraries(ase-ecs-acceptance-test
+    PRIVATE
+        ase::ecs
+        ase::tests-acceptance   # the criterion loader, the measures, RapidCheck
+        doctest::doctest
+)
+
+add_test(NAME ase-ecs-acceptance-test COMMAND ase-ecs-acceptance-test)
+
+set_target_properties(ase-ecs-acceptance-test PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
