@@ -162,7 +162,11 @@ target_link_libraries(ase-ecs-acceptance-test
         doctest::doctest
 )
 
-add_test(NAME ase-ecs-acceptance-test COMMAND ase-ecs-acceptance-test)
+# THE UNIT HOOK RUNS THIS PROGRAM, NEVER CTEST (operator 2026-12-06: acceptance criteria run through the hooks
+# at the write and are no step of the app build). tools/ase-forge/ase-harness/lib/unit_acceptance.py builds this
+# target alone after a write into its unit or its closure, runs it within ASE_ACCEPTANCE_DEADLINE_S and keeps the
+# run record of its verdict (ARCH_ASE_AUT, section Der Hook-Lauf).
+set_target_properties(ase-ecs-acceptance-test PROPERTIES EXCLUDE_FROM_ALL ON ASE_ACCEPTANCE_DEADLINE_S 600)
 
 set_target_properties(ase-ecs-acceptance-test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"

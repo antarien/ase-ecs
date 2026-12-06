@@ -6,7 +6,10 @@
  * @description PLAN_ASE_TICK, points T.0 and T.1. Every scenario drives the real
  *              internal::TickScheduler with the tick lengths its criterion names and records what the scheduler
  *              hands the schedules; no scenario hands a schedule a dt of its own, except the counter probe that
- *              shows the measure can see the fault it judges.
+ *              shows the measure can see the fault it judges. AC-AVT-ECS-0008 reads the counters the real
+ *              scheduler keeps for its net (cap_hits(), span_dropped_s()), 2026-12-06. AC-AVT-ECS-0009 ticks a real
+ *              App beside an independent witness TickScheduler and judges the state the App hands upward after
+ *              every tick (PLAN_ASE_TICK T.4 point 4); while the App hands nothing, every tick counts as 1.
  *
  * @module      ase-ecs
  * @layer       2 (ECS)
@@ -16,14 +19,18 @@
  * @actor       Entity Registry Steward (ENTIREGSTE)
  * @created     2026-12-06
  * @modified    2026-12-06
- * @version     00.00.01.00001 [feat]
+ * @version     00.00.01.00003 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
  * SPDX-License-Identifier: LicenseRef-ASE-LIC
  */
 
+#include <ase/ecs/app_unit.hpp>
 #include <ase/ecs/internal/tick_scheduler.hpp>
+// The state the App hands upward after every tick (PLAN_ASE_TICK T.4 point 4, AC-AVT-ECS-0009).
+#include <ase/ecs/components/app/state/ecs_app_sta_net_comp.hpp>
+#include <ase/ecs/components/app/state/ecs_app_sta_tick_comp.hpp>
 #include <ase/tests/acceptance_criterion.hpp>
 #include <ase/tests/acceptance_measure.hpp>
 #include <ase/tests/acceptance_outcome.hpp>
@@ -274,6 +281,96 @@ acc::Trace kinetic_cap_net(const std::vector<acc::Param>& params) {
     return trace;
 }
 
+/**
+ * AC-AVT-ECS-0008: the net of the Kinetic account, read from the counters the real scheduler keeps for it
+ * (TickScheduler::cap_hits(), ticks in which KINETIC_STEPS_MAX held whole steps back, and span_dropped_s(), the time
+ * beyond KINETIC_SPAN_MAX the account did not hold). Ticks of one step as the budget of a pass allows, one tick of
+ * outlier_s with an empty account, then ticks of one step again. net_hits after every tick is cap_hits() plus 1 once
+ * span_dropped_s() is above 0. The counter probe hands one tick of outlier_s above KINETIC_SPAN_MAX, the span the
+ * account cannot hold. No scenario names KINETIC_STEPS_MAX or KINETIC_SPAN_MAX: the scheduler counts, the
+ * scenario only reads.
+ */
+acc::Trace kinetic_net_hits(const std::vector<acc::Param>& params) {
+    acc::Trace trace;
+    trace.dt = static_cast<float>(DESIGN_STEP_S);
+    const float outlier_s = required(params, "outlier_s");
+    const float recover_s = required(params, "recover_s");
+    if (!(outlier_s > 0.0f) || !(recover_s > 0.0f)) {
+        return trace;
+    }
+    ase::ecs::internal::TickScheduler scheduler;
+    Tape tape;
+    const float step = static_cast<float>(DESIGN_STEP_S);
+    const auto record_net = [&]() {
+        const double hits = static_cast<double>(scheduler.cap_hits()) + (scheduler.span_dropped_s() > 0.0 ? 1.0 : 0.0);
+        acc::record(trace, "net_hits", static_cast<float>(hits));
+    };
+    for (int i = 0; i < 30; ++i) {
+        tick_once(scheduler, tape, step, false);
+        record_net();
+    }
+    tick_once(scheduler, tape, outlier_s, false);
+    record_net();
+    for (double elapsed = 0.0; elapsed < recover_s; elapsed += step) {
+        tick_once(scheduler, tape, step, false);
+        record_net();
+    }
+    return trace;
+}
+
+/**
+ * AC-AVT-ECS-0009: the state of the Kinetic tier and of its net the App hands upward after every tick, judged against
+ * a witness: an independent TickScheduler that gets the same ticks and computes the same state on its own. ticks
+ * ticks of pass_s, one tick of outlier_s, ticks ticks of pass_s again. publish_diff after every tick is the largest
+ * deviation over simulated time, account, steps of the last tick, cap_hits and span_dropped_s; a missing published
+ * state counts 1. The counter probe gives the witness lead_ticks ticks of pass_s ahead, so the App's state is one
+ * tick behind.
+ */
+acc::Trace app_tick_published(const std::vector<acc::Param>& params) {
+    acc::Trace trace;
+    trace.dt = static_cast<float>(DESIGN_STEP_S);
+    const float pass_s = required(params, "pass_s");
+    const float outlier_s = required(params, "outlier_s");
+    const float ticks = required(params, "ticks");
+    const float lead_ticks = acc::param_of(params, "lead_ticks");
+    if (!(pass_s > 0.0f) || !(outlier_s > 0.0f) || !(ticks > 0.0f)) {
+        return trace;
+    }
+    ase::ecs::App app;
+    ase::ecs::internal::TickScheduler witness;
+    Tape tape;
+    for (int i = 0; i < static_cast<int>(lead_ticks); ++i) {
+        witness.tick(pass_s, tape_run, tape_drain, &tape);
+    }
+    const auto tick_both = [&](float span) {
+        app.tick(span);
+        witness.tick(span, tape_run, tape_drain, &tape);
+        double diff = 1.0;  // no published state at all counts 1
+        auto& registry = app.registry();
+        auto tick_view = registry.view<ase::ecs::EcsAppStaTickComponent>();
+        auto net_view = registry.view<ase::ecs::EcsAppStaNetComponent>();
+        if (tick_view.begin() != tick_view.end() && net_view.begin() != net_view.end()) {
+            const auto& state = tick_view.get<ase::ecs::EcsAppStaTickComponent>(*tick_view.begin());
+            const auto& net = net_view.get<ase::ecs::EcsAppStaNetComponent>(*net_view.begin());
+            diff = std::fabs(state.kinetic_time_s - witness.kinetic_time_s());
+            diff = std::max(diff, std::fabs(state.kinetic_account_s - witness.kinetic_account_s()));
+            diff = std::max(diff, std::fabs(static_cast<double>(state.kinetic_last_steps) -
+                                            static_cast<double>(witness.kinetic_last_steps())));
+            diff = std::max(diff,
+                            std::fabs(static_cast<double>(net.cap_hits) - static_cast<double>(witness.cap_hits())));
+            diff = std::max(diff, std::fabs(net.span_dropped_s - witness.span_dropped_s()));
+        }
+        acc::record(trace, "publish_diff", static_cast<float>(diff));
+    };
+    for (int i = 0; i < static_cast<int>(ticks); ++i) {
+        tick_both(pass_s);
+    }
+    tick_both(outlier_s);
+    for (int i = 0; i < static_cast<int>(ticks); ++i) {
+        tick_both(pass_s);
+    }
+    return trace;
+}
 
 acc::Scenario scenario_named(const std::string& name) {
     if (name == "kinetic_step_fixed") return kinetic_step_fixed;
@@ -281,6 +378,8 @@ acc::Scenario scenario_named(const std::string& name) {
     if (name == "kinetic_partition") return kinetic_partition;
     if (name == "slow_tier_runs") return slow_tier_runs;
     if (name == "kinetic_cap_net") return kinetic_cap_net;
+    if (name == "kinetic_net_hits") return kinetic_net_hits;
+    if (name == "app_tick_published") return app_tick_published;
     return {};
 }
 

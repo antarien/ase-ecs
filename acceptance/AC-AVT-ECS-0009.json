@@ -1,0 +1,50 @@
+{
+    "id": "AC-AVT-ECS-0009",
+    "statement": "Die App reicht nach jedem Takt den Zustand der Kinetik und ihres Netzes nach oben, so wie ihr Tick-Scheduler ihn zaehlt: simulierte Zeit des letzten festen Schritts (kinetic_time_s), Konto, Schritte des letzten Takts, cap_hits() und span_dropped_s(); ein einbettender Host (Embedded Kernel, Godot-Host) liest sie dort, ohne einen eigenen Zaehler zu fuehren.",
+    "origin": "PLAN_ASE_TICK T.4 Punkt 4 (Betreiber 2026-12-06): TickScheduler::cap_hits() und span_dropped_s() werden durch App, KernelEmbeddedHost und GodotHostResourceManager durchgereicht; AC-AVT-KERNEL-0005 liest den Zaehler selbst statt seiner Bedingung (Befund Punkt 17). T.4 Punkt 3: die Uebergabe traegt die simulierte Zeit TickScheduler::kinetic_time_s.",
+    "usecase": "usecase:100357 - run the tick loop",
+    "state": "active",
+    "phase": "red_first",
+    "plan": "PLAN_ASE_TICK T.4",
+    "scenario": "app_tick_published",
+    "given": "eine App ohne Einheiten und ein unabhaengiger Tick-Scheduler als Zeuge, der denselben Zustand selbst rechnet",
+    "when": "beide bekommen dieselben Takte: ticks Takte von pass_s, ein Takt von outlier_s, wieder ticks Takte von pass_s",
+    "then": "nach jedem Takt stimmt der Zustand, den die App nach oben reicht, bitgleich mit dem Zeugen ueberein; fehlt er, zaehlt der Takt als Abweichung 1",
+    "params": {
+        "pass_s": 0.332,
+        "outlier_s": 6.0,
+        "ticks": 30.0,
+        "lead_ticks": 0.0
+    },
+    "ranges": {
+        "pass_s": [
+            0.0333,
+            0.5
+        ],
+        "outlier_s": [
+            0.034,
+            8.0
+        ]
+    },
+    "counter": {
+        "lead_ticks": 1.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "publish_diff",
+        "bound": 0.0,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "publish_diff ist nach jedem Takt die groesste Abweichung zwischen dem Zustand, den die App nach oben reicht, und dem Zeugen ueber die Felder simulierte Zeit, Konto, Schritte des letzten Takts, cap_hits und span_dropped_s; ein fehlender Zustand zaehlt 1. Grenze 0: dieselbe Arithmetik auf denselben Takten gibt dieselben Werte, jede Abweichung ist ein Fehler des Durchreichens. Der nominale Takt von outlier_s liegt ueber KINETIC_SPAN_MAX, damit span_dropped_s des Zeugen ueber 0 steigt und das Durchreichen dieses Zaehlers geprueft wird. Der Gegentest gibt dem Zeugen lead_ticks Takte von pass_s Vorsprung: der Zustand der App liegt dann einen Takt zurueck, das Signal muss ueber 0 steigen.",
+    "sources": {
+        "params.pass_s": "Median eines Durchgangs des Host-Threads auf VM100, PLAN_ASE_TICK Befund 2026-12-05 Punkt 4 (332 ms)",
+        "ranges.pass_s": "ein Schritt bis 0,5 s, die Spanne der gemessenen Durchgaenge auf VM100 (PLAN_ASE_TICK T.6 Punkt 4)",
+        "params.outlier_s": "Takt ueber KINETIC_SPAN_MAX 4 s wie der Gegentest von AC-AVT-ECS-0008, Rueckkehr aus dem Hintergrund (ARCH_ASE_KERNEL_EMBEDDED Time without Pause)",
+        "ranges.outlier_s": "ein Schritt bis 8 s: unter und ueber der Grenze des Kontos",
+        "params.ticks": "eine Sekunde Durchgaenge vor und nach dem Ausreisser",
+        "params.lead_ticks": "nominal kein Vorsprung: App und Zeuge bekommen dieselben Takte",
+        "measure.bound": "PLAN_ASE_TICK T.4 Punkt 4: durchgereicht, nicht nachgebildet",
+        "counter.lead_ticks": "Gegentest: der Zeuge ist einen Takt voraus, der Zustand der App liegt zurueck"
+    }
+}

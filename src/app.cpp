@@ -15,8 +15,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Component System (ECS)
  * @created     2025-12-01
- * @modified    2026-12-02
- * @version     00.01.13.00064 [feat]
+ * @modified    2026-12-06
+ * @version     00.01.13.00065 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -42,7 +42,9 @@
 #include <ase/ecs/components/app/request/ecs_app_req_schd_comp.hpp>
 #include <ase/ecs/components/app/state/ecs_app_sta_mod_ent_comp.hpp>
 #include <ase/ecs/components/app/state/ecs_app_sta_mod_tim_comp.hpp>
+#include <ase/ecs/components/app/state/ecs_app_sta_net_comp.hpp>
 #include <ase/ecs/components/app/state/ecs_app_sta_shtd_comp.hpp>
+#include <ase/ecs/components/app/state/ecs_app_sta_tick_comp.hpp>
 #include <ase/ecs/components/app/state/ecs_app_sta_tim_comp.hpp>
 #include <ase/ecs/components/app/tag/ecs_app_quit_req_tag.hpp>
 #include <ase/ecs/components/app/tag/ecs_app_rgn_gate_tag.hpp>
@@ -535,6 +537,23 @@ void App::tick(float dt) {
     // App goes through them as the opaque user pointer and is recovered at the other end, the
     // same way as everywhere else in the tree.
     tick_scheduler_->tick(dt, &App::schedule_trampoline, &App::event_trampoline, this);
+
+    /**
+     * THE STATE OF THE KINETIC TIER GOES UPWARD AFTER EVERY TICK (PLAN_ASE_TICK T.4 point 4, AC-AVT-ECS-0009). The
+     * tick scheduler is private to the App; its clock and the counters of its net go into two singletons, the same
+     * seam as EcsAppStaTimComponent, so an embedding host reads them itself and keeps no counter of its own: the
+     * handover stamps each finished state with kinetic_time_s, AC-AVT-KERNEL-0005 reads cap_hits.
+     */
+    auto tick_view = registry.view<EcsAppStaTickComponent>();
+    const Entity tick_entity = (tick_view.begin() != tick_view.end()) ? *tick_view.begin() : registry.create();
+    auto& clock = registry.get_or_emplace<EcsAppStaTickComponent>(tick_entity);
+    clock.kinetic_time_s = tick_scheduler_->kinetic_time_s();
+    clock.kinetic_account_s = tick_scheduler_->kinetic_account_s();
+    clock.kinetic_last_steps = tick_scheduler_->kinetic_last_steps();
+    clock.ticks++;
+    auto& net = registry.get_or_emplace<EcsAppStaNetComponent>(tick_entity);
+    net.cap_hits = tick_scheduler_->cap_hits();
+    net.span_dropped_s = tick_scheduler_->span_dropped_s();
 }
 
 void App::run() {

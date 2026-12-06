@@ -35,7 +35,7 @@
     "sources": {
         "params.outlier_s": "measured: VM100 2026-12-05 Durchgang max 576 ms",
         "ranges.outlier_s": "ein Schritt bis KINETIC_SPAN_MAX 4 s",
-        "params.recover_s": "8 s: Zeit, in der Takte von einem Schritt einen Rueckstand von 4 s bei 8 Schritten je Takt nachholen",
+        "params.recover_s": "8 s: Takte von einem Schritt nach dem Ausreisser; die Zeit des Ausreissers laeuft in seinem Takt (bis 119 ganze Schritte), nichts bleibt zurueck",
         "measure.bound": "Design: fester Schritt",
         "counter.free_dt": "Gegentest: dt aus der Taktlaenge"
     }

@@ -1,0 +1,41 @@
+{
+    "id": "AC-AVT-ECS-0008",
+    "statement": "Die Kappe gegen die Todesspirale greift im Betrieb nie: der Scheduler haelt in keinem Takt ganze Schritte zurueck (cap_hits() bleibt 0) und verwirft keine Zeit ueber der Grenze des Kontos (span_dropped_s() bleibt 0), weder bei Takten von einem Schritt noch bei einem einzelnen Takt bis zur Spanngrenze KINETIC_SPAN_MAX von 4 s mit leerem Konto.",
+    "origin": "Betreiberansage 2026-12-06: die ASE-Physik rechnet in festen, gleich langen Schritten von 1/30 s (33 ms); Restzeit, die fuer einen vollen Schritt nicht reicht, wird aufgehoben und im naechsten Durchgang mitgerechnet; die Bildrate darf das Physikergebnis nicht veraendern. Design: ARCH_ASE_SCHEDULE 2.1 und 6.1 (Fixed timestep loops with accumulator, Betreiber 2026-01-16). Betreiberansage 2026-12-06: kein Tausch eines Problems gegen ein anderes.",
+    "usecase": "usecase:100357 - run the tick loop",
+    "state": "active",
+    "phase": "red_first",
+    "plan": "PLAN_ASE_TICK T.1",
+    "scenario": "kinetic_net_hits",
+    "given": "ein Tick-Scheduler mit Takten von einem Schritt, dann ein Takt von outlier_s bei leerem Konto, dann recover_s Sekunden Takte von einem Schritt",
+    "when": "die Takte laufen",
+    "then": "nach jedem Takt ist cap_hits() des Schedulers 0 und span_dropped_s() 0",
+    "params": {
+        "outlier_s": 4.0,
+        "recover_s": 8.0
+    },
+    "ranges": {
+        "outlier_s": [
+            0.034,
+            4.0
+        ]
+    },
+    "counter": {
+        "outlier_s": 6.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "net_hits",
+        "bound": 0.0,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "net_hits ist nach jedem Takt cap_hits() des echten Schedulers (Takte, in denen die Kappe KINETIC_STEPS_MAX ganze Schritte zurueckhielt) plus 1, sobald span_dropped_s() ueber 0 liegt (Zeit ueber der Grenze des Kontos, die es nicht hielt); Grenze 0. Der nominale Fall ist der Grenzfall: ein einzelner Takt von genau 4 s bei leerem Konto rechnet die ganzen Schritte, die in 4 s liegen (119 von 1/30 s = 0.033333335 s), laesst weniger als einen Schritt auf dem Konto und verwirft nichts; KERNEL-0003 und ECS-0005 belegen dazu, dass keine Zeit verloren geht. Der Gegentest gibt einen Takt von 6 s, laenger als das Konto haelt: span_dropped_s() steigt, das Signal wird 1, das Kriterium muss rot werden. Die Kappe KINETIC_STEPS_MAX (120) liegt ueber den 119 ganzen Schritten, die KINETIC_SPAN_MAX halten kann; cap_hits() allein kann deshalb mit den heutigen Konstanten nicht steigen, span_dropped_s() ist das Signal, das der Gegentest hebt.",
+    "sources": {
+        "params.outlier_s": "Grenzfall: KINETIC_SPAN_MAX 4 s, ARCH_ASE_KERNEL_EMBEDDED Time without Pause (Rueckkehr aus dem Hintergrund)",
+        "ranges.outlier_s": "ein Schritt bis KINETIC_SPAN_MAX 4 s",
+        "params.recover_s": "8 s Takte von einem Schritt nach dem Ausreisser",
+        "measure.bound": "PLAN_ASE_TICK T.2: Kappe nur Netz, cap_hits 0",
+        "counter.outlier_s": "Gegentest: ein Takt von 6 s, ueber der Grenze des Kontos"
+    }
+}

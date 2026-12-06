@@ -1,0 +1,56 @@
+#pragma once
+
+/**
+ * ASE ECS COMPONENT
+ *
+ * @file        ecs_app_sta_tick_comp.hpp
+ * @brief       Clock of the Kinetic tier after the last tick (singleton)
+ * @description Carries what the tick scheduler knows about the clock of the Kinetic tier after each tick: the
+ *              simulated time of its last fixed step, the time left on its account, the fixed steps of the last tick
+ *              and the number of ticks. Written by App at the end of every tick, read by the embedding host for the
+ *              handover to the drawing and for its measurement (PLAN_ASE_TICK T.4 points 3 and 4).
+ *
+ * @module      ase-ecs
+ * @layer       1 (Core)
+ * @category    property/temporal/schedule/timing
+ * @parity      server_only
+ * @design      DSGN_016
+ * @usecase     usecase:100357 - run the tick loop
+ * @created     2026-12-06
+ * @modified    2026-12-06
+ * @version     00.01.13.00064 [feat]
+ *
+ * Copyright (c) Jan Ohlmann. All rights reserved.
+ * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
+ * SPDX-License-Identifier: LicenseRef-ASE-LIC
+ *
+ * ECS COMPONENT COMPLIANCE
+ *
+ * [ ] DATA fields ONLY - No methods
+ * [ ] NO .cpp file - Header-only
+ * [ ] Zero-initialized fields
+ * [ ] Single responsibility
+ */
+
+#include <cstdint>
+
+namespace ase::ecs {
+
+/**
+ * EcsAppStaTickComponent - Clock of the Kinetic tier after the last tick (Singleton)
+ *
+ * The tick scheduler is private to App; App writes its readings into this singleton once per tick, the same seam
+ * as EcsAppStaTimComponent, running upward only. No Hub values: ase-ecs is L1 and ase-hub is an L3 module, so the
+ * readers hold this component directly. The net of the account stands in EcsAppStaNetComponent.
+ *
+ * kinetic_time_s is the number of fixed steps since the App was built times 1/30 s; two runs are compared at the
+ * same value (PLAN_ASE_TICK T.6), and the handover stamps each finished state with it (T.4 point 3).
+ */
+struct EcsAppStaTickComponent {
+    double kinetic_time_s = 0.0;      // simulated time after the last fixed step of the Kinetic tier (s)
+    double kinetic_account_s = 0.0;   // time left on the Kinetic account after the tick (s)
+    uint64_t ticks = 0;               // ticks since the App was built (sample cursor for readers)
+    uint32_t kinetic_last_steps = 0;  // fixed steps the Kinetic tier ran in the last tick
+};
+
+}  // namespace ase::ecs
