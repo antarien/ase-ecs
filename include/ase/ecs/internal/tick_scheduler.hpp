@@ -16,8 +16,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Component System (ECS)
  * @created     2026-02-01
- * @modified    2026-10-25
- * @version     00.01.13.00063 [feat]
+ * @modified    2026-12-06
+ * @version     00.01.14.00064 [fix]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -59,7 +59,7 @@ namespace ase::ecs::internal {
 struct TierConfig {
     const char* name;           // Tier name (e.g., "Frame", "Kinetic")
     float interval;             // Interval in seconds (0 = every frame)
-    bool fixed_timestep;        // Physics tier: one step per tick, frame time clamped to interval
+    bool fixed_timestep;        // Physics tier: fixed steps of exactly interval with an account (PLAN_ASE_TICK T.2)
     const Schedule* schedules;  // Array of schedules in this tier
     size_t schedule_count;      // Number of schedules
 };
@@ -176,8 +176,8 @@ public:
      *
      * Counted where the tier runs, never derived from time: every schedule of a tier runs
      * exactly when its tier runs, so the count of the tier is the count of each of its
-     * schedules, and the physics tier runs - and counts - exactly once per tick, its step the frame
-     * time clamped to its interval (B0967). Conclusion runs once at the end of every tick. A game-time schedule counts each
+     * schedules, and the physics tier runs - and counts - once per fixed step of 1/30 s, as often per tick as
+     * the number of whole fixed steps on its account (PLAN_ASE_TICK T.2). Conclusion runs once at the end of every tick. A game-time schedule counts each
      * run its drain reported through note_event_run().
      *
      * @param schedule the schedule to look up
@@ -186,11 +186,33 @@ public:
      */
     [[nodiscard]] uint64_t runs(Schedule schedule) const noexcept;
 
+    /**
+     * The simulated time of the Kinetic tier after its last step: the number of fixed steps since construction or
+     * the last reset() times the step of 1/30 s (PLAN_ASE_TICK T.2 point 5). The handover to the drawing reads it.
+     */
+    [[nodiscard]] double kinetic_time_s() const noexcept;
+
+    /** The fixed steps the Kinetic tier ran in the last tick (PLAN_ASE_TICK T.2). */
+    [[nodiscard]] uint32_t kinetic_last_steps() const noexcept { return kinetic_last_steps_; }
+
+    /** The time on the account of the Kinetic tier after the last tick, in [0, 1/30 s) while the net holds nothing. */
+    [[nodiscard]] double kinetic_account_s() const noexcept;
+
+    /** Ticks in which the net KINETIC_STEPS_MAX held whole steps back (PLAN_ASE_TICK T.2); 0 in operation. */
+    [[nodiscard]] uint64_t cap_hits() const noexcept { return cap_hits_; }
+
+    /** Real time beyond KINETIC_SPAN_MAX the account did not hold: the absence the clock seeks over. */
+    [[nodiscard]] double span_dropped_s() const noexcept { return span_dropped_s_; }
+
 private:
-    ase::containers::Array<float, TIER_COUNT> accumulators_;
+    ase::containers::Array<double, TIER_COUNT> accumulators_;  // account of each tier with an interval, in seconds
     ase::containers::Array<uint64_t, TIER_COUNT> tier_runs_;  // runs of each tier, index as TIER_CONFIGS
     ase::containers::Array<uint64_t, GAMETIME_SLOT_COUNT> event_runs_;  // runs per game-time value, index value - GameDawn
     uint64_t tick_count_ = 0;                                  // ticks, and with them runs of Conclusion
+    uint64_t kinetic_steps_ = 0;                               // fixed steps of the Kinetic tier (PLAN_ASE_TICK T.2)
+    uint32_t kinetic_last_steps_ = 0;                          // fixed steps of the last tick
+    uint64_t cap_hits_ = 0;                                    // ticks the net held whole steps back
+    double span_dropped_s_ = 0.0;                              // real time beyond KINETIC_SPAN_MAX
     float max_frame_time_ = 0.25f;
 };
 

@@ -44,7 +44,11 @@ namespace {
 
 // The design step of the Kinetic tier (ARCH_ASE_SCHEDULE 2.1, Dynamics 30 Hz, 33 ms) and the contract of ase-physics
 // FIXED_STEP_SECONDS; written here as the design value, never read from the code under judgement.
-constexpr double DESIGN_STEP_S = 1.0 / 30.0;
+// The schedules take dt as float (ScheduleRunner): the design step 1/30 s is the float nearest to it, the value of
+// ase-physics FIXED_STEP_SECONDS (1.0f / 30.0f), against which AC-AVT-PHYSICS-0016 judges as well. Written as the
+// double 1.0 / 30.0, every exact step stood 1.7e-9 s off and no step could ever meet the bound 0 (PLAN_ASE_TICK,
+// Befund 2026-12-06, Falle beim Messen).
+constexpr double DESIGN_STEP_S = static_cast<double>(1.0f / 30.0f);
 
 const char* const PROGRAM_SOURCE = "core/ase-ecs/tests/test_ecs_acceptance.cpp";
 

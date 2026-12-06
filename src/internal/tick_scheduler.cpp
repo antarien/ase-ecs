@@ -14,8 +14,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Component System (ECS)
  * @created     2026-02-01
- * @modified    2026-12-03
- * @version     00.01.28.00079 [feat]
+ * @modified    2026-12-06
+ * @version     00.01.29.00080 [fix]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -39,38 +39,43 @@
 
 #include <ase/ecs/internal/tick_scheduler.hpp>
 
-#include <ase/utils/clock.hpp>
-
 namespace ase::ecs::internal {
 
 namespace {
 
-// The share of a tick's real time the catch-up steps of the fixed-step tier may take in wall time (P0773). Below
-// one half a pass that catches up can never grow the next pass without bound: a pass of W seconds of other work
-// ends at most at 2 W, never in the spiral of a catch-up that pays for itself.
-constexpr float KINETIC_CATCHUP_WALL_SHARE = 0.5f;
+// PLAN_ASE_TICK T.2: the fixed step of the Kinetic tier is its interval in TIER_CONFIGS, 1/30 s (ARCH_ASE_SCHEDULE
+// 2.1 and 6.1, "Fixed timestep loops with accumulator"); the same value as FIXED_STEP_SECONDS of ase-physics. Every
+// run of Dynamics, Kinematics and Collision gets exactly this step; there is no substep, no last step with the rest
+// of a tick and no dt of the frame.
 
-// The longest substep of the fixed-step tier, in seconds (register B1378, walk point TAKT). The tick divides its real
-// span into substeps of at most this length, so a contact, a fall and a push never jump further than one substep
-// carries a body at walking and falling speed.
-constexpr float KINETIC_SUBSTEP_MAX_S = 0.05f;
+// PLAN_ASE_TICK T.2: the longest real span the account of the Kinetic tier holds, in seconds (B1347). Time beyond it
+// (an app that lay in the background) is not stepped: the clock seeks (ARCH_ASE_KERNEL_EMBEDDED, "Time without
+// Pause"), and the bodies do not walk the whole absence.
+constexpr double KINETIC_SPAN_MAX = 4.0;
 
-// The most substeps of the fixed-step tier in one tick (register B1378). The last of them takes the whole rest of
-// the span. The count bounds the wall time a slow pass spends on the bodies: a pass that steps the tier never runs
-// more than this many steps, so it never grows the next pass in the spiral of a catch-up that pays for itself
-// (P0773).
-constexpr uint32_t KINETIC_SUBSTEPS_MAX = 8u;
+// The index of the tiers with an interval that tick() and reset() name, as TIER_CONFIGS below orders them.
+constexpr size_t KINETIC_TIER = 1u;
+constexpr size_t TACTICAL_TIER = 3u;
+constexpr size_t ADAPTIVE_TIER = 4u;
+constexpr size_t PROGRESSIVE_TIER = 5u;
+constexpr size_t CYCLIC_TIER = 6u;
 
-// The shortest rest of a span that still runs as a substep of its own, in seconds. Subtracting substeps of 0.05 s
-// from a float span leaves roundings of about 1e-8 s; a rest within this bound goes with the substep before it, so
-// a span of 0.25 s runs five substeps, never a sixth of a hundred-millionth of a second.
-constexpr float KINETIC_SUBSTEP_REST_MIN_S = 0.000001f;
+// PLAN_ASE_TICK T.2: the most fixed steps of the Kinetic tier in one tick, the net against the spiral of death. It
+// is the number of whole steps KINETIC_SPAN_MAX holds, so the net never throws away time the account may hold: a
+// tick runs at most this many steps of 1/30 s, the rest stays on the account and runs in the following ticks
+// (AC-AVT-ECS-0005, AC-AVT-KERNEL-0003). In operation the net never takes hold: every pass is shorter than one step
+// (PLAN_ASE_TICK T.7, AC-AVT-KERNEL-0002), so a tick carries one step or none.
+constexpr uint32_t KINETIC_STEPS_MAX = 120u;
 
-// The longest real span one tick moves the fixed-step tier by, in seconds (B1347). The other tiers keep the frame
-// ceiling max_frame_time_; the tier that carries every body and the walking figure follows the real time of a pass
-// up to this bound, because passes of 0.78 to 3.19 s on VM100 moved the figure by 0.25 s each and it crept. Beyond
-// the bound (an app that lay in the background) the clock seeks, and the bodies do not walk the whole absence.
-constexpr float KINETIC_SPAN_MAX = 4.0f;
+// PLAN_ASE_TICK T.2 point 4: the fixed offset of the account of each slow tier at the start, in fixed steps of the
+// Kinetic tier. A tier first comes due (offset + 1/2) steps after the start and then every interval: Tactical in the
+// steps 0, 3, 6, ...; Adaptive 1, 7, 13, ...; Progressive 2, 17, 32, ...; Cyclic 4, 34, 64, ... No two of the four
+// are due in the same step, and the half step keeps every due time off the edge of a step. Server and client use the
+// same constants. Reactive and the tiers from Gradual on start at 0.
+constexpr double TACTICAL_OFFSET_STEPS = 0.0;
+constexpr double ADAPTIVE_OFFSET_STEPS = 1.0;
+constexpr double PROGRESSIVE_OFFSET_STEPS = 2.0;
+constexpr double CYCLIC_OFFSET_STEPS = 4.0;
 
 }  // namespace
 
@@ -160,8 +165,7 @@ const Schedule DIURNAL_SCHEDULES[] = {
 static const TierConfig TIER_CONFIGS[TIER_COUNT] = {
     // Frame (~60Hz) - every tick
     {"Frame",       0.0f,       false, FRAME_SCHEDULES,       4},
-    // Kinetic (every frame) - physics over the real span of the tick in substeps of at most
-    // KINETIC_SUBSTEP_MAX_S, at most KINETIC_SUBSTEPS_MAX; the interval is read by no branch of tick()
+    // Kinetic (30Hz) - physics in fixed steps of exactly this interval with an account (PLAN_ASE_TICK T.2)
     {"Kinetic",     1.0f/30.0f, true,  KINETIC_SCHEDULES,     3},
     // Reactive (20Hz) - network sync
     {"Reactive",    1.0f/20.0f, false, REACTIVE_SCHEDULES,    2},
@@ -200,7 +204,22 @@ TickScheduler::TickScheduler() {
 }
 
 void TickScheduler::reset() {
-    accumulators_.fill(0.0f);
+    accumulators_.fill(0.0);
+    // PLAN_ASE_TICK T.2 point 4: the slow tiers start with their fixed offset, so Tactical, Adaptive, Progressive and
+    // Cyclic are never due in the same pass; the account holds interval - (offset + 1/2) steps.
+    const TierConfig* configs = get_tier_configs();
+    const double step = static_cast<double>(configs[KINETIC_TIER].interval);
+    const auto offset = [&](size_t tier, double steps) {
+        accumulators_[tier] = static_cast<double>(configs[tier].interval) - (steps + 0.5) * step;
+    };
+    offset(TACTICAL_TIER, TACTICAL_OFFSET_STEPS);
+    offset(ADAPTIVE_TIER, ADAPTIVE_OFFSET_STEPS);
+    offset(PROGRESSIVE_TIER, PROGRESSIVE_OFFSET_STEPS);
+    offset(CYCLIC_TIER, CYCLIC_OFFSET_STEPS);
+    kinetic_steps_ = 0u;
+    kinetic_last_steps_ = 0u;
+    cap_hits_ = 0u;
+    span_dropped_s_ = 0.0;
     tier_runs_.fill(0u);
     event_runs_.fill(0u);
     tick_count_ = 0u;
@@ -217,9 +236,9 @@ void TickScheduler::note_event_run(Schedule schedule) noexcept {
 }
 
 void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* user) {
-    // The real span of this tick for the fixed-step tier, bounded by KINETIC_SPAN_MAX; every other tier and
-    // Conclusion take the frame time clamped to max_frame_time_ (B1347).
-    const float span = dt < KINETIC_SPAN_MAX ? dt : KINETIC_SPAN_MAX;
+    // PLAN_ASE_TICK T.2: the real span of this tick goes onto the account of every tier with an interval; the Frame
+    // tier and Conclusion take the frame time clamped to max_frame_time_.
+    const double span = dt > 0.0f ? static_cast<double>(dt) : 0.0;
     if (dt > max_frame_time_) {
         dt = max_frame_time_;
     }
@@ -236,47 +255,44 @@ void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* u
             }
             ++tier_runs_[tier];
         } else if (config.fixed_timestep) {
-            // Physics tier: THE REAL SPAN OF THE TICK IN SUBSTEPS (register B1378, walk point TAKT; before it B0967,
-            // P0773, B1347). The walking figure and every body move in this tier, every frame, by the real time of
-            // the frame: one step per tick of at most the interval let a pass of 2 s move them by 1/30 s, so they
-            // crept and their pace followed the length of the pass. The span is the real time of the tick up to
-            // KINETIC_SPAN_MAX, not the frame clamped to max_frame_time_: the clamp alone held a pass of 3 s to
-            // 0.25 s of walking. It is cut into substeps of at most KINETIC_SUBSTEP_MAX_S, at most
-            // KINETIC_SUBSTEPS_MAX of them, and the last takes the whole rest: a frame of 1/120 s is one substep of
-            // its own length, a frame of 0.12 s is 0.05, 0.05 and 0.02. No time goes onto an account and none is
-            // lost, so the pace of every body is the same at every frame rate, and the count bounds the wall time
-            // a slow pass spends here. Beside the count the wall budget holds (P0773): once the substeps of this tick
-            // have taken their share KINETIC_CATCHUP_WALL_SHARE of the span in wall time, the next substep is the
-            // last and takes the rest, so a pass of W seconds of other work still ends at most at 2 W.
-            float rest = span;
-            const int64_t began_ns = ase::utils::monotonic_nanos();
-            const int64_t budget_ns = static_cast<int64_t>(
-                span * KINETIC_CATCHUP_WALL_SHARE * static_cast<float>(ase::utils::NANOS_PER_SECOND));
-            for (uint32_t substep = 0u; substep < KINETIC_SUBSTEPS_MAX && rest > 0.0f; ++substep) {
-                const bool spent = substep > 0u && ase::utils::monotonic_nanos() - began_ns >= budget_ns;
-                const bool last = substep + 1u == KINETIC_SUBSTEPS_MAX ||
-                                  rest <= KINETIC_SUBSTEP_MAX_S + KINETIC_SUBSTEP_REST_MIN_S || spent;
-                const float step = last ? rest : KINETIC_SUBSTEP_MAX_S;
-                for (size_t i = 0; i < config.schedule_count; ++i) {
-                    run(user, config.schedules[i], step);
-                }
-                ++tier_runs_[tier];
-                rest -= step;
+            // PLAN_ASE_TICK T.2: FIXED STEP WITH AN ACCOUNT (ARCH_ASE_SCHEDULE 6.1; Fiedler, "Fix Your Timestep!").
+            // The span of the tick goes onto the account; every whole step of config.interval (1/30 s) on it runs
+            // once, with exactly that step as dt, and the rest stays on the account for the next tick. No step is
+            // longer, none shorter, none takes a rest. The account holds at most KINETIC_SPAN_MAX; time beyond it is
+            // the absence the clock seeks over. KINETIC_STEPS_MAX is the net: a tick it stops keeps its rest.
+            const double step = static_cast<double>(config.interval);
+            accumulators_[tier] += span;
+            if (accumulators_[tier] > KINETIC_SPAN_MAX) {
+                span_dropped_s_ += accumulators_[tier] - KINETIC_SPAN_MAX;
+                accumulators_[tier] = KINETIC_SPAN_MAX;
             }
-            accumulators_[tier] = 0.0f;
-        } else {
-            // Variable timestep: at most one run per tick with the interval as dt; the account never keeps a
-            // whole interval after a run.
-            accumulators_[tier] += dt;
-            if (accumulators_[tier] >= config.interval) {
+            uint32_t steps = 0u;
+            while (accumulators_[tier] >= step && steps < KINETIC_STEPS_MAX) {
                 for (size_t i = 0; i < config.schedule_count; ++i) {
                     run(user, config.schedules[i], config.interval);
                 }
                 ++tier_runs_[tier];
-                accumulators_[tier] -= config.interval;
-                if (accumulators_[tier] >= config.interval) {
-                    accumulators_[tier] = 0.0f;
+                ++steps;
+                accumulators_[tier] -= step;
+            }
+            if (accumulators_[tier] >= step) {
+                ++cap_hits_;   // the net held whole steps back; they run in the following ticks
+            }
+            kinetic_steps_ += steps;
+            kinetic_last_steps_ = steps;
+        } else {
+            // PLAN_ASE_TICK T.2 point 3: every slow tier keeps its account (as before B0967) and runs as often as
+            // whole intervals lie on it, each run with its interval as dt; the rest stays on the account. A tick
+            // brings at most KINETIC_SPAN_MAX onto it, the bound of the Kinetic account: beyond it the clock seeks
+            // (ARCH_ASE_KERNEL_EMBEDDED, "Time without Pause"), and no tier replays the whole absence.
+            const double interval = static_cast<double>(config.interval);
+            accumulators_[tier] += span < KINETIC_SPAN_MAX ? span : KINETIC_SPAN_MAX;
+            while (accumulators_[tier] >= interval) {
+                for (size_t i = 0; i < config.schedule_count; ++i) {
+                    run(user, config.schedules[i], config.interval);
                 }
+                ++tier_runs_[tier];
+                accumulators_[tier] -= interval;
             }
         }
     }
@@ -288,6 +304,15 @@ void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* u
     // Conclusion always runs at end of frame
     run(user, Schedule::Conclusion, dt);
     ++tick_count_;
+}
+
+double TickScheduler::kinetic_time_s() const noexcept {
+    // PLAN_ASE_TICK T.2 point 5: the simulated time after the last Kinetic step, a whole number of fixed steps.
+    return static_cast<double>(kinetic_steps_) * static_cast<double>(get_tier_configs()[KINETIC_TIER].interval);
+}
+
+double TickScheduler::kinetic_account_s() const noexcept {
+    return accumulators_[KINETIC_TIER];
 }
 
 uint64_t TickScheduler::runs(Schedule schedule) const noexcept {
