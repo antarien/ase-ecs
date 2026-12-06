@@ -4,6 +4,8 @@
     "origin": "Betreiberansage 2026-12-06: die ASE-Physik rechnet in festen, gleich langen Schritten von 1/30 s (33 ms); Restzeit, die fuer einen vollen Schritt nicht reicht, wird aufgehoben und im naechsten Durchgang mitgerechnet; die Bildrate darf das Physikergebnis nicht veraendern. Design: ARCH_ASE_SCHEDULE 2.1 und 6.1 (Fixed timestep loops with accumulator, Betreiber 2026-01-16).",
     "usecase": "usecase:100357 - run the tick loop",
     "state": "active",
+    "phase": "red_first",
+    "plan": "PLAN_ASE_TICK T.1",
     "scenario": "kinetic_step_fixed",
     "given": "ein Tick-Scheduler, dem der Host Takte der Laenge tick_s liefert",
     "when": "seconds Sekunden Takte laufen",
@@ -31,7 +33,7 @@
     },
     "basis": "step_error_s ist die Abweichung eines Kinetik-dt vom Designschritt 1/30 s; die Grenze 0 ist der feste Schritt des Designs. Der Gegentest gibt der Stufe die Taktlaenge unveraendert, wie ein Takt ohne festen Schritt, und muss rot werden.",
     "sources": {
-        "params.tick_s": "measured: VM100 window run 2026-12-05 22:15 (UTC-3), long_frame tick_usec p50 315 ms, p99 496 ms; PLAN_ASE_VIVARIUM_PHASE_16_TICK, section Wo die Rechenzeit eines Durchgangs liegt",
+        "params.tick_s": "measured: VM100 window run 2026-12-05 22:15 (UTC-3), long_frame tick_usec p50 315 ms, p99 496 ms; PLAN_ASE_TICK, section Wo die Rechenzeit eines Durchgangs liegt",
         "ranges.tick_s": "measured: VM100 2026-12-05 Durchgaenge bis 496 ms (p99); 1 ms deckt Takte eines schnellen Rechners",
         "params.seconds": "Betreiberansage 60 s Beobachtung des Lagerfeuers",
         "measure.bound": "Design: ARCH_ASE_SCHEDULE 2.1, Kinetic 30 Hz",

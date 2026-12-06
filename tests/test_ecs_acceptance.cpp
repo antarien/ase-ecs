@@ -3,7 +3,7 @@
  *
  * @file        test_ecs_acceptance.cpp
  * @brief       Judges every criterion of core/ase-ecs/acceptance/ against the real TickScheduler
- * @description PLAN_ASE_VIVARIUM_PHASE_16_TICK, points T.0 and T.1. Every scenario drives the real
+ * @description PLAN_ASE_TICK, points T.0 and T.1. Every scenario drives the real
  *              internal::TickScheduler with the tick lengths its criterion names and records what the scheduler
  *              hands the schedules; no scenario hands a schedule a dt of its own, except the counter probe that
  *              shows the measure can see the fault it judges.
@@ -269,6 +269,7 @@ acc::Trace kinetic_cap_net(const std::vector<acc::Param>& params) {
                 static_cast<float>(std::max(0.0, handed - tape.kinetic_sum_s - DESIGN_STEP_S)));
     return trace;
 }
+
 
 acc::Scenario scenario_named(const std::string& name) {
     if (name == "kinetic_step_fixed") return kinetic_step_fixed;

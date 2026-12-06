@@ -4,6 +4,8 @@
     "origin": "Betreiberansage 2026-12-06: die ASE-Physik rechnet in festen, gleich langen Schritten von 1/30 s (33 ms); Restzeit, die fuer einen vollen Schritt nicht reicht, wird aufgehoben und im naechsten Durchgang mitgerechnet; die Bildrate darf das Physikergebnis nicht veraendern. Design: ARCH_ASE_SCHEDULE 2.1 und 6.1 (Fixed timestep loops with accumulator, Betreiber 2026-01-16). Betreiberansage 2026-12-06: kein Tausch eines Problems gegen ein anderes.",
     "usecase": "usecase:100357 - run the tick loop",
     "state": "active",
+    "phase": "red_first",
+    "plan": "PLAN_ASE_TICK T.1",
     "scenario": "kinetic_cap_net",
     "given": "ein Tick-Scheduler mit Takten von einem Schritt, dann ein Takt von outlier_s, dann recover_s Sekunden Takte von einem Schritt",
     "when": "die Takte laufen",

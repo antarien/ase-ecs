@@ -4,6 +4,8 @@
     "origin": "Design: ARCH_ASE_SCHEDULE 2.1 (Reactive 20 Hz, Tactical 10 Hz, Cyclic 1 Hz) und 6.1 (Fixed timestep loops with accumulator, Betreiber 2026-01-16); Betreiberansage 2026-12-06: Restzeit wird aufgehoben und im naechsten Durchgang mitgerechnet.",
     "usecase": "usecase:100357 - run the tick loop",
     "state": "active",
+    "phase": "red_first",
+    "plan": "PLAN_ASE_TICK T.1",
     "scenario": "slow_tier_runs",
     "given": "ein Tick-Scheduler, dem der Host Takte der Laenge tick_s liefert",
     "when": "seconds Sekunden Takte laufen",
@@ -31,7 +33,7 @@
     },
     "basis": "runs_missing ist die groesste Zahl fehlender Laeufe ueber Reactive, Tactical und Cyclic nach jedem Takt; verlangt sind die ganzen Intervalle der gelieferten Zeit minus einer fuer den Versatz der Stufe. Der Gegentest laesst jede Stufe hoechstens einmal je Takt laufen.",
     "sources": {
-        "params.tick_s": "measured: VM100 window run 2026-12-05 22:15 (UTC-3), long_frame tick_usec p50 315 ms, p99 496 ms; PLAN_ASE_VIVARIUM_PHASE_16_TICK, section Wo die Rechenzeit eines Durchgangs liegt",
+        "params.tick_s": "measured: VM100 window run 2026-12-05 22:15 (UTC-3), long_frame tick_usec p50 315 ms, p99 496 ms; PLAN_ASE_TICK, section Wo die Rechenzeit eines Durchgangs liegt",
         "ranges.tick_s": "measured: VM100 2026-12-05 bis 496 ms",
         "params.seconds": "Betreiberansage 60 s",
         "measure.bound": "Design: ARCH_ASE_SCHEDULE 2.1",

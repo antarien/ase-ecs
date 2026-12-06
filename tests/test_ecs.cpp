@@ -312,7 +312,7 @@ TEST_CASE("test_destroy_batch - the range goes from every pool, small or large, 
 }
 
 // The Kinetic tier, its fixed step, its account and the slow tiers are judged by the acceptance criteria of
-// core/ase-ecs/acceptance/ in test_ecs_acceptance.cpp (PLAN_ASE_VIVARIUM_PHASE_16_TICK, T.1). The three cases that
+// core/ase-ecs/acceptance/ in test_ecs_acceptance.cpp (PLAN_ASE_TICK, T.1). The three cases that
 // stood here (catch-up, pass span, substeps) judged the variable rest step and the dropped slow-tier account as correct.
 
 }  // namespace ase::ecs

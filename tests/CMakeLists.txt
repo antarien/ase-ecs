@@ -134,7 +134,7 @@ set_target_properties(ase-ecs-app-parts-test PROPERTIES
 )
 
 #[[
-THE ACCEPTANCE PROGRAM OF THE TICK SCHEDULER (PLAN_ASE_VIVARIUM_PHASE_16_TICK, T.1; usecase:100357 - run the
+THE ACCEPTANCE PROGRAM OF THE TICK SCHEDULER (PLAN_ASE_TICK, T.1; usecase:100357 - run the
 tick loop). ase-ecs-acceptance-test reads every criterion of core/ase-ecs/acceptance/, drives the real
 internal::TickScheduler through the scenario it names, judges the trace, runs its counter probe and the
 RapidCheck draws, and writes core/ase-ecs/acceptance/verdict/verdict.json for the gate. It replaces the three

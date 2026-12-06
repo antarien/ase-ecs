@@ -1,9 +1,11 @@
 {
     "id": "AC-AVT-ECS-0003",
-    "statement": "Dieselbe simulierte Zeit, in verschiedene Taktlaengen zerlegt, ergibt dieselben Zustaende: das Ergebnis der Physik haengt nicht von der Bildrate oder der Laenge eines Durchgangs ab.",
+    "statement": "Dieselbe simulierte Zeit, in verschiedene Taktlaengen zerlegt, ergibt dieselben Zustaende: das Ergebnis der Physik haengt nicht von der Bildrate oder der Laenge eines Durchgangs ab. Gebunden an Darstellung, Interpolation und Rechenbudget, nicht an die Physik: geloest wird diese Anforderung nie durch Aenderungen an Takt, Schrittlaenge oder Physik; die Physik rechnet fest in Schritten von 1/30 s (AC-AVT-PHYSICS-0016, AC-AVT-PHYSICS-0017).",
     "origin": "Betreiberansage 2026-12-06: die ASE-Physik rechnet in festen, gleich langen Schritten von 1/30 s (33 ms); Restzeit, die fuer einen vollen Schritt nicht reicht, wird aufgehoben und im naechsten Durchgang mitgerechnet; die Bildrate darf das Physikergebnis nicht veraendern. Design: ARCH_ASE_SCHEDULE 2.1 und 6.1 (Fixed timestep loops with accumulator, Betreiber 2026-01-16).",
     "usecase": "usecase:100357 - run the tick loop",
     "state": "active",
+    "phase": "red_first",
+    "plan": "PLAN_ASE_TICK T.1",
     "scenario": "kinetic_partition",
     "given": "zwei Tick-Scheduler mit einem integrierenden Testsystem (fallender Koerper), einer mit Takten von fine_s, einer mit Takten von tick_s",
     "when": "beide seconds Sekunden rechnen",
@@ -32,7 +34,7 @@
     },
     "basis": "state_diff ist der Abstand in m der Lage des Testkoerpers nach der groben Zerlegung von der Lage nach der feinen Zerlegung zur selben simulierten Zeit; Grenze 0, Physik MUST be deterministic (WRFL_ASE_SYSTEM_SCHEDULING, Decision Tree). Der Gegentest integriert mit der Taktlaenge.",
     "sources": {
-        "params.tick_s": "measured: VM100 window run 2026-12-05 22:15 (UTC-3), long_frame tick_usec p50 315 ms, p99 496 ms; PLAN_ASE_VIVARIUM_PHASE_16_TICK, section Wo die Rechenzeit eines Durchgangs liegt",
+        "params.tick_s": "measured: VM100 window run 2026-12-05 22:15 (UTC-3), long_frame tick_usec p50 315 ms, p99 496 ms; PLAN_ASE_TICK, section Wo die Rechenzeit eines Durchgangs liegt",
         "params.fine_s": "1/120 s, ein Bild eines 120-Hz-Bildschirms",
         "ranges.tick_s": "measured: VM100 2026-12-05 bis 496 ms",
         "params.seconds": "10 s, eine Folge von Takten ueber mehrere Kontowechsel",
