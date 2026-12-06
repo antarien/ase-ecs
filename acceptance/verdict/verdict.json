@@ -19,19 +19,19 @@
     },
     {
       "counter_broke": true,
-      "counter_detail": "quantile 5.75866 beyond 1e-06",
+      "counter_detail": "quantile 0.016002 beyond 1e-06",
       "drawn_ranges": 1,
       "fault": "",
       "file": "AC-AVT-ECS-0002.json",
       "id": "AC-AVT-ECS-0002",
-      "nominal_detail": "quantile 0 within 1e-06",
-      "nominal_measured": 0.0,
-      "nominal_passed": true,
-      "property_held": true,
-      "red": false,
+      "nominal_detail": "quantile 0.0160014 beyond 1e-06",
+      "nominal_measured": 0.016001444309949875,
+      "nominal_passed": false,
+      "property_held": false,
+      "red": true,
       "source": "",
       "state": "active",
-      "statement": "Zeit, die fuer einen vollen Schritt nicht reicht, bleibt auf dem Konto und wird im naechsten Durchgang mitgerechnet; nach jedem Takt fehlt der Kinetik hoechstens weniger als ein Schritt der gelieferten Zeit, und keine Zeit geht verloren."
+      "statement": "Die Kinetik rechnet nach jedem Takt eine ganze Zahl fester Schritte von 1/30 s; Zeit, die fuer einen vollen Schritt nicht reicht, bleibt auf dem Konto und wird im naechsten Durchgang mitgerechnet. Es gibt keinen letzten Teilschritt mit dem Rest des Takts, und keine Zeit geht verloren: gerechnet liegt hoechstens weniger als ein Schritt hinter der gelieferten Zeit."
     },
     {
       "counter_broke": true,
@@ -85,10 +85,11 @@
   "module": "ase-ecs",
   "red": [
     "AC-AVT-ECS-0001",
+    "AC-AVT-ECS-0002",
     "AC-AVT-ECS-0003",
     "AC-AVT-ECS-0004",
     "AC-AVT-ECS-0005"
   ],
   "root_commit": "a1be90e28b54b06ced2b0f707b3f22006f926878",
-  "written_unix": 1796545613
+  "written_unix": 1796547774
 }

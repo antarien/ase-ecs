@@ -119,12 +119,18 @@ acc::Trace kinetic_step_fixed(const std::vector<acc::Param>& params) {
     return trace;
 }
 
-/** AC-AVT-ECS-0002: time handed in minus time stepped, after each tick; whole steps keep it in [0, one step). */
+/**
+ * AC-AVT-ECS-0002: after each tick, the time the Kinetic tier stepped is a whole number of fixed steps and lags the
+ * time handed in by less than one step. account_error_s is the larger of the distance of the stepped time from the
+ * nearest whole number of steps (a last substep with the rest of the tick is off that grid) and the time lost beyond
+ * one step. The counter probe steps whole steps and then the rest of each tick as one more step, the variable rest
+ * step the account replaces.
+ */
 acc::Trace kinetic_account(const std::vector<acc::Param>& params) {
     acc::Trace trace;
     const float tick_s = required(params, "tick_s");
     const float seconds = required(params, "seconds");
-    const bool drop_rest = required(params, "drop_rest") > 0.5f;
+    const bool rest_step = required(params, "rest_step") > 0.5f;
     trace.dt = tick_s;
     if (!(tick_s > 0.0f) || !(seconds > 0.0f)) {
         return trace;
@@ -132,20 +138,21 @@ acc::Trace kinetic_account(const std::vector<acc::Param>& params) {
     ase::ecs::internal::TickScheduler scheduler;
     Tape tape;
     double handed = 0.0;
-    double stepped_whole = 0.0;
+    double probe_stepped = 0.0;
     for (double elapsed = 0.0; elapsed < seconds; elapsed += tick_s) {
         handed += tick_s;
-        if (drop_rest) {
-            // the counter probe: whole steps per tick and the rest of each tick thrown away
-            const double whole = std::floor(tick_s / DESIGN_STEP_S) * DESIGN_STEP_S;
-            stepped_whole += whole;
-            acc::record(trace, "time_lost_s", static_cast<float>(std::max(0.0, handed - stepped_whole - DESIGN_STEP_S)));
-            continue;
+        double stepped = 0.0;
+        if (rest_step) {
+            probe_stepped += tick_s;   // whole steps, then the rest of the tick as one more step
+            stepped = probe_stepped;
+        } else {
+            scheduler.tick(tick_s, tape_run, tape_drain, &tape);
+            stepped = tape.kinetic_sum_s;
         }
-        scheduler.tick(tick_s, tape_run, tape_drain, &tape);
-        // what is not stepped may stay on the account up to one step; anything beyond is lost time
-        acc::record(trace, "time_lost_s",
-                    static_cast<float>(std::max(0.0, handed - tape.kinetic_sum_s - DESIGN_STEP_S)));
+        const double whole = std::round(stepped / DESIGN_STEP_S) * DESIGN_STEP_S;
+        const double off_grid = std::fabs(stepped - whole);
+        const double lost = std::max(0.0, handed - stepped - DESIGN_STEP_S);
+        acc::record(trace, "account_error_s", static_cast<float>(std::max(off_grid, lost)));
     }
     return trace;
 }
