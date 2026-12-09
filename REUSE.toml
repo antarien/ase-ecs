@@ -1,0 +1,14 @@
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileComment = "TDM-Reservation: 1. AI training and text and data mining of material licensed under LicenseRef-ASE-LIC are reserved under section 44b(3) UrhG and Article 4(3) Directive (EU) 2019/790; see LICENSE.md sections 4.5 to 4.7."
+tdm-reservation = 1
+tdm-policy = "https://lic.antarien.com/"
+content-usage = "train-ai=n, ai-use=n"
+
+[[annotations]]
+path = ["third_party/**"]
+precedence = "aggregate"
+SPDX-FileComment = "Third-party material under its own license; see NOTICE. No TDM statement by Antares."

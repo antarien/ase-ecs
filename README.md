@@ -263,4 +263,6 @@ Translations: [DE LIC](license/de/LIC_ASE_ADG_DE.md) · [DE PJV](license/de/PJV_
 
 SPDX-License-Identifier: LicenseRef-ASE-LIC
 
+AI training and text and data mining are reserved (TDM-Reservation: 1); see [LICENSE.md](LICENSE.md), sections 4.5 to 4.7.
+
 Third-party components keep their own licenses; see [NOTICE](NOTICE).
