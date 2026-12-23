@@ -36,7 +36,7 @@
  * @actor       Entity Registry Steward (ENTIREGSTE)
  * @created     2026-12-06
  * @modified    2026-12-22
- * @version     00.00.01.00017 [feat]
+ * @version     00.00.01.00018 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -1022,6 +1022,122 @@ acc::Trace dissemination_slices(const std::vector<acc::Param>& params) {
     // a run too short to hold two complete intervals judges nothing, and a scenario that judges nothing is red
     if (starts.size() < 3u) {
         acc::record(trace, "slice_off_s", 1.0f);
+    }
+    app->shutdown();
+    return trace;
+}
+
+/** The systems of AC-AVT-ECS-0027 that the counter probe keeps from running, asked by the run condition of each. */
+struct SliceSilence {
+    std::vector<bool> silent = std::vector<bool>(SLICE_PLAIN, false);
+};
+
+/** The run condition of plain system node.value: it runs unless the counter probe silenced it. */
+bool slice_not_silent(ase::ecs::Registry& registry, ase::ecs::RunConditionNode& node,
+                      ase::containers::Vector<ase::ecs::RunConditionNode>& nodes) {
+    (void)nodes;
+    const auto* silence = registry.ctx().find<SliceSilence>();
+    return silence == nullptr || !silence->silent[static_cast<size_t>(node.value)];
+}
+
+/** Lays plain system N: the places [first, first + systems) form one chain, each system after the one before it. */
+template <uint32_t N>
+void lay_chain_system(ase::ecs::App& app, uint32_t first, uint32_t systems) {
+    if (N > first && N < first + systems) {
+        const std::string before = "SliceWorkSystem" + std::to_string(N - 1u);
+        app.add_system_with<SliceWorkSystem<N>>(Schedule::Dissemination).run_after(before.c_str());
+    } else {
+        app.add_system<SliceWorkSystem<N>>(Schedule::Dissemination);
+    }
+    ase::ecs::RunConditionNode node;
+    node.ask = slice_not_silent;
+    node.value = N;
+    ase::ecs::RunCondition condition;
+    condition.nodes.push_back(node);
+    const std::string name = "SliceWorkSystem" + std::to_string(N);
+    ase::ecs::run_if(app, name.c_str(), condition);
+}
+
+template <uint32_t... N>
+void lay_chain_systems(ase::ecs::App& app, uint32_t first, uint32_t systems, std::integer_sequence<uint32_t, N...>) {
+    (lay_chain_system<N>(app, first, systems), ...);
+}
+
+/**
+ * AC-AVT-ECS-0027: a real App driving a running world (APP_LIFE_HOST) with SLICE_PLAIN systems of equal work in
+ * Dissemination, chain_systems of them one chain that has to run in one pass, chain_first systems before it. Ticked in
+ * passes of tick_s for seconds. empty_passes is, once per complete interval, the count of passes between the first
+ * and the last pass that ran a system of Dissemination in which none ran. The counter probe (silent_pass) keeps the
+ * systems of one pass between them from running once the first interval is complete: that pass is empty in the App.
+ */
+acc::Trace dissemination_gaps(const std::vector<acc::Param>& params) {
+    acc::Trace trace;
+    const float tick_s = required(params, "tick_s");
+    const float seconds = required(params, "seconds");
+    const float cost_us = required(params, "cost_us");
+    const float first_f = required(params, "chain_first");
+    const float systems_f = required(params, "chain_systems");
+    const bool silent_pass = required(params, "silent_pass") > 0.5f;
+    trace.dt = 1.0f;
+    if (!(tick_s > 0.0f) || !(seconds > 0.0f) || !(cost_us > 0.0f) || !(first_f >= 1.0f) || !(systems_f >= 1.0f) ||
+        first_f + systems_f > static_cast<float>(SLICE_PLAIN)) {
+        return trace;
+    }
+    auto app = std::make_unique<ase::ecs::App>(ase::ecs::APP_LIFE_HOST);
+    SliceTape& tape = app->registry().ctx().emplace<SliceTape>();
+    SliceSilence& silence = app->registry().ctx().emplace<SliceSilence>();
+    tape.cost_us = cost_us;
+    app->set_source("slice-chain-unit");
+    lay_chain_systems(*app, static_cast<uint32_t>(std::lround(first_f)), static_cast<uint32_t>(std::lround(systems_f)),
+                      std::make_integer_sequence<uint32_t, SLICE_PLAIN>{});
+    app->startup();
+    std::vector<size_t> starts;  // the first event of every interval: a run of system 0
+    size_t read = 0u;
+    uint32_t judged = 0u;
+    for (double elapsed = 0.0; elapsed < static_cast<double>(seconds) && !acc::stopped(trace);
+         elapsed += static_cast<double>(tick_s)) {
+        ++tape.pass;
+        app->tick(tick_s);
+        for (; read < tape.events.size(); ++read) {
+            if (tape.events[read].system != 0u) {
+                continue;
+            }
+            starts.push_back(read);
+            if (starts.size() < 2u) {
+                continue;
+            }
+            // the interval before this run of system 0 is complete: its passes in order, with the systems of each
+            std::map<uint64_t, std::vector<uint32_t>> passes;
+            for (size_t i = starts[starts.size() - 2u]; i < read; ++i) {
+                passes[tape.events[i].pass].push_back(tape.events[i].system);
+            }
+            const uint64_t span = passes.rbegin()->first - passes.begin()->first + 1u;
+            const uint64_t empty = span - static_cast<uint64_t>(passes.size());
+            if (silent_pass && judged == 0u) {
+                // the pass in the middle of the first interval; its systems stay silent from here on, and the
+                // interval that names it is not judged
+                auto middle = passes.begin();
+                std::advance(middle, static_cast<std::ptrdiff_t>(passes.size() / 2u));
+                for (const uint32_t system : middle->second) {
+                    silence.silent[system] = system != 0u;
+                }
+            } else {
+                acc::record(trace, "empty_passes", static_cast<float>(empty));
+            }
+            ++judged;
+            if (empty > 0u) {
+                std::string named;
+                for (const auto& entry : passes) {
+                    named += " " + std::to_string(entry.first) + ":" + std::to_string(entry.second.size());
+                }
+                ase::log::info("[AC-AVT-ECS-0027] chain of {} after {} systems, {} empty pass(es), pass:systems{}",
+                               systems_f, first_f, empty, named);
+            }
+        }
+    }
+    // a run too short to hold two complete intervals judges nothing, and a scenario that judges nothing is red
+    if (judged < 2u && !acc::stopped(trace)) {
+        acc::record(trace, "empty_passes", 1.0f);
     }
     app->shutdown();
     return trace;
@@ -2144,6 +2260,7 @@ acc::Scenario scenario_named(const std::string& name) {
     if (name == "hidden_coupling") return hidden_coupling;
     if (name == "storage_before_pass") return storage_before_pass;
     if (name == "dissemination_slices") return dissemination_slices;
+    if (name == "dissemination_gaps") return dissemination_gaps;
     if (name == "app_space_full") return app_space_full;
     if (name == "kinetic_span_rest") return kinetic_span_rest;
     if (name == "run_condition_cadence") return run_condition_cadence;

@@ -1,0 +1,53 @@
+{
+  "id": "AC-AVT-ECS-0027",
+  "statement": "Die Arbeit der Stufe Dissemination liegt lueckenlos auf ihren Durchgaengen: zwischen dem ersten und dem letzten Durchgang eines Intervalls, in dem ein System der Stufe laeuft, liegt kein Durchgang ohne eines, auch wenn eine Kette von Systemen, die zusammen in einem Durchgang laufen muss, mehr als den Anteil eines Durchgangs traegt. Gebunden an das Rechenbudget: geloest wird diese Anforderung nie durch Aenderungen an Takt, Schrittlaenge oder Physik.",
+  "origin": "Register T0854, von loader am 2026-12-23 bei der Testinstanz erbeten: im Adapterlauf 1798033384 lag die Dissemination in 8 Scheiben ueber 996 Systeme als 223/0/228/0/104/292/6/143; zwei Scheiben blieben leer, waehrend andere 292 und 228 Systeme trugen. PLAN_ASE_TICK T.7 Punkt 2: Zeitscheiben fuer Cyclic, jede unter ihrem Anteil am Budget.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "draft",
+  "plan": "PLAN_ASE_TICK T.7",
+  "scenario": "dissemination_gaps",
+  "given": "eine echte App des eingebetteten Hosts mit 40 Dissemination-Systemen gleicher Arbeit, von denen chain_systems eine Kette bilden, die in einem Durchgang laufen muss, und chain_first davor stehen",
+  "when": "Durchgaenge von tick_s ueber seconds laufen",
+  "then": "in jedem vollstaendigen Intervall laeuft in jedem Durchgang vom ersten bis zum letzten mit Dissemination-Arbeit mindestens ein System der Stufe",
+  "params": {
+    "tick_s": 0.0167,
+    "seconds": 8,
+    "cost_us": 600,
+    "chain_first": 9,
+    "chain_systems": 12,
+    "silent_pass": 0
+  },
+  "ranges": {
+    "chain_first": [
+      1,
+      20
+    ],
+    "chain_systems": [
+      2,
+      20
+    ]
+  },
+  "counter": {
+    "silent_pass": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "empty_passes",
+    "bound": 0,
+    "from_s": 0,
+    "quantile": 1
+  },
+  "basis": "empty_passes ist je vollstaendigem Intervall der Dissemination (von einem Lauf des ersten Systems bis zum naechsten) die Anzahl der Durchgaenge zwischen dem ersten und dem letzten mit einem Lauf der Stufe, in denen keines ihrer Systeme lief. Es ist eine Anzahl, also ist die Grenze 0 genau erreichbar: folgt auf jeden belegten Durchgang der naechste belegte unmittelbar, ist sie 0, gleich wie schwer die Kette ist. Ein leerer Durchgang zwischen zwei belegten heisst, dass seine Arbeit auf einem anderen liegt, der damit ueber seinem Anteil steht. AC-AVT-ECS-0015 haelt daneben den Anteil je Durchgang, die Vollstaendigkeit und die Reihenfolge. GEGENPROBE: silent_pass 1 haelt nach dem ersten Intervall die Systeme des mittleren belegten Durchgangs ueber ihre Laufbedingung in der echten App an; dieser Durchgang laeuft leer, und das Mass zaehlt ihn, gleich wie die App ihre Arbeit verteilt.",
+  "sources": {
+    "params.tick_s": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0015.json, params.tick_s 0.0167, ein Bild bei 60 je Sekunde",
+    "params.seconds": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0015.json, params.seconds 8, acht Laeufe der Stufe und sieben vollstaendige Intervalle",
+    "params.cost_us": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0015.json, params.cost_us 600, die Arbeit eines Systems je Lauf",
+    "params.chain_first": "measured: build/unit-acceptance/runs/output/ase-adp-godot-acceptance-test-1798033384.log, 223 von 996 Systemen vor der ersten schweren Scheibe, auf die 40 Systeme der Szene umgerechnet 8,96, gerundet 9",
+    "params.chain_systems": "measured: build/unit-acceptance/runs/output/ase-adp-godot-acceptance-test-1798033384.log, 292 von 996 Systemen in der schwersten Scheibe, auf die 40 Systeme der Szene umgerechnet 11,7, gerundet 12",
+    "params.silent_pass": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp, dissemination_gaps, der Nennlauf haelt kein System an",
+    "ranges.chain_first": "von einem System vor der Kette bis zur Haelfte der 40 Systeme der Szene",
+    "ranges.chain_systems": "von der kleinsten Kette aus zwei Systemen bis zur Haelfte der 40 Systeme der Szene",
+    "measure.bound": "0: eine Anzahl leerer Durchgaenge; PLAN_ASE_TICK T.7 Punkt 2, die Arbeit der Stufe verteilt sich ueber ihre Scheiben",
+    "counter.silent_pass": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp, dissemination_gaps, ein Durchgang zwischen dem ersten und dem letzten, dessen Systeme alle stillstehen"
+  }
+}

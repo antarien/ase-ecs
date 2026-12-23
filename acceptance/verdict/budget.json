@@ -4,7 +4,7 @@
   {
    "counter_aborted": false,
    "counter_broke": true,
-   "counter_detail": "least sample 0.248305 beyond 0.54",
+   "counter_detail": "least sample 0.247701 beyond 0.54",
    "counter_reached_s": 0.0,
    "counter_reached_samples": 0,
    "drawn_ranges": 2,
@@ -12,13 +12,13 @@
    "file": "AC-AVT-ECS-0019.json",
    "id": "AC-AVT-ECS-0019",
    "nominal_aborted": false,
-   "nominal_detail": "least sample 0.866764 within 0.54",
-   "nominal_measured": 0.8667640686035156,
+   "nominal_detail": "least sample 0.882623 within 0.54",
+   "nominal_measured": 0.8826227784156799,
    "nominal_passed": true,
    "nominal_reached_s": 0.0,
    "nominal_reached_samples": 0,
-   "property_detail": "least sample 0.441329 beyond 0.54 with lanes_forced=0 n_entities=2997.1 n_systems=10.639 passes=30 ",
-   "property_held": false,
+   "property_detail": "",
+   "property_held": true,
    "reached": true,
    "red": false,
    "source": "",
@@ -27,12 +27,13 @@
   }
  ],
  "guard": {
-  "at_unix": 1798035161,
+  "at_unix": 1798035620,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
   "held": [
-   "18be6081-2d7d-4a0b-9496-50bcb6a696f8"
+   "18be6081-2d7d-4a0b-9496-50bcb6a696f8",
+   "9a6b8b30-c6c9-4bac-b3ed-6e4f5a319598"
   ],
   "state": "red"
  },
@@ -42,18 +43,26 @@
  "source": {
   "head": "4a705e52cc4bcf8b01e31e5c4273efd7ea63aef5",
   "paths": {
-   "modules/ase-gis/include/ase/gis/systems/hub/gis_enrc_row_hub_wrt_sys.hpp": "ff72a8680efea66b47bb50377dda11ef61c05dbb6d1d47ffc9966ec7f18bb7cb",
-   "modules/ase-gis/src/hub/gis_enrc_row_hub_wrt_sys.cpp": "84986de65989c1137d9ba6a1ef1200ea9a8accc818318a3d1172d59b2d6c8459"
+   "core/ase-ecs/data/system_cadence.json": "ca53405869666c4b57a569e857083415ea7708a2c955f581cd1702149c61d7d4",
+   "modules/ase-gis/cmake/gis_headers_27.cmake": "b2c9da14835120538ce90408a1f2a5164bd33242ca1665cdc09b42e464f77db0",
+   "modules/ase-gis/cmake/gis_sources.cmake": "03eb36583c6ae58e76e03b9c9c5cb0bc853ef38277ab2b203a4fb55e884f94df",
+   "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp": "e857c4e06fedb953a7eaccbc10acf2eab3f338d82717535fe672fef56ad6b460",
+   "modules/ase-gis/src/hub/gis_enrc_hub_wrt_sys.cpp": "2bfb2ae3836ce936c07d510308ccb4f9599686e1185e899e35d3535cbedcf9a8",
+   "modules/ase-hub/data/hub_constants.json": "3f45be0b08c5df09781f467fc42cb54027ff2b7185a253ea559766c5e2d5831a",
+   "modules/ase-kormus/include/ase/kormus/components/state/kormus_sta_watr_gen_comp.hpp": "fc0fa695894c4c10ae7ef8a99e5d7b69a9e671ab6f5a7d725c4a2fd8a44a6d15",
+   "modules/ase-kormus/src/sync/kormus_hub_watr_sync_sys.cpp": "4dee548f7c787ad6530f1ef6668f6ff9ce2ae59fd48ebab14442fc254aa201af",
+   "modules/ase-perception/src/sync/perception_appr_clr_hold_sys.cpp": "a4bb31d820c478f3fafcc51ee958f5bd19ee71acca6f6e249ef2158b3de2aa06",
+   "modules/ase-perception/src/sync/perception_appr_shp_hold_sys.cpp": "b7ac0dd4e253e596bbaf142affc2abf9b5321986278e015d619742b4f3c66586"
   },
   "settled": false,
-  "taken_unix": 1798034990.7272744,
+  "taken_unix": 1798035476.9344077,
   "unit": "core/ase-ecs",
   "unit_built": [
    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   ],
-  "unit_digest": "0ab3726f68abeec392cb66ef1c2a6a3e32a3f4ef5cee80a03b5e11365bff4e89",
-  "unit_head": "a238d245c8f1718c6a05fab5f183bd7e2e771719"
+  "unit_digest": "440605442b066b3a2fdf5f586e5063f4adadf179d22b348feda68da5048e2a0b",
+  "unit_head": "67179d63ca20640aec3299321b5e818d6e97f1fe"
  },
- "written_unix": 1798035159
+ "written_unix": 1798035619
 }
