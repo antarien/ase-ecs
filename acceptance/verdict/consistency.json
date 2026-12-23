@@ -1,6 +1,6 @@
 {
   "judge": "lib/criteria_consistency.py",
-  "written": "2026-12-23T10:15:23",
+  "written": "2026-12-23T10:32:04",
   "criteria": [
     {
       "id": "AC-AVT-ECS-0000",
