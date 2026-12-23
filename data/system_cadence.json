@@ -20829,7 +20829,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:199 GisEnrcCovrGateLogSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:200 GisEnrcCovrGateLogSystem",
    "round_us": 2
   },
   "GisEnrcHubWrtSystem": {
@@ -20840,7 +20840,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:259 GisEnrcHubWrtSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:260 GisEnrcHubWrtSystem",
    "round_us": 74
   },
   "GisEnrcPlntSynSystem": {
@@ -20851,7 +20851,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:125 GisEnrcPlntSynSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:126 GisEnrcPlntSynSystem",
    "round_us": 294
   },
   "GisEnrcReapLogSystem": {
@@ -20862,8 +20862,18 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:200 GisEnrcReapLogSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:201 GisEnrcReapLogSystem",
    "round_us": 2
+  },
+  "GisEnrcRowHubWrtSystem": {
+   "units": [
+    "ase-gis"
+   ],
+   "schedule": "Dissemination",
+   "tier": "Cyclic",
+   "rate": 1,
+   "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:276 GisEnrcRowHubWrtSystem"
   },
   "GisEnrcRstrGateLogSystem": {
    "units": [
@@ -20873,7 +20883,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:198 GisEnrcRstrGateLogSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:199 GisEnrcRstrGateLogSystem",
    "round_us": 2
   },
   "GisEnrcSynSystem": {
@@ -20884,7 +20894,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:126 GisEnrcSynSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:127 GisEnrcSynSystem",
    "round_us": 74
   },
   "GisEnrcWalkLogSystem": {
@@ -20895,7 +20905,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:247 GisEnrcWalkLogSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:248 GisEnrcWalkLogSystem",
    "round_us": 74
   },
   "GisEntSynSystem": {
@@ -21314,7 +21324,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:292 GisLocHubWrtSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:297 GisLocHubWrtSystem",
    "round_us": 24
   },
   "GisLogHoldSystem": {
@@ -23415,7 +23425,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:241 GisOvlySynSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:242 GisOvlySynSystem",
    "round_us": 74
   },
   "GisPerNghtSynSystem": {
@@ -24915,7 +24925,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:290 GisRstrCatSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:295 GisRstrCatSystem",
    "round_us": 24
   },
   "GisRstrDcySystem": {
@@ -24936,7 +24946,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:222 GisRstrEnrcAbsnSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:223 GisRstrEnrcAbsnSystem",
    "round_us": 74
   },
   "GisRstrEnrcCellSystem": {
@@ -24947,7 +24957,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:150 GisRstrEnrcCellSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:151 GisRstrEnrcCellSystem",
    "round_us": 74
   },
   "GisRstrEnrcChkSystem": {
@@ -24958,7 +24968,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:175 GisRstrEnrcChkSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:176 GisRstrEnrcChkSystem",
    "round_us": 1
   },
   "GisRstrEnrcCovrGateSystem": {
@@ -24969,7 +24979,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:170 GisRstrEnrcCovrGateSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:171 GisRstrEnrcCovrGateSystem",
    "round_us": 74
   },
   "GisRstrEnrcFltSystem": {
@@ -24980,7 +24990,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:160 GisRstrEnrcFltSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:161 GisRstrEnrcFltSystem",
    "round_us": 74
   },
   "GisRstrEnrcOrphSystem": {
@@ -24991,7 +25001,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:277 GisRstrEnrcOrphSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:282 GisRstrEnrcOrphSystem",
    "round_us": 12
   },
   "GisRstrEnrcReapSystem": {
@@ -25002,7 +25012,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:188 GisRstrEnrcReapSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:189 GisRstrEnrcReapSystem",
    "round_us": 74
   },
   "GisRstrEnrcRowSystem": {
@@ -25013,7 +25023,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:144 GisRstrEnrcRowSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:145 GisRstrEnrcRowSystem",
    "round_us": 74
   },
   "GisRstrEnrcRstrGateSystem": {
@@ -25024,7 +25034,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:167 GisRstrEnrcRstrGateSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:168 GisRstrEnrcRstrGateSystem",
    "round_us": 74
   },
   "GisRstrEnrcSphrCellSystem": {
@@ -25035,7 +25045,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:207 GisRstrEnrcSphrCellSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:208 GisRstrEnrcSphrCellSystem",
    "round_us": 74
   },
   "GisRstrEnrcSphrRowSystem": {
@@ -25046,7 +25056,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:209 GisRstrEnrcSphrRowSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:210 GisRstrEnrcSphrRowSystem",
    "round_us": 74
   },
   "GisRstrEnrcSphrRsltSystem": {
@@ -25057,7 +25067,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:219 GisRstrEnrcSphrRsltSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:220 GisRstrEnrcSphrRsltSystem",
    "round_us": 1
   },
   "GisRstrEnrcSphrSrcSystem": {
@@ -25068,7 +25078,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:227 GisRstrEnrcSphrSrcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:228 GisRstrEnrcSphrSrcSystem",
    "round_us": 74
   },
   "GisRstrEnrcSphrSystem": {
@@ -25079,7 +25089,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:211 GisRstrEnrcSphrSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:212 GisRstrEnrcSphrSystem",
    "round_us": 74
   },
   "GisRstrEnrcSumrSystem": {
@@ -25090,7 +25100,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:183 GisRstrEnrcSumrSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:184 GisRstrEnrcSumrSystem",
    "round_us": 74
   },
   "GisRstrEnrcSystem": {
@@ -25101,7 +25111,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:153 GisRstrEnrcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:154 GisRstrEnrcSystem",
    "round_us": 74
   },
   "GisRstrEnrcWakeSystem": {
@@ -25112,7 +25122,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:142 GisRstrEnrcWakeSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:143 GisRstrEnrcWakeSystem",
    "round_us": 74
   },
   "GisRstrIniMapSystem": {
@@ -25173,7 +25183,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:243 GisRstrOvlySystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:244 GisRstrOvlySystem",
    "round_us": 74
   },
   "GisRstrQryBldSystem": {
@@ -25294,7 +25304,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:236 GisRstrScntDrcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:237 GisRstrScntDrcSystem",
    "round_us": 74
   },
   "GisRstrSndDrcSystem": {
@@ -25305,7 +25315,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:232 GisRstrSndDrcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:233 GisRstrSndDrcSystem",
    "round_us": 74
   },
   "GisRstrSpanXpndSystem": {

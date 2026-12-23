@@ -3,40 +3,25 @@
  "criteria": [],
  "module": "ase-ecs",
  "red": [],
- "root_commit": "8ed612fe84aa833f6b46e4bd3dba9e61798aed3c",
+ "root_commit": "4a705e52cc4bcf8b01e31e5c4273efd7ea63aef5",
  "source": {
-  "head": "8ed612fe84aa833f6b46e4bd3dba9e61798aed3c",
+  "head": "4a705e52cc4bcf8b01e31e5c4273efd7ea63aef5",
   "paths": {
-   "adapter/ase-adp-godot/acceptance/AC-AVT-ADP-GODOT-0004.json": "a9b6a823767cea5ab9cfc1b1e0972c7b819e18ae4115bb990da939537173f0ea",
-   "adapter/ase-adp-godot/tests/test_godot_host_steal.hpp": "6965d11392d87ad8f321de5ce28a4757517104d8f3b80b62ec6f37f4fd4bbc9d",
-   "core/ase-ecs/data/system_cadence.json": "f2661b7c5941fd36d439d041cfcc4bcc4b2c659a3d1dae919ff19972cc964f9d",
-   "core/ase-ecs/include/ase/ecs/journal_bulk.hpp": "f5ef74cfc89dab907db41dea2814e5903ec77187098be7bf6318e81dbf9b8b2e",
-   "core/ase-ecs/src/app.cpp": "0d255775dddc5833f84e6b50a16c7af9b938df3e1070fbf7ebbfbeddf4065f2d",
-   "kernel/ase-kernel/acceptance/AC-AVT-ECS-0007.json": "a79f2f3b41b0d5370fff60b247a12b8963287b0f8c48b8edbfbb0a2e2dd45448",
-   "kernel/ase-kernel/acceptance/AC-AVT-KERNEL-0002.json": "c2da3978885ba4ca8e093fc60a5094a5ed14c222e1f0396ee42571512c77fcdb",
-   "modules/ase-gis/include/ase/gis/components/tag/request/gis_lyr_wrt_done_pnd_tag.hpp": "af7663c133f090cb09a1311be8206f03c5069038a183952611fc7129858939e3",
-   "modules/ase-gis/src/layer/gis_lyr_wrt_sys.cpp": "427737f48844bbcd3703879ffa660c2c2680c0a8ee156bd982c7986dd74d482d",
-   "modules/ase-gis/src/sync/gis_trr_mcro_hnd_syn_sys.cpp": "48edc1a0362099efc592b2a73932cd8db8a49482109376c2c47288cbc8389f64",
-   "modules/ase-gis/src/sync/gis_trr_mic_syn_sys.cpp": "a044172e63d8d6985d1c3e690042e3f7b55d6ac2aee246131e33ccb65ecf30b2",
-   "modules/ase-hub/include/ase/hub/row_bulk.hpp": "212752e3f2d2ef729a1e2adf613fddf9025ad7828c70ef686fd04af418243f32",
-   "modules/ase-hub/include/ase/hub/row_fill.hpp": "00afd1625dcf7a8f1499ff1a49c8845703f7cf30f285baea7bdac4bc664c499b",
-   "modules/ase-hub/include/ase/hub/row_read.hpp": "a463ee367f895c38e43c2f8c7cffcdebe9ae7cbde285aa0c04b0982f0dc3c7ae",
-   "modules/ase-hub/src/hub/api.cpp": "c8481032f3aca71e3d984d186f8540de3cb30e8e09752c7a1f554eadfa0dc381",
-   "modules/ase-pathfinding/src/hub/pathfinding_hub_pub_pth_sys.cpp": "903e6eb35a1a1e6a3db0d18042aecd0572d29b6e607f3eb19ffe8d060f36ffe0",
-   "modules/ase-physics/cmake/physics_headers_state.cmake": "d8e7bb5a1e445a9d5a7249417110c3c69c9d904ccdae200693c305cf7ae25cce",
-   "modules/ase-physics/include/ase/physics/components/state/physics_sta_prbe_curr_gen_comp.hpp": "c956e82257f1f3ea056892a6163e5f3f53349336e92bc1c32053bb8ed197e4fe",
-   "modules/ase-physics/src/sync/physics_hub_curr_sync_sys.cpp": "edd2629461c1ea9f98900d62291b2160adf5a7074007c027e62f706629338205",
-   "modules/ase-terrain/include/ase/terrain/types/micro/types.hpp": "7df50b6f8723847205071d594057070e302708681b4a3e4fc74fff613b51cf68",
-   "modules/ase-terrain/src/hub/terrain_hub_mic_blk_pub_sys.cpp": "9660e2ec8eae2a9b4619d845590cdbf427682bf1fd70e765f3f678905f69a82e"
+   "modules/ase-gis/include/ase/gis/systems/hub/gis_enrc_row_hub_wrt_sys.hpp": "ff72a8680efea66b47bb50377dda11ef61c05dbb6d1d47ffc9966ec7f18bb7cb",
+   "modules/ase-gis/src/hub/gis_enrc_row_hub_wrt_sys.cpp": "84986de65989c1137d9ba6a1ef1200ea9a8accc818318a3d1172d59b2d6c8459"
   },
   "settled": false,
-  "taken_unix": 1798030777.1326625,
+  "taken_unix": 1798035158.1019433,
   "unit": "core/ase-ecs",
-  "unit_digest": "8b28892bad0bfc57ab7d616691b0d63cd01853911c6fc1fc0e730610b0236013",
+  "unit_digest": "c3ae0e36c101d54e95c09df30227c503430e441d6b32da24db52794e0eed63b3",
   "unit_dirty": {
-   "core/ase-ecs/acceptance/verdict/verdict.json": "7cb349ac3f78552aa8af135de93e56979658a57c0adec245b6d49a0b5ac748f4"
+   "core/ase-ecs/acceptance/verdict/consistency.json": "1d8346b9e2349a3f179240c863526d25a9c3d58f00cf8be5e2680d90b0582eaa",
+   "core/ase-ecs/acceptance/verdict/verdict.json": "6119073e1a8bf1e1b1976051455ea23fdb8bfcce6f277c7ab8196b6ca6c0f5f0",
+   "core/ase-ecs/data/system_access.json": "50f5b77821809e7eaadf5e21eb8034d755b67a421a5c00f0ec99b6106bb67ba6",
+   "core/ase-ecs/data/system_cadence.json": "ca53405869666c4b57a569e857083415ea7708a2c955f581cd1702149c61d7d4",
+   "core/ase-ecs/src/internal/system_access_table.cpp": "45c000f4a5809d47464c13bc48ea38e7796c2c36ef02063c5ba588298e0fe12d"
   },
-  "unit_head": "e601e87b3c0014be3193e47df143c6018c8e95d3"
+  "unit_head": "a238d245c8f1718c6a05fab5f183bd7e2e771719"
  },
- "written_unix": 1798030830
+ "written_unix": 1798035204
 }

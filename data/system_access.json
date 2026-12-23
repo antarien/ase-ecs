@@ -89672,7 +89672,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:199",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:200",
    "converted": false
   },
   "GisEnrcHubWrtSystem": {
@@ -89684,12 +89684,34 @@
    "source": "modules/ase-gis/src/hub/gis_enrc_hub_wrt_sys.cpp",
    "reads": [
     "<entity>",
+    "GisEnrcAbsnTag",
+    "GisEnrcChgTag",
+    "GisEnrcRsltHeldAbsnTag",
+    "GisEnrcRsltLiveTag",
     "GisEnrcRsltTag",
+    "GisStatEnrcRsltHeldComponent",
     "GisStatEnrcSrcComponent",
     "GisStatEnrcValComponent",
     "HUB_LANE_JOURNAL"
    ],
-   "writes": [
+   "writes": [],
+   "ctx_reads": [],
+   "ctx_writes": [],
+   "hub": "write",
+   "creates": false,
+   "hub_reads": [
+    "GIS_CONST_ENRC_WRT_LOG_US"
+   ],
+   "hub_writes": [],
+   "hub_read_open": false,
+   "hub_write_open": true,
+   "hub_open_why": [
+    "hub::set hands a key its code does not name",
+    "hub::remove hands a key its code does not name",
+    "hub::set_u32 hands a key its code does not name",
+    "hub::remove_field hands a key its code does not name"
+   ],
+   "journal_writes": [
     "GisEnrcAbsnTag",
     "GisEnrcChgTag",
     "GisEnrcRsltHeldAbsnTag",
@@ -89697,24 +89719,13 @@
     "GisStatEnrcRsltHeldComponent",
     "GisStatEnrcSphrHitComponent"
    ],
-   "ctx_reads": [],
-   "ctx_writes": [],
-   "hub": "write",
-   "creates": false,
-   "hub_reads": [],
-   "hub_writes": [],
-   "hub_read_open": false,
-   "hub_write_open": true,
-   "hub_open_why": [
-    "hub::set hands a key its code does not name",
-    "hub::set_u32 hands a key its code does not name",
-    "hub::remove hands a key its code does not name",
-    "hub::remove_field hands a key its code does not name"
+   "journal_verbs": [
+    "clear",
+    "emplace",
+    "remove"
    ],
-   "journal_writes": [],
-   "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:259",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:260",
    "converted": false
   },
   "GisEnrcPlntSynSystem": {
@@ -89767,7 +89778,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:125",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:126",
    "converted": false
   },
   "GisEnrcReapLogSystem": {
@@ -89796,7 +89807,54 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:200",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:201",
+   "converted": false
+  },
+  "GisEnrcRowHubWrtSystem": {
+   "units": [
+    "ase-gis"
+   ],
+   "schedule": "Dissemination",
+   "class": "GisEnrcRowHubWrtSystem",
+   "source": "modules/ase-gis/src/hub/gis_enrc_row_hub_wrt_sys.cpp",
+   "reads": [
+    "<entity>",
+    "GisEnrcAbsnTag",
+    "GisEnrcChgTag",
+    "GisEnrcRsltHeldAbsnTag",
+    "GisEnrcRsltLiveTag",
+    "GisEnrcRsltTag",
+    "GisStatEnrcRsltHeldComponent",
+    "GisStatEnrcSrcComponent",
+    "GisStatEnrcValComponent",
+    "HUB_LANE_JOURNAL"
+   ],
+   "writes": [],
+   "ctx_reads": [],
+   "ctx_writes": [],
+   "hub": "write",
+   "creates": false,
+   "hub_reads": [
+    "GIS_CONST_ENRC_WRT_LOG_US"
+   ],
+   "hub_writes": [],
+   "hub_read_open": false,
+   "hub_write_open": true,
+   "hub_open_why": [
+    "hub::remove hands a key its code does not name",
+    "hub::set_u32 hands a key its code does not name",
+    "hub::remove_field hands a key its code does not name"
+   ],
+   "journal_writes": [
+    "GisEnrcRsltHeldAbsnTag",
+    "GisStatEnrcRsltHeldComponent"
+   ],
+   "journal_verbs": [
+    "emplace",
+    "remove"
+   ],
+   "why": [],
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:276",
    "converted": false
   },
   "GisEnrcRstrGateLogSystem": {
@@ -89825,7 +89883,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:198",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:199",
    "converted": false
   },
   "GisEnrcSynSystem": {
@@ -89868,7 +89926,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:126",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:127",
    "converted": false
   },
   "GisEnrcWalkLogSystem": {
@@ -89901,7 +89959,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:247",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:248",
    "converted": false
   },
   "GisEntSynSystem": {
@@ -91530,7 +91588,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:292",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:297",
    "converted": false
   },
   "GisLogHoldSystem": {
@@ -100334,7 +100392,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:241",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:242",
    "converted": false
   },
   "GisPerNghtSynSystem": {
@@ -105718,7 +105776,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:290",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:295",
    "converted": false
   },
   "GisRstrDcySystem": {
@@ -105810,7 +105868,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:222",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:223",
    "converted": false
   },
   "GisRstrEnrcCellSystem": {
@@ -105845,7 +105903,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:150",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:151",
    "converted": false
   },
   "GisRstrEnrcChkSystem": {
@@ -105875,7 +105933,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:175",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:176",
    "converted": false
   },
   "GisRstrEnrcCovrGateSystem": {
@@ -105923,7 +105981,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:170",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:171",
    "converted": false
   },
   "GisRstrEnrcFltSystem": {
@@ -105973,7 +106031,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:160",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:161",
    "converted": false
   },
   "GisRstrEnrcOrphSystem": {
@@ -106009,7 +106067,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:277",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:282",
    "converted": false
   },
   "GisRstrEnrcReapSystem": {
@@ -106057,7 +106115,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:188",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:189",
    "converted": false
   },
   "GisRstrEnrcRowSystem": {
@@ -106105,7 +106163,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:144",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:145",
    "converted": false
   },
   "GisRstrEnrcRstrGateSystem": {
@@ -106150,7 +106208,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:167",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:168",
    "converted": false
   },
   "GisRstrEnrcSphrCellSystem": {
@@ -106185,7 +106243,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:207",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:208",
    "converted": false
   },
   "GisRstrEnrcSphrRowSystem": {
@@ -106229,7 +106287,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:209",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:210",
    "converted": false
   },
   "GisRstrEnrcSphrRsltSystem": {
@@ -106268,7 +106326,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:219",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:220",
    "converted": false
   },
   "GisRstrEnrcSphrSrcSystem": {
@@ -106312,7 +106370,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:227",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:228",
    "converted": false
   },
   "GisRstrEnrcSphrSystem": {
@@ -106365,7 +106423,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:211",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:212",
    "converted": false
   },
   "GisRstrEnrcSumrSystem": {
@@ -106400,7 +106458,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:183",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:184",
    "converted": false
   },
   "GisRstrEnrcSystem": {
@@ -106451,7 +106509,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:153",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:154",
    "converted": false
   },
   "GisRstrEnrcWakeSystem": {
@@ -106490,7 +106548,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:142",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:143",
    "converted": false
   },
   "GisRstrIniMapSystem": {
@@ -106720,7 +106778,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:243",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:244",
    "converted": false
   },
   "GisRstrQryBldSystem": {
@@ -107193,7 +107251,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:236",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:237",
    "converted": false
   },
   "GisRstrSndDrcSystem": {
@@ -107244,7 +107302,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:232",
+   "registered": "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp:233",
    "converted": false
   },
   "GisRstrSpanXpndSystem": {
