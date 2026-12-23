@@ -16,7 +16,7 @@
  * @actor       Entity Component System (ECS)
  * @created     2025-12-01
  * @modified    2026-12-23
- * @version     00.01.17.00098 [refine]
+ * @version     00.01.17.00099 [refine]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -427,6 +427,26 @@ void lay_slice_plan(const ase::containers::Vector<uint32_t>& units, const ase::c
         if (!moved) {
             break;
         }
+    }
+    /* NO EMPTY SLICE BETWEEN TWO LAID ONES (register P1186, AC-AVT-ECS-0027). A block heavier than the share of one
+     * slice takes the slice its midpoint lies in, so the slice before it can stay empty, and the raise above can lift
+     * a chain over slices nothing else holds (run 1798033384: 223/0/228/0/104/292/6/143 over 996 systems): such a
+     * pass of the round runs no system at all while the slices beside it carry the whole load. The slices in use are
+     * renumbered in their order from 0 on. The renumbering keeps every relation the plan holds: a system never before
+     * the one ahead of it in the schedule or one it runs after, and a unit in one slice; only the empty slices between
+     * go, and the slices left over stay empty at the end of the round. */
+    ase::containers::Vector<uint32_t> rank(slices, 0u);
+    for (size_t i = 0; i < n; ++i) {
+        rank[plan[i] < slices ? plan[i] : slices - 1u] = 1u;
+    }
+    uint32_t used = 0u;
+    for (uint32_t s = 0; s < slices; ++s) {
+        const uint32_t taken = rank[s];
+        rank[s] = used;
+        used += taken;
+    }
+    for (size_t i = 0; i < n; ++i) {
+        plan[i] = rank[plan[i] < slices ? plan[i] : slices - 1u];
     }
 }
 

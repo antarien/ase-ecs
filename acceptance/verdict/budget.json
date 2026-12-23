@@ -4,7 +4,7 @@
   {
    "counter_aborted": false,
    "counter_broke": true,
-   "counter_detail": "least sample 0.247701 beyond 0.54",
+   "counter_detail": "least sample 0.24805 beyond 0.54",
    "counter_reached_s": 0.0,
    "counter_reached_samples": 0,
    "drawn_ranges": 2,
@@ -12,13 +12,13 @@
    "file": "AC-AVT-ECS-0019.json",
    "id": "AC-AVT-ECS-0019",
    "nominal_aborted": false,
-   "nominal_detail": "least sample 0.882623 within 0.54",
-   "nominal_measured": 0.8826227784156799,
+   "nominal_detail": "least sample 0.876839 within 0.54",
+   "nominal_measured": 0.876839280128479,
    "nominal_passed": true,
    "nominal_reached_s": 0.0,
    "nominal_reached_samples": 0,
-   "property_detail": "",
-   "property_held": true,
+   "property_detail": "least sample 0.382179 beyond 0.54 with lanes_forced=0 n_entities=1898.2 n_systems=3.772 passes=30 ",
+   "property_held": false,
    "reached": true,
    "red": false,
    "source": "",
@@ -27,42 +27,40 @@
   }
  ],
  "guard": {
-  "at_unix": 1798035620,
+  "at_unix": 1798035987,
   "by": "unit_acceptance_guard",
-  "checks_only": [],
+  "checks_only": [
+   "1de24faf-9f84-4e8f-8f2f-12de76813ce2"
+  ],
   "foreign": [],
   "held": [
-   "18be6081-2d7d-4a0b-9496-50bcb6a696f8",
-   "9a6b8b30-c6c9-4bac-b3ed-6e4f5a319598"
+   "18be6081-2d7d-4a0b-9496-50bcb6a696f8"
   ],
   "state": "red"
  },
  "module": "ase-ecs",
  "red": [],
- "root_commit": "4a705e52cc4bcf8b01e31e5c4273efd7ea63aef5",
+ "root_commit": "8652f178ac6e3516be053ff70becd4b01e86147b",
  "source": {
-  "head": "4a705e52cc4bcf8b01e31e5c4273efd7ea63aef5",
+  "head": "07a3d9076af5be094e4d0f58862d4393df705e0e",
   "paths": {
-   "core/ase-ecs/data/system_cadence.json": "ca53405869666c4b57a569e857083415ea7708a2c955f581cd1702149c61d7d4",
-   "modules/ase-gis/cmake/gis_headers_27.cmake": "b2c9da14835120538ce90408a1f2a5164bd33242ca1665cdc09b42e464f77db0",
-   "modules/ase-gis/cmake/gis_sources.cmake": "03eb36583c6ae58e76e03b9c9c5cb0bc853ef38277ab2b203a4fb55e884f94df",
-   "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp": "e857c4e06fedb953a7eaccbc10acf2eab3f338d82717535fe672fef56ad6b460",
-   "modules/ase-gis/src/hub/gis_enrc_hub_wrt_sys.cpp": "2bfb2ae3836ce936c07d510308ccb4f9599686e1185e899e35d3535cbedcf9a8",
-   "modules/ase-hub/data/hub_constants.json": "3f45be0b08c5df09781f467fc42cb54027ff2b7185a253ea559766c5e2d5831a",
-   "modules/ase-kormus/include/ase/kormus/components/state/kormus_sta_watr_gen_comp.hpp": "fc0fa695894c4c10ae7ef8a99e5d7b69a9e671ab6f5a7d725c4a2fd8a44a6d15",
-   "modules/ase-kormus/src/sync/kormus_hub_watr_sync_sys.cpp": "4dee548f7c787ad6530f1ef6668f6ff9ce2ae59fd48ebab14442fc254aa201af",
-   "modules/ase-perception/src/sync/perception_appr_clr_hold_sys.cpp": "a4bb31d820c478f3fafcc51ee958f5bd19ee71acca6f6e249ef2158b3de2aa06",
-   "modules/ase-perception/src/sync/perception_appr_shp_hold_sys.cpp": "b7ac0dd4e253e596bbaf142affc2abf9b5321986278e015d619742b4f3c66586"
+   "core/ase-ecs/acceptance/AC-AVT-ECS-0027.json": "59c33de837322fab434f84916968ffe0078c7f10f6495e70ee340f1284c4ca6e",
+   "core/ase-ecs/tests/test_ecs_acceptance.cpp": "6fc838fcadc1adee960541dd7e3ca8dec2bb79c2a2c1cddcf7d6955cdc6c5b8d",
+   "modules/ase-gis/cmake/gis_headers_17.cmake": "09036b42c6d252b2e408deb7457006b55201de957fa55f12100f1bcded0c955a",
+   "modules/ase-gis/cmake/gis_headers_27.cmake": "f154c57b971fa418d49d6a62189eb67693587019696d59d3bab7c3909b234da4",
+   "modules/ase-gis/include/ase/gis/components/state/gis_stat_enrc_src_held_comp.hpp": "c408e4d8e16f7c0c8e04441720f529f44a49b481d2af5312d6f0cbcb9c99bb30",
+   "modules/ase-gis/include/ase/gis/components/tag/gis_enrc_src_held_absn_tag.hpp": "7b7573139f55ea2243d14ac39494a2858100e2004884889925574d6b77e212af",
+   "modules/ase-gis/src/raster/gis_rstr_enrc_absn_sys.cpp": "ddeba00f68c9cfb64011d144750694c3278fb1d51aa0710097433fbb3ca6a56a"
   },
   "settled": false,
-  "taken_unix": 1798035476.9344077,
+  "taken_unix": 1798035841.3656108,
   "unit": "core/ase-ecs",
   "unit_built": [
-   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   "bd1d0ea71ade3cc95e7f75a0d773f9b425aee9f62025a279b97452d0d56678c1",
+   "28acf795b1bd5b983d92d31322be9a35b19c82fe1b0a5a11fbf730a962526d63"
   ],
-  "unit_digest": "440605442b066b3a2fdf5f586e5063f4adadf179d22b348feda68da5048e2a0b",
+  "unit_digest": "ecd37a55932072e1d1c66dde6cc1f8bc0abb5dbdc912a02c4d39e6118cfd6fe8",
   "unit_head": "67179d63ca20640aec3299321b5e818d6e97f1fe"
  },
- "written_unix": 1798035619
+ "written_unix": 1798035985
 }
