@@ -1,0 +1,51 @@
+{
+  "id": "AC-AVT-ECS-0025",
+  "statement": "Legt ein System in einem Durchgang ueber das Journal weit mehr Entities an als je zuvor, so steht nach dem Durchgang jede verlangte Entity genau einmal, keine Nummer ist doppelt vergeben, kein System laeuft dafuer allein, und die Nummern sind auf einer Lane dieselben wie auf allen; das gilt auch, wenn der Schub von System zu System wandert.",
+  "origin": "ARCH_ASE_SCHEDULE 6.1a Regeln 3 und 6: jede Strukturaenderung ist ein Journaleintrag, das Anwenden ist deterministisch. Register F2079, P1105, B4328: ein Anlegen ueber den Platzvorrat des Systems hinaus wurde abgewiesen (core/ase-ecs/src/app.cpp lane_journal_create). Von physics am 2026-12-21 bei der Testinstanz erbeten.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "plan": "PLAN_ASE_TICK",
+  "scenario": "journal_burst",
+  "given": "n_systems Systeme, die je Durchgang ihre Entities ueber das Journal ersetzen, jedes eine, quiet Durchgaenge lang",
+  "when": "in jedem der folgenden bursts Durchgaenge legt ein anderes System burst_births Entities an, einmal auf allen Lanes und einmal auf einer",
+  "then": "nach jedem Durchgang ist die Zahl der fehlenden, ueberzaehligen und doppelt vergebenen Entities, der allein gestellten Systeme und der zwischen den beiden Laeufen abweichenden Nummern 0",
+  "params": {
+    "n_systems": 64,
+    "burst_births": 7390,
+    "quiet": 2,
+    "bursts": 4,
+    "lost_births": 0
+  },
+  "ranges": {
+    "n_systems": [
+      2,
+      64
+    ],
+    "burst_births": [
+      1,
+      7390
+    ]
+  },
+  "counter": {
+    "lost_births": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "births_off",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "births_off ist nach jedem Durchgang die Abweichung der lebenden Entities jedes Systems von der verlangten Zahl, plus die doppelt vergebenen Nummern, plus die Meldungen, mit denen die App Systeme allein stellt, plus die Nummern, in denen der Lauf auf allen Lanes und der auf einer Lane auseinandergehen. Alle Teile sind Anzahlen, also ist die Grenze 0 genau erreichbar. Es leben nie mehr als 7390 plus 64 Entities der Systeme zugleich, die Entity-Maske traegt ueber eine Million: der Platz reicht immer, und eine Abweisung an der Maske waere ein Speicher, der mit jedem Schub waechst, waehrend seine freien Plaetze ungenutzt stehen. Darum wandert der Schub. GEGENPROBE: lost_births 1 laesst das System im Schub eine Entity weniger anlegen als verlangt; ein abgewiesenes Anlegen zeigt sich genauso.",
+  "sources": {
+    "params.n_systems": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp PAR_SYSTEMS, Nennlauf mit 64 Systemen, die Hoechstzahl eigener Systemklassen des Abnahmeprogramms",
+    "params.burst_births": "measured: core/ase-ecs/src/app.cpp, Kommentar zu AC-AVT-ECS-0020, ein Durchgang mit 7390 Geburten je System",
+    "params.quiet": "measured: core/ase-ecs/src/app.cpp, der erste Durchgang eines Anlegers laeuft auf dem Rahmenfaden (first_creator); nach dem zweiten steht der Platzvorrat aus gemessenen Geburten",
+    "params.bursts": "measured: core/ase-ecs/src/app.cpp LaneBirthSlice, Stand vom 2026-12-21 06:43 mit Plaetzen nur hinter dem Speicher: ein Schub von 7390 bei 64 verschraenkten Anlegern belegt 472960 Plaetze hinter dem Speicher, die Maske traegt 1048575; der dritte wandernde Schub erreicht sie, der vierte belegt es",
+    "params.lost_births": "measured: docs/ase-docs/tech/servers/architecture/schedule/ARCH_ASE_SCHEDULE.md 6.1a Regel 3, jede Aenderung des Journals wird am Ende des Durchgangs angewendet, also 0 verlorene Geburten",
+    "ranges.n_systems": "zwei Systeme bis zur Hoechstzahl eigener Systemklassen des Abnahmeprogramms (64); die Eigenschaft ist fuer jede Zahl ab zwei Systemen dieselbe",
+    "ranges.burst_births": "eine Geburt bis zum Schub des Nennlaufs",
+    "measure.bound": "ARCH_ASE_SCHEDULE 6.1a Regeln 3 und 6: jeder Eintrag angewendet, deterministisch",
+    "counter.lost_births": "measured: docs/ase-docs/tech/servers/architecture/schedule/ARCH_ASE_SCHEDULE.md 6.1a Regel 3, eine Geburt, die am Ende des Durchgangs fehlt"
+  }
+}

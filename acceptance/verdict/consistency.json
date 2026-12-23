@@ -1,0 +1,15 @@
+{
+  "judge": "lib/criteria_consistency.py",
+  "written": "2026-12-23T09:55:35",
+  "criteria": [
+    {
+      "id": "AC-AVT-ECS-0000",
+      "red": false,
+      "judged": true,
+      "judge": "harness",
+      "criteria": 26,
+      "findings": [],
+      "nominal_detail": "all 26 criteria of the series can turn green together"
+    }
+  ]
+}

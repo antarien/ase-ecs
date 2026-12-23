@@ -1,0 +1,31 @@
+{
+    "id": "AC-AVT-ECS-0000",
+    "statement": "Alle Kriterien der Reihe AC-AVT-ECS koennen an einer realistischen Engine gemeinsam gruen werden: keines verlangt exakte Gleichheit berechneter Float-Werte, keine zwei begrenzen ein Signal desselben Laufs so, dass kein Wert beide erfuellt, und keine Kennung steht doppelt.",
+    "origin": "Betreiberauftrag 2026-12-19 06:3x: auf Nummer 0000 jeder Reihe steht das Sammelkriterium, das alle anderen Kriterien der Reihe auf Realismus, Toleranzen bei Float und Rechenschritten, widerspruchsfreie Zielwerte, keinen gegenseitigen Ausschluss und kein Ping-Pong prueft; ist 0000 belegt, tauschen die Nummern.",
+    "usecase": "usecase:101396 - assure engine component quality",
+    "state": "active",
+    "scenario": "criteria_consistency",
+    "judge": "harness",
+    "given": "alle Kriterien AC-AVT-ECS-* des Baums und ihre Quellen",
+    "when": "ein Kriterium der Reihe geschrieben wird oder die Abnahme ueber die Reihe laeuft",
+    "then": "die Zahl der Befunde von tools/ase-forge/ase-harness/lib/criteria_consistency.py ueber die Reihe ist 0",
+    "params": {
+        "tolerance_required": 1.0
+    },
+    "counter": {
+        "tolerance_required": 0.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "consistency_findings",
+        "bound": 0.0,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "consistency_findings zaehlt die Befunde der Reihe: Quantil ausserhalb 0 bis 1, keine endliche Grenze, Messbeginn vor dem Lauf, eine Gegenprobe ohne Wirkung, eine physikalische Groesse auf genau 0 ohne Grund, exakte Gleichheit ohne Toleranz im Mass, eine untere Grenze ueber einer oberen desselben Signals im selben Lauf, eine doppelte Kennung, eine fehlende 0000. Die Gegenprobe tolerance_required 0 laesst die Toleranzpflicht fallen und muss in lib/criteria_consistency_acceptance.py rot werden.",
+    "sources": {
+        "measure.bound": "die Anzahl der Befunde ist eine Zaehlung, ihr Ziel ist genau 0",
+        "params.tolerance_required": "Betreiber 2026-12-08 06:28: 0 heisst kein Unterschied, den Engine, Spiel oder Mensch merken, nie die mathematische 0",
+        "counter.tolerance_required": "Gegenprobe ohne Toleranzpflicht"
+    }
+}

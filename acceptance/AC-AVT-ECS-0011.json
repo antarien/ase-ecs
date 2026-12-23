@@ -1,0 +1,50 @@
+{
+    "id": "AC-AVT-ECS-0011",
+    "statement": "Ein System mit der Run Condition every_n_ticks(n) rechnet im ersten Lauf seiner Stufe und danach in jedem n-ten, nie oefter und nie seltener, und bekommt in jedem seiner Laeufe die ganze Zeit seit seinem letzten Lauf als dt: ein Takt zwischen zwei Stufen verliert keine Zeit und rechnet keine doppelt.",
+    "origin": "PLAN_ASE_TICK T.7 Punkt 7 (Betreiber 2026-12-06): ein Takt zwischen zwei Stufen laeuft ueber die Run Condition conditions::every_n_ticks(n) aus ARCH_ASE_SCHEDULE, Abschnitt 4 Run Conditions (core/ase-ecs/include/ase/ecs/run_condition.hpp); ein Teiler zaehlt immer gegen das dt der Stufe (modules/ase-bdi/src/lod/bdi_lod_sys.cpp:tick_rate_to_divisor), und jedes Element wird mit der Zeit seit seinem letzten Lauf als dt gerechnet (T.7 Punkt 2). Vorgabe des Betreibers: Wachstum alle 5 s, Stufe Cyclic mit every_n_ticks(5).",
+    "usecase": "usecase:100357 - run the tick loop",
+    "state": "active",
+    "phase": "red_first",
+    "plan": "PLAN_ASE_TICK T.7",
+    "scenario": "run_condition_cadence",
+    "given": "eine App mit einem Pruefsystem in Reception, das in jedem Durchgang einmal laeuft, und every_n_ticks(every) an dieses System gebunden",
+    "when": "ticks Durchgaenge von tick_s laufen",
+    "then": "nach Durchgang k hat das System ceil(k / every) mal gerechnet und die ganze Zeit bis zu seinem letzten Lauf als dt bekommen",
+    "params": {
+        "tick_s": 1.0,
+        "ticks": 60.0,
+        "every": 5.0,
+        "unbound": 0.0
+    },
+    "ranges": {
+        "every": [
+            2.0,
+            30.0
+        ],
+        "tick_s": [
+            0.033333,
+            1.0
+        ]
+    },
+    "counter": {
+        "unbound": 1.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "cadence_off",
+        "bound": 0.0001,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "cadence_off ist nach jedem Durchgang das Groessere aus der Zahl der Laeufe, um die das System von ceil(k / every) abweicht, und der Zeit, die ihm bis zu seinem letzten Lauf fehlt oder zu viel gegeben wurde, in Durchgaengen gemessen. Grenze 1e-4 Durchgaenge: Rundung der float-dt in der Summe ueber 60 Durchgaenge. Der Gegentest bindet keine Bedingung: das System rechnet in jedem Durchgang, schon im zweiten Durchgang einmal zu oft.",
+    "sources": {
+        "params.tick_s": "ARCH_ASE_SCHEDULE 2.1, Cyclic 1 Hz: ein Lauf der Stufe Cyclic je Sekunde, die Stufe der Vorgabe Wachstum alle 5 s",
+        "params.ticks": "eine Minute der Stufe Cyclic, zwoelf Laeufe des Wachstums",
+        "params.every": "Vorgabe des Betreibers 2026-12-06 (PLAN_ASE_TICK T.7 Punkt 7): Wachstum alle 5 s mit every_n_ticks(5) in Cyclic",
+        "params.unbound": "nominal 0: die Bedingung ist gebunden",
+        "ranges.every": "zwei Laeufe bis dreissig Laeufe je Rechnung, zwischen den Stufen der Tabelle 2.1",
+        "ranges.tick_s": "der feste Schritt 1/30 s bis zur Stufe Cyclic 1 s",
+        "measure.bound": "Rundung der float-dt in der Summe",
+        "counter.unbound": "Gegentest: ohne Bedingung rechnet das System in jedem Durchgang"
+    }
+}

@@ -27,7 +27,7 @@
     "measure": {
         "kind": "percentile",
         "signal": "step_error_s",
-        "bound": 0.0,
+        "bound": 1e-06,
         "from_s": 0.0,
         "quantile": 1.0
     },
@@ -36,7 +36,7 @@
         "params.tick_s": "measured: VM100 window run 2026-12-05 22:15 (UTC-3), long_frame tick_usec p50 315 ms, p99 496 ms; PLAN_ASE_TICK, section Wo die Rechenzeit eines Durchgangs liegt",
         "ranges.tick_s": "measured: VM100 2026-12-05 Durchgaenge bis 496 ms (p99); 1 ms deckt Takte eines schnellen Rechners",
         "params.seconds": "Betreiberansage 60 s Beobachtung des Lagerfeuers",
-        "measure.bound": "Design: ARCH_ASE_SCHEDULE 2.1, Kinetic 30 Hz",
+        "measure.bound": "Design: ARCH_ASE_SCHEDULE 2.1, Kinetic 30 Hz; 0 heisst: keine Abweichung des Schritts, die Engine, Spiel oder Mensch merken, nie die mathematische 0 (Betreiber 2026-12-08 06:28); measured: the engine itself resolves time only in whole microseconds (kernel/ase-kernel/tests/test_kernel_acceptance.cpp tier_share, time_us), so a step off by less than 1e-06 s has no effect any part of it can register, and a frame a human sees lasts 16667 times longer; the mathematical 0 is never meant, since a float dt of 1/30 s carries up to 3.7e-09 s of rounding (FLT_EPSILON 1.19e-07 times 1/32 s); counter.free_dt hands the stage params.tick_s 0.332 s",
         "counter.free_dt": "Gegentest: dt aus der Taktlaenge"
     }
 }

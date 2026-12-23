@@ -1,0 +1,42 @@
+{
+    "id": "AC-AVT-ECS-0013",
+    "statement": "Eine Frage, die eine Stufe ueber den Hub stellt, und ihre Antwort finden zusammen: fragt ein System in Dissemination, nimmt ein System in Reception die Frage im naechsten Takt und beantwortet ein System in Regulation sie, so liegt die Antwort im naechsten Lauf des Fragers bereit, bei jeder Taktlaenge bis 0,6 s; kein Lauf des Fragers findet seine Frage des Laufs davor unbeantwortet.",
+    "origin": "PLAN_ASE_TICK, Befund Regressionen aus T.2, Punkte 4, 8 und 9 (c): es fehlt ein Kriterium ueber den Vertrag der langsamen Stufen gegenueber ihren Lesern, dass Frage und Antwort ueber den Hub in einem Takt zusammenfinden. Vorbild: PhytomerRayHubPubSystem (Dissemination, modules/ase-phytomer/include/ase/phytomer/phytomer_publish_module.hpp), SpatialHubRaySystem (Reception) und SpatialRayHubPubSystem (Regulation, modules/ase-spatial/include/ase/spatial/spatial_module.hpp).",
+    "usecase": "usecase:100357 - run the tick loop",
+    "state": "active",
+    "plan": "PLAN_ASE_TICK T.7",
+    "scenario": "hub_round_trip",
+    "given": "eine App mit einem Frager in Dissemination, einem Nehmer in Reception und einem Antworter in Regulation",
+    "when": "Takte von tick_s ueber seconds laufen",
+    "then": "jeder Lauf des Fragers findet die Antwort auf seine Frage des Laufs davor",
+    "params": {
+        "tick_s": 0.25,
+        "seconds": 60.0,
+        "no_taker": 0.0
+    },
+    "ranges": {
+        "tick_s": [
+            0.033333,
+            0.6
+        ]
+    },
+    "counter": {
+        "no_taker": 1.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "round_missed",
+        "bound": 0.0,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "round_missed ist nach jedem Takt die Zahl der Laeufe des Fragers, die ihre Frage des Laufs davor unbeantwortet fanden. Grenze 0: eine verpasste Antwort laesst den Leser ohne Ergebnis. Der Gegentest laesst den Nehmer weg: keine Frage wird genommen, ab dem zweiten Lauf des Fragers fehlt jede Antwort.",
+    "sources": {
+        "params.tick_s": "modules/ase-phytomer/tests/test_phytomer_shade_composition.cpp TEST_FRAME_S 0,25 s, die Deckelung eines Bildes im TickScheduler",
+        "params.seconds": "eine Minute, sechzig Laeufe von Dissemination",
+        "params.no_taker": "nominal 0: der Nehmer ist da",
+        "ranges.tick_s": "der feste Schritt 1/30 s bis zum laengsten Durchgang des Fensterlaufs auf VM100 am 2026-12-05, 576 ms (PLAN_ASE_TICK, Wo die Rechenzeit eines Durchgangs liegt, Punkt 2)",
+        "measure.bound": "eine verpasste Antwort ist ein Fehler",
+        "counter.no_taker": "Gegentest: ohne Nehmer bleibt jede Frage auf dem Hub"
+    }
+}

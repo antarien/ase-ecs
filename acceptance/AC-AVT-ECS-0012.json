@@ -1,0 +1,33 @@
+{
+    "id": "AC-AVT-ECS-0012",
+    "statement": "Nach reset() laufen die vier langsamen Stufen auf ihrem festen Versatz in Schritten von 1/30 s: Tactical in den Schritten 0, 3, 6 usw., Adaptive 1, 7, 13 usw., Progressive 2, 17, 32 usw., Cyclic 4, 34, 64 usw.; keine Stufe laeuft ausserhalb ihres Rasters, keine faellige fehlt, und nie laufen zwei langsame Stufen im selben Schritt.",
+    "origin": "PLAN_ASE_TICK, Befund Regressionen aus T.2, Punkte 3, 8 und 9 (c): es fehlt ein Kriterium ueber die Phase der Stufen nach reset(), an der ase-phytomer-shade-composition-test haengt; den Versatz legt PLAN_ASE_TICK T.2 Punkt 4 fest (Betreiber 2026-12-06), Server und Client mit denselben Konstanten.",
+    "usecase": "usecase:100357 - run the tick loop",
+    "state": "active",
+    "plan": "PLAN_ASE_TICK T.7",
+    "scenario": "tier_phase",
+    "given": "der echte TickScheduler frisch nach reset()",
+    "when": "steps Takte von je einem festen Schritt 1/30 s laufen",
+    "then": "jede langsame Stufe laeuft genau in den Schritten ihres Rasters, und nie zwei im selben Schritt",
+    "params": {
+        "steps": 180.0,
+        "unstaggered": 0.0
+    },
+    "counter": {
+        "unstaggered": 1.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "phase_off",
+        "bound": 0.0,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "phase_off ist nach jedem Schritt die Zahl der Laeufe langsamer Stufen neben ihrem Raster in diesem Schritt (ein Lauf ohne Faelligkeit, ein faelliger Lauf, der fehlt) plus 1, wenn zwei langsame Stufen im selben Schritt liefen. Grenze 0: das Raster ist ganzzahlig. Der Gegentest legt jede Stufe ab Schritt 0 auf ihr Raster, wie ein Konto ab 0: alle vier treffen sich im Schritt 0.",
+    "sources": {
+        "params.steps": "sechs Sekunden, sechs Laeufe von Cyclic und zwoelf von Progressive",
+        "params.unstaggered": "nominal 0: der echte Scheduler",
+        "measure.bound": "PLAN_ASE_TICK T.2 Punkt 4: das Raster in ganzen Schritten",
+        "counter.unstaggered": "Gegentest: Konto jeder Stufe ab 0, ohne Versatz"
+    }
+}

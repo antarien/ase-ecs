@@ -1,0 +1,45 @@
+{
+  "id": "AC-AVT-ECSGEN-0005",
+  "state": "active",
+  "kind": "script",
+  "usecase": "usecase:100357 - run the tick loop",
+  "origin": "register B4393 and B4395 (physics 2026-12-21 12:4x local): of several bindings of one key name the generator kept the first alone, so a system writing four keys in turn stood with one, and callers of hub::without_row were not booked as readers of the entity storage. The level plan (ARCH_ASE_SCHEDULE, section 6.1a, rule 5) parts reader and writer by what the table names",
+  "statement": "Der Zugriffsgenerator loest einen Hub-Schluessel, den ein System ueber einen Namen reicht, nur auf, wenn jede Belegung des Namens im Code steht, und verbucht dann alle Schluessel, fuer die er stehen kann; ist eine Belegung nicht lesbar, bleibt der Zugriff offen, und wer die Entity-Ablage ueber den Hub befragt, gilt als ihr Leser, damit kein Schreiber neben einem Leser desselben Werts laeuft.",
+  "given": "sechs feste Beispielsysteme mit bekanntem Zugriff, Gruppe keys in tools/ase-forge/ase-harness/lib/access_sample_check.py",
+  "when": "die Funktion analyse() von gen_system_access.py den Tick jedes Beispielsystems liest",
+  "then": "Exit 0: gelesene und geschriebene Schluessel, offene Zugriffe und die Lesung der Entity-Ablage sind verbucht wie genannt",
+  "step": {
+    "name": "key_samples_booked",
+    "argv": [
+      "{python}",
+      "-I",
+      "-B",
+      "{harness}/lib/access_sample_check.py",
+      "{repo}/core/ase-ecs/scripts/gen_system_access.py",
+      "keys"
+    ],
+    "deadline_s": 60
+  },
+  "expect": {
+    "exit": 0
+  },
+  "sources": {
+    "expect.exit": "tools/ase-forge/ase-harness/lib/access_sample_check.py main: exit 0 when every sample is read as stated, 1 when one is not, 3 when the generator is not readable"
+  },
+  "counter": {
+    "_basis": "GEGENPROBE: dieselbe Pruefung, der Generator im Speicher so gelesen, dass eine nicht lesbare Belegung eines Namens uebergangen wird. Exit 1, wenn die Beispiele den Fehler sehen; greift das Einpflanzen nicht oder ist der Generator nicht lesbar, endet der Schritt mit 0, und die Gegenprobe gilt als nicht gebrochen.",
+    "step": {
+      "name": "key_samples_planted",
+      "argv": [
+        "{python}",
+        "-I",
+        "-B",
+        "{harness}/lib/access_sample_check.py",
+        "{repo}/core/ase-ecs/scripts/gen_system_access.py",
+        "keys",
+        "--planted"
+      ],
+      "deadline_s": 60
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "AC-AVT-ECS-0026",
+  "statement": "Legen Systeme ihre Entities und Komponenten ueber die gesammelte Form des Journals an, die die Lane einmal je Tick aufloest, so steht nach jedem Durchgang dieselbe Welt wie mit den einzelnen Aufrufen: dieselben Entities mit denselben Werten, je System genau so viele wie verlangt, und kein System laeuft dafuer allein.",
+  "origin": "ARCH_ASE_SCHEDULE 6.1a Regeln 0 und 3: jede Strukturaenderung ist ein Journaleintrag, das Anwenden ist deterministisch. Register P1226: die gesammelte Form loest Durchgang, Lane und Geburtsplaetze einmal je Tick auf statt bei jedem Aufruf; von physics am 2026-12-21 bei der Testinstanz erbeten.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "plan": "PLAN_ASE_TICK",
+  "scenario": "journal_bulk_equal",
+  "given": "n_systems Systeme, die je Durchgang ihre Entities ueber das Journal ersetzen und n_changes neue mit einem Wert anlegen, in einer Welt mit den einzelnen Aufrufen und in einer zweiten mit der gesammelten Form",
+  "when": "passes Durchgaenge laufen in beiden Welten auf allen Lanes",
+  "then": "nach jedem Durchgang ist die Zahl der Zellen, die von der verlangten Zahl abweichen, der Zellen, in denen die beiden Welten nach Nummer oder Wert auseinandergehen, und der allein gestellten Systeme 0",
+  "params": {
+    "n_systems": 64,
+    "n_changes": 100,
+    "passes": 30,
+    "dropped_cells": 0
+  },
+  "ranges": {
+    "n_systems": [
+      2,
+      64
+    ],
+    "n_changes": [
+      1,
+      10000
+    ]
+  },
+  "counter": {
+    "dropped_cells": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "bulk_off",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "bulk_off ist nach jedem Durchgang die Abweichung der Zellen jedes Systems der Welt mit einzelnen Aufrufen von der verlangten Zahl, plus die Zellen, die nach Entity-Nummer und Wert nur in einer der beiden Welten stehen, plus die Meldungen, mit denen die App in einer der beiden Welten Systeme allein stellt. Alle Teile sind Anzahlen, und beide Welten rechnen dasselbe, also ist die Grenze 0 genau erreichbar. GEGENPROBE: dropped_cells 1 laesst System 0 der gesammelten Welt die Zelle seiner letzten Geburt auslassen; eine verlorene oder falsch zugeordnete Zelle der gesammelten Form zeigt sich genauso.",
+  "sources": {
+    "params.n_systems": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp, PAR_SYSTEMS 64, die Hoechstzahl eigener Systemklassen des Abnahmeprogramms",
+    "params.n_changes": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0020.json, params.n_changes 100, die Nennlast der Strukturaenderungen je System, damit beide Journal-Kriterien unter derselben Last urteilen",
+    "params.passes": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0016.json recover_s, 30 Takte von 1/30 s",
+    "params.dropped_cells": "measured: docs/ase-docs/tech/servers/architecture/schedule/ARCH_ASE_SCHEDULE.md, Abschnitt 6.1a Regel 3, jeder Eintrag des Journals wird am Ende des Durchgangs angewendet, also 0 fehlende Zellen",
+    "ranges.n_systems": "zwei Systeme bis zur Hoechstzahl eigener Systemklassen des Abnahmeprogramms (64); die Eigenschaft ist fuer jede Zahl ab zwei Systemen dieselbe",
+    "ranges.n_changes": "eine bis zehntausend Aenderungen je System und Durchgang, wie AC-AVT-ECS-0020",
+    "measure.bound": "ARCH_ASE_SCHEDULE 6.1a Regeln 0 und 3: jeder Eintrag angewendet, deterministisch, beide Wege gleich",
+    "counter.dropped_cells": "measured: docs/ase-docs/tech/servers/architecture/schedule/ARCH_ASE_SCHEDULE.md, Abschnitt 6.1a Regel 3, eine Zelle, die am Ende des Durchgangs fehlt"
+  }
+}

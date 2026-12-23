@@ -35,8 +35,8 @@
  * @usecase     usecase:101396 - assure engine component quality
  * @actor       Engine Unit Test (ENGUTEST)
  * @created     2026-08-20
- * @modified    2026-12-06
- * @version     00.01.17.00067 [feat]
+ * @modified    2026-12-13
+ * @version     00.01.17.00068 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -72,7 +72,14 @@
 #include <ase/math/math.hpp>
 // destroy_batch, the range destroy that touches only the pools that can hold the range
 #include <ase/ecs/destroy.hpp>
+// The logger slot of ase-log and the callback sink of its backend: the net case catches the lines of the scheduler
+#include <ase/log/log.hpp>
+#include <spdlog/sinks/callback_sink.h>
+#include <spdlog/spdlog.h>
+#include <memory>
+#include <string>
 #include <type_traits>
+#include <vector>
 
 /**
  * THE CASES LIVE IN THE NAMESPACE OF WHAT THEY TEST, rather than next to it behind a global
@@ -312,7 +319,64 @@ TEST_CASE("test_destroy_batch - the range goes from every pool, small or large, 
 }
 
 // The Kinetic tier, its fixed step, its account and the slow tiers are judged by the acceptance criteria of
-// core/ase-ecs/acceptance/ in test_ecs_acceptance.cpp (PLAN_ASE_TICK, T.1). The three cases that
-// stood here (catch-up, pass span, substeps) judged the variable rest step and the dropped slow-tier account as correct.
+// core/ase-ecs/acceptance/ in test_ecs_acceptance.cpp (PLAN_ASE_TICK, T.1).
+
+/** Holds the lines the log writes while it lives, through a callback sink in the logger slot of ase-log. */
+class SchedulerLineProbe {
+public:
+    SchedulerLineProbe() : kept_(ase::log::internal::logger_slot()) {
+        auto sink = std::make_shared<spdlog::sinks::callback_sink_mt>([this](const spdlog::details::log_msg& msg) {
+            lines_.emplace_back(msg.payload.data(), msg.payload.size());
+        });
+        auto logger = std::make_shared<spdlog::logger>("ecs-scheduler-line-probe", sink);
+        logger->set_level(spdlog::level::trace);
+        ase::log::internal::logger_slot() = logger;
+    }
+    ~SchedulerLineProbe() { ase::log::internal::logger_slot() = kept_; }
+    SchedulerLineProbe(const SchedulerLineProbe&) = delete;
+    SchedulerLineProbe& operator=(const SchedulerLineProbe&) = delete;
+
+    /** The lines that carry `text`. */
+    int count(const std::string& text) const {
+        int found = 0;
+        for (const std::string& line : lines_) {
+            found += line.find(text) != std::string::npos ? 1 : 0;
+        }
+        return found;
+    }
+
+private:
+    std::shared_ptr<spdlog::logger> kept_;
+    std::vector<std::string> lines_;
+};
+
+// The schedules and events of the scheduler run nothing here: the case reads only its account and its lines.
+void run_nothing(void* /*user*/, Schedule /*schedule*/, float /*dt*/) {}
+void drain_nothing(void* /*user*/) {}
+
+/**
+ * PLAN_ASE_TICK T.2 point 2 and AC-AVT-ECS-0005: the net is never met in operation. A tick brings at most
+ * KINETIC_SPAN_MAX (4 s) onto an account that holds less than one step, and KINETIC_STEPS_MAX (120) steps of 1/30 s
+ * carry 4 s, so even the longest tick leaves less than one step behind: the scheduler holds no step back and writes
+ * neither the grip line naming kinetic_steps_max nor its release, over the longest tick and the ticks after it.
+ */
+TEST_CASE("test_tick_net_lines - the longest tick meets no net and writes no grip line") {
+    SchedulerLineProbe probe;
+    // RED when: the probe catches no line at all, so its zeros below would measure the probe, not the scheduler.
+    ase::log::warn(ase::log::WRN::CAT::CAPACITY_REACHED, "TickScheduler", "net_line_probe", 1.0f, 1.0f);
+    CHECK(probe.count("net_line_probe") == 1);
+    internal::TickScheduler scheduler;
+    const float step = 1.0f / 30.0f;
+    scheduler.tick(step * 0.9f, run_nothing, drain_nothing, nullptr);  // a rest just under one step on the account
+    scheduler.tick(4.0f, run_nothing, drain_nothing, nullptr);
+    for (int tick = 0; tick < 30; ++tick) {
+        scheduler.tick(step, run_nothing, drain_nothing, nullptr);
+    }
+    // RED when: the net held whole steps back, so a tick of KINETIC_SPAN_MAX lost its time to the next ticks.
+    CHECK(scheduler.cap_hits() == 0u);
+    // RED when: the scheduler wrote a grip or a release line of the net.
+    CHECK(probe.count("kinetic_steps_max") == 0);
+    CHECK(probe.count("net released") == 0);
+}
 
 }  // namespace ase::ecs

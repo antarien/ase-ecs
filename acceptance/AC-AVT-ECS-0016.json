@@ -1,0 +1,49 @@
+{
+  "id": "AC-AVT-ECS-0016",
+  "statement": "Im Betrieb meldet die Kappe gegen die Todesspirale nie einen Griff: kein Takt bis zur Spanne, die das Konto haelt (4 s), schreibt eine Protokollzeile ueber die Kappe, gleich welcher Rest unter einem Schritt schon auf dem Konto liegt, und auch die Takte danach schreiben keine.",
+  "origin": "PLAN_ASE_TICK T.2 Punkt 2: die Kappe ist nur Netz, und ein Griff schreibt je Wechsel eine Zeile. AC-AVT-ECS-0008 liest die Zaehler des Netzes, aber nicht, was im Protokoll steht. Register T0803, vom Betreiber am 2026-12-15 zum Schreiben freigegeben.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "plan": "PLAN_ASE_TICK T.2",
+  "scenario": "kinetic_net_lines",
+  "given": "ein Tick-Scheduler, auf dessen Konto ein Rest von rest_s unter einem Schritt liegt",
+  "when": "ein einzelner Takt von outlier_s laeuft und danach recover_s Sekunden Takte von einem Schritt",
+  "then": "nach jedem Takt ist die Zahl der Protokollzeilen ueber die Kappe 0",
+  "params": {
+    "rest_s": 0.03,
+    "outlier_s": 4.0,
+    "recover_s": 1.0,
+    "grip_lines": 0
+  },
+  "ranges": {
+    "rest_s": [
+      0.0,
+      0.033
+    ],
+    "outlier_s": [
+      0.034,
+      4.0
+    ]
+  },
+  "counter": {
+    "grip_lines": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "net_lines",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "net_lines ist nach jedem Takt die Zahl der Zeilen, die der echte Scheduler seit Beginn des Laufs ins Protokoll schrieb; Grenze 0. Er schreibt nur ueber die Kappe, beim Griff und beim Loesen, und ein Loesen kommt nie ohne Griff davor. Gezaehlt wird nach dem Schreiber der Zeile, nicht nach ihrem Wortlaut, weil das Protokoll Woerter kuerzen kann. Der Nennlauf ist der Grenzfall: der laengste Takt, den das Konto haelt, auf einen Rest knapp unter einem Schritt. Die Ziehung deckt jeden Rest unter einem Schritt und jeden Takt von einem Schritt bis 4 s ab. GEGENPROBE: grip_lines 1 schreibt nach dem langen Takt eine Zeile in der Form des Griffs; das Signal wird 1 und das Kriterium muss rot werden. Finge die Messung gar keine Zeilen, bliebe das Signal bei 0 und die Gegenprobe deckte es auf.",
+  "sources": {
+    "params.rest_s": "measured: core/ase-ecs/tests/test_ecs.cpp test_tick_net_lines, ein Rest von 0.9 Schritten zu 1/30 s, also 0.03 s: der Grenzfall knapp unter einem Schritt (PLAN_ASE_TICK T.2)",
+    "params.outlier_s": "measured: core/ase-ecs/src/internal/tick_scheduler.cpp KINETIC_SPAN_MAX 4.0 (PLAN_ASE_TICK T.2), wie AC-AVT-ECS-0008 params.outlier_s",
+    "params.recover_s": "measured: core/ase-ecs/tests/test_ecs.cpp test_tick_net_lines, 30 Takte von 1/30 s, also 1 s; ein Griff loest sich im Takt danach",
+    "params.grip_lines": "measured: core/ase-ecs/src/internal/tick_scheduler.cpp, nur der Scheduler schreibt die Zeile des Griffs, von Hand also 0",
+    "ranges.rest_s": "leeres Konto bis knapp unter einen Schritt von 1/30 s (PLAN_ASE_TICK T.2)",
+    "ranges.outlier_s": "ein Schritt bis KINETIC_SPAN_MAX 4 s, wie AC-AVT-ECS-0008 ranges.outlier_s",
+    "measure.bound": "PLAN_ASE_TICK T.2: Kappe nur Netz, kein Griff im Betrieb, also keine Zeile",
+    "counter.grip_lines": "measured: build/unit-acceptance/runs/output/ase-ecs-acceptance-test-1797362524.log, Gegentest: 1 Zeile in der Form des Griffs hebt das Signal auf 1 und bricht bei Probe 2"
+  }
+}

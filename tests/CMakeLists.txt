@@ -134,6 +134,35 @@ set_target_properties(ase-ecs-app-parts-test PROPERTIES
 )
 
 #[[
+THE ORDER OF DISSEMINATION (register B4402, usecase:101323 - test a unit in isolation) gets its own target for the
+same reason as the two above: one source per target, so the target-wide main switch stays equivalent. It pins that
+the sorter lays the chains of the schedule one behind the other, holds every run_after and the rank of two writers of
+one hub key, and leaves every other schedule as registered.
+]]
+add_executable(ase-ecs-chain-order-test
+    test_ecs_chain_order.cpp
+)
+
+target_compile_definitions(ase-ecs-chain-order-test
+    PRIVATE
+        DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+)
+
+target_compile_features(ase-ecs-chain-order-test PRIVATE cxx_std_20)
+
+target_link_libraries(ase-ecs-chain-order-test
+    PRIVATE
+        ase::ecs
+        doctest::doctest
+)
+
+add_test(NAME ase-ecs-chain-order-test COMMAND ase-ecs-chain-order-test)
+
+set_target_properties(ase-ecs-chain-order-test PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
+
+#[[
 THE ACCEPTANCE PROGRAM OF THE TICK SCHEDULER (PLAN_ASE_TICK, T.1; usecase:100357 - run the
 tick loop). ase-ecs-acceptance-test reads every criterion of core/ase-ecs/acceptance/, drives the real
 internal::TickScheduler through the scenario it names, judges the trace, runs its counter probe and the
@@ -166,7 +195,7 @@ target_link_libraries(ase-ecs-acceptance-test
 # at the write and are no step of the app build). tools/ase-forge/ase-harness/lib/unit_acceptance.py builds this
 # target alone after a write into its unit or its closure, runs it within ASE_ACCEPTANCE_DEADLINE_S and keeps the
 # run record of its verdict (ARCH_ASE_AUT, section Der Hook-Lauf).
-set_target_properties(ase-ecs-acceptance-test PROPERTIES EXCLUDE_FROM_ALL ON ASE_ACCEPTANCE_DEADLINE_S 600)
+set_target_properties(ase-ecs-acceptance-test PROPERTIES EXCLUDE_FROM_ALL ON ASE_ACCEPTANCE_DEADLINE_S 300)
 
 set_target_properties(ase-ecs-acceptance-test PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"

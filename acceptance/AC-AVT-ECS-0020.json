@@ -1,0 +1,49 @@
+{
+  "id": "AC-AVT-ECS-0020",
+  "statement": "Systeme, die im selben Durchgang auf allen Lanes Entities anlegen, Komponenten anhaengen und entfernen und Entities zerstoeren, sehen im Durchgang nur die Entities seines Beginns, und nach dem Durchgang steht genau die Entity-Menge, die alle Aenderungen zusammen ergeben; kein System laeuft dafuer allein.",
+  "origin": "ARCH_ASE_SCHEDULE 6.1a Regel 3: Strukturaenderungen sind Eintraege im Befehlspuffer der Lane, angewendet am Ende des Durchgangs. Register F2079, F2093.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "plan": "PLAN_ASE_TICK",
+  "scenario": "structural_journal",
+  "given": "n_systems Systeme, die je Durchgang n_changes Entities anlegen, Komponenten anhaengen und entfernen und Entities zerstoeren, dazu Leser derselben Typen",
+  "when": "passes Durchgaenge laufen auf allen Lanes",
+  "then": "nach jedem Durchgang ist die Summe aus im Durchgang gesehenen geaenderten Entities, Abweichungen der Entity-Menge und allein gelaufenen Systemen 0",
+  "params": {
+    "n_systems": 64,
+    "n_changes": 100,
+    "passes": 30,
+    "direct_changes": 0
+  },
+  "ranges": {
+    "n_systems": [
+      2,
+      64
+    ],
+    "n_changes": [
+      1,
+      10000
+    ]
+  },
+  "counter": {
+    "direct_changes": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "journal_off",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "journal_off ist nach jedem Durchgang die Zahl der Entities, die ein System im Durchgang angelegt, geaendert oder zerstoert sah, plus die Zahl der Entities, in denen die Menge nach dem Durchgang von der Summe aller Aenderungen abweicht, plus die Zahl der Systeme, die allein liefen; Grenze 0. GEGENPROBE: direct_changes 1 laesst ein System Entities direkt im Durchgang zerstoeren statt ueber den Puffer; ein Leser sieht die Aenderung oder das Programm bricht, das Signal wird groesser als 0 oder der Lauf stuerzt, und das Kriterium muss rot werden.",
+  "sources": {
+    "params.n_systems": "Nennlauf mit 64 Systemen; die Ziehung deckt bis 445 zerstoerende Systeme der Zugriffstabelle core/ase-ecs/data/system_access.json (F2079)",
+    "params.n_changes": "Nennlast je System; die Ziehung deckt eine bis zehntausend Aenderungen",
+    "params.passes": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0016.json recover_s, 30 Takte von 1/30 s",
+    "params.direct_changes": "ARCH_ASE_SCHEDULE 6.1a Regel 3: keine Strukturaenderung direkt im Durchgang, also 0",
+    "ranges.n_systems": "zwei Systeme bis zur Hoechstzahl eigener Systemklassen des Abnahmeprogramms (PAR_SYSTEMS 64 in core/ase-ecs/tests/test_ecs_acceptance.cpp; 445 Klassen je Szenario liessen die Syntaxpruefung 2026-12-18 an 4 GB scheitern); die Eigenschaft ist fuer jede Zahl ab zwei Systemen dieselbe",
+    "ranges.n_changes": "eine bis zehntausend Aenderungen je System und Durchgang",
+    "measure.bound": "ARCH_ASE_SCHEDULE 6.1a Regel 3: jedes System sieht die Entities des Beginns, keines laeuft allein",
+    "counter.direct_changes": "ARCH_ASE_SCHEDULE 6.1a Fallstricke: create, destroy oder emplace direkt in einer parallelen Stufe bricht den Heap"
+  }
+}

@@ -1,0 +1,54 @@
+{
+    "id": "AC-AVT-ECS-0015",
+    "statement": "Die Stufe Dissemination der Cyclic-Stufe laeuft in Scheiben: ein Durchgang traegt nie mehr Dissemination-Arbeit als den Anteil, den der Takt-Katalog der Stufe Cyclic zuteilt (14,06 ms), und innerhalb ihres Intervalls von einer Sekunde laeuft jedes System genau einmal, in der Reihenfolge des Zeitplans, und jedes Element eines gescheibten Systems genau einmal; kein Sekundenstoss in einem einzigen Durchgang.",
+    "origin": "Betreiber 2026-12-10 06:32: nach dem Fix hinter AC-AVT-ADP-GODOT-0004 (die Stufe Dissemination der Cyclic-Stufe lief als ein einziger Sekundenstoss in einem Durchgang statt in Scheiben ueber die Sekunde) darf nie wieder eine Session so tricksen: ein Akzeptanzkriterium muss die Scheibenverteilung der Dissemination binden. PLAN_ASE_TICK T.7 Punkt 2 (Zeitscheiben fuer Cyclic und Tactical: Zeiger ueber die Menge, jede Scheibe unter ihrem Anteil am Budget, jedes Element je Intervall genau einmal, Reihenfolge des Zeitplans, dt der Stufe). Messung 2026-12-10 06:07 (Adapterlauf, Bild 191: tick_us 17253 gegen 16700, davon ase-terrain@Dissemination 1111, ase-hydro 960, ase-gis 758 us).",
+    "usecase": "usecase:100357 - run the tick loop",
+    "state": "active",
+    "plan": "PLAN_ASE_TICK T.7",
+    "scenario": "dissemination_slices",
+    "given": "eine echte App des eingebetteten Hosts (APP_LIFE_HOST) mit 40 Dissemination-Systemen in 10 Einheiten und einem gescheibten System mit 600 Elementen, die zusammen mehr Arbeit je Sekunde tragen als der Cyclic-Anteil eines Durchgangs",
+    "when": "Durchgaenge von tick_s ueber seconds laufen",
+    "then": "in jedem vollstaendigen Intervall liegt die Arbeit jedes Durchgangs unter dem Anteil, jedes System und jedes Element laeuft genau einmal, in der Reihenfolge des Zeitplans",
+    "params": {
+        "tick_s": 0.0167,
+        "seconds": 8,
+        "cost_us": 600,
+        "set_us": 2400,
+        "set_size": 600,
+        "share_ms": 14.0614,
+        "unsliced": 0
+    },
+    "ranges": {
+        "tick_s": [
+            0.0167,
+            0.0333
+        ],
+        "cost_us": [
+            450,
+            800
+        ]
+    },
+    "counter": {
+        "unsliced": 1
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "slice_off_s",
+        "bound": 0,
+        "from_s": 0,
+        "quantile": 1
+    },
+    "basis": "slice_off_s ist je vollstaendigem Intervall der Dissemination (von einem Lauf des ersten Systems bis zum naechsten) die Arbeit in Sekunden, die neben dem Gesetz liegt: die Arbeit des schwersten Durchgangs ueber share_ms, plus die Arbeit jedes Systems, das im Intervall nicht genau einmal lief, plus die jedes Systems, das vor einem System lief, das im Zeitplan vor ihm steht, plus der Anteil der Arbeit des gescheibten Systems, dessen Elemente nicht je genau einmal bearbeitet wurden. Jedes System arbeitet cost_us wirklich (Wandzeit), das gescheibte set_us ueber seine ganze Menge, je Aufruf den Teil, den ihm die App reicht. Die Szene traegt 40 x cost_us + set_us = 26,4 ms je Intervall (Nennlauf), mehr als der Cyclic-Anteil von 14,06 ms: ein Sekundenstoss in einem Durchgang liegt immer ueber dem Anteil, nur eine Verteilung ueber mehrere Durchgaenge haelt ihn. Die Ziehung cost_us von 450 bis 800 haelt die Last ueber dem Anteil (18 + 2,4 bis 32 + 2,4 ms), die Ziehung tick_s deckt Bildraten von 60 bis 30 je Sekunde ab. GEGENPROBE: unsliced 1 faehrt dieselbe Welt als App, die ihren Prozess besitzt und von tick() getaktet wird: sie legt die ganze Sekunde in einen Durchgang, der Sekundenstoss vom 2026-12-10 06:07; das Mass sieht ihn, slice_off_s ist die Arbeit des Stosses ueber dem Anteil. Das Kriterium bindet das Verhalten der App (App::run_schedule_measured, DISSEMINATION_SLICES), nicht ein Test-Bild von ihr: es faehrt die echte App mit echten Systemen und liest nur, was die Systeme selbst in ihrem Lauf aufschreiben.",
+    "sources": {
+        "params.tick_s": "clients/avt-client-android/config/vivarium_start.json view.frame_budget_ms 16.7 (ein Bild bei 60 je Sekunde), AC-AVT-ADP-GODOT-0004 params.frame_s 0.0167",
+        "params.seconds": "acht Sekunden: Cyclic laeuft in den Schritten 4, 34, 64 usw. (AC-AVT-ECS-0012), also acht Laeufe (Schritte 4 bis 214) und sieben vollstaendige Intervalle; der letzte Lauf zaehlt nicht, sein Intervall laeuft noch",
+        "params.cost_us": "ase-terrain@Dissemination 1111 us, ase-hydro 960 us, ase-gis 758 us je Lauf einer Einheit (Adapterlauf 2026-12-10 06:07), je Einheit vier Systeme: 600 us je System ergeben 2,4 ms je Einheit, 24 ms je Intervall",
+        "params.set_us": "ase-terrain@Dissemination 1111 us ueber 600 Chunks, gerundet auf die Menge eines grossen gescheibten Systems",
+        "params.set_size": "ase-terrain: der Chunk-Umfang eines Fensters, TerrainHubSmplPubSystem je Chunk",
+        "params.share_ms": "core/ase-ecs/data/system_cadence.json tiers.Cyclic.share_s 0.0140614",
+        "ranges.tick_s": "ein Bild bei 60 je Sekunde bis zum festen Schritt 1/30 s",
+        "ranges.cost_us": "die Last je Intervall bleibt ueber dem Anteil von 14,06 ms (40 x 450 us + 2,4 ms = 20,4 ms) und bei 40 x 800 us + 2,4 ms = 34,4 ms; der Bereich liegt im Rahmen der gemessenen Cyclic-Laeufe von 16 ms (system_cadence.json) bis 128 ms (PLAN_ASE_TICK T.7 Punkt 2) und haelt die Laufzeit des Kriteriums unter 30 s",
+        "measure.bound": "0: jede Arbeit neben dem Gesetz ist ein Fehler (Plan T.7 Punkt 2: jede Scheibe unter ihrem Anteil, jedes Element je Intervall genau einmal)",
+        "counter.unsliced": "Gegentest: eine App, die ihren Prozess besitzt und tick() fuehrt, scheibt nicht und legt die Sekunde in einen Durchgang"
+    }
+}

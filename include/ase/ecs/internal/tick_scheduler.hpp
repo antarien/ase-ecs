@@ -16,8 +16,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Component System (ECS)
  * @created     2026-02-01
- * @modified    2026-12-06
- * @version     00.01.14.00064 [fix]
+ * @modified    2026-12-07
+ * @version     00.01.14.00065 [core]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -64,21 +64,10 @@ struct TierConfig {
     size_t schedule_count;      // Number of schedules
 };
 
-// Schedule arrays for each tier (defined in cpp)
-extern const Schedule FRAME_SCHEDULES[];
-extern const Schedule KINETIC_SCHEDULES[];
-extern const Schedule REACTIVE_SCHEDULES[];
-extern const Schedule TACTICAL_SCHEDULES[];
-extern const Schedule ADAPTIVE_SCHEDULES[];
-extern const Schedule PROGRESSIVE_SCHEDULES[];
-extern const Schedule CYCLIC_SCHEDULES[];
-extern const Schedule GRADUAL_SCHEDULES[];
-extern const Schedule INCREMENTAL_SCHEDULES[];
-extern const Schedule AMBIENT_SCHEDULES[];
-extern const Schedule PERIODIC_SCHEDULES[];
-extern const Schedule EPOCHAL_SCHEDULES[];
-extern const Schedule EXTENDED_SCHEDULES[];
-extern const Schedule DIURNAL_SCHEDULES[];
+// The schedule arrays of the tiers live in tick_scheduler.cpp with internal linkage (PLAN_ASE_TICK T.2: the tiers,
+// their schedules and the fixed Kinetic step stay as they are, only the linkage changes): ase-ecs is linked into every
+// module, and an array with external linkage stands once per module in one process (AddressSanitizer odr-violation,
+// ase-pl-fauna acceptance 2026-12-07: DIURNAL_SCHEDULES in libase_sdk.module and libase_hub.module).
 
 // Number of tiers
 constexpr size_t TIER_COUNT = 14;
@@ -212,6 +201,7 @@ private:
     uint64_t kinetic_steps_ = 0;                               // fixed steps of the Kinetic tier (PLAN_ASE_TICK T.2)
     uint32_t kinetic_last_steps_ = 0;                          // fixed steps of the last tick
     uint64_t cap_hits_ = 0;                                    // ticks the net held whole steps back
+    bool cap_held_ = false;                                    // the net held steps back in the last tick (T.2 point 2)
     double span_dropped_s_ = 0.0;                              // real time beyond KINETIC_SPAN_MAX
     float max_frame_time_ = 0.25f;
 };

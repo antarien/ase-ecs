@@ -32,7 +32,7 @@
     "measure": {
         "kind": "percentile",
         "signal": "publish_diff",
-        "bound": 0.0,
+        "bound": 1e-06,
         "from_s": 0.0,
         "quantile": 1.0
     },
@@ -44,7 +44,7 @@
         "ranges.outlier_s": "ein Schritt bis 8 s: unter und ueber der Grenze des Kontos",
         "params.ticks": "eine Sekunde Durchgaenge vor und nach dem Ausreisser",
         "params.lead_ticks": "nominal kein Vorsprung: App und Zeuge bekommen dieselben Takte",
-        "measure.bound": "PLAN_ASE_TICK T.4 Punkt 4: durchgereicht, nicht nachgebildet",
+        "measure.bound": "PLAN_ASE_TICK T.4 Punkt 4: durchgereicht, nicht nachgebildet; 0 heisst: kein Unterschied zwischen gereichtem Zustand und Zeuge, den Engine, Spiel oder Mensch merken, nie die mathematische 0 (Betreiber 2026-12-08 06:28); measured: the engine itself resolves time only in whole microseconds (kernel/ase-kernel/tests/test_kernel_acceptance.cpp time_us), so a time off by less than 1e-06 s has no effect any part of it can register; kinetic_last_steps and cap_hits are whole counts, at least 1 apart when they differ, so 1e-06 lets no count through; the mathematical 0 is never meant, since core/ase-ecs/tests/test_ecs_acceptance.cpp compares kinetic_time_s, kinetic_account_s and span_dropped_s in double, up to 17 s (params.ticks 30 times params.pass_s 0.332 s plus params.outlier_s 6 s), with up to 3.8e-15 s of rounding per value; counter.lead_ticks puts the witness one tick of 0.332 s ahead",
         "counter.lead_ticks": "Gegentest: der Zeuge ist einen Takt voraus, der Zustand der App liegt zurueck"
     }
 }

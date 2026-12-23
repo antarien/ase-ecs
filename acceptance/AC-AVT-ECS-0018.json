@@ -1,0 +1,40 @@
+{
+  "id": "AC-AVT-ECS-0018",
+  "statement": "Derselbe Startzustand ergibt nach jedem Durchgang denselben Zustand aller Komponenten und Hub-Werte, gleich ob die Systeme auf einer Lane, auf allen Lanes oder in gemischter Reihenfolge rechnen.",
+  "origin": "ARCH_ASE_SCHEDULE 6.1a Regel 0 und Migration 3: Determinismus durch die Bauweise, belegt auf einer Lane, auf allen Lanes und in gemischter Reihenfolge. Register F2079, F2093.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "plan": "PLAN_ASE_TICK",
+  "scenario": "lane_determinism",
+  "given": "ein Startzustand mit Systemen, die eigene Komponenten schreiben, fremde lesen, Entities anlegen und zerstoeren und in den Hub schreiben",
+  "when": "dieselben passes Durchgaenge laufen einmal auf einer Lane, einmal auf allen Lanes und einmal in gemischter Reihenfolge der Systeme",
+  "then": "nach jedem Durchgang ist die Abweichung der drei Zustaende 0",
+  "params": {
+    "passes": 30,
+    "in_place_readers": 0
+  },
+  "ranges": {
+    "passes": [
+      1,
+      300
+    ]
+  },
+  "counter": {
+    "in_place_readers": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "state_diff",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "state_diff ist nach jedem Durchgang die Zahl der Komponentenwerte, Entities und Hub-Werte, in denen sich die drei Laeufe unterscheiden; Grenze 0. Der Vergleich gegen die gemischte Reihenfolge deckt eine versteckte Abhaengigkeit auf, die zwei Laeufe in derselben Reihenfolge teilen wuerden. GEGENPROBE: in_place_readers 1 laesst ein System einen Typ lesen, den ein anderes im selben Durchgang an Ort und Stelle schreibt; die Laeufe weichen ab, das Signal wird groesser als 0 und das Kriterium muss rot werden.",
+  "sources": {
+    "params.passes": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0016.json recover_s, 30 Takte von 1/30 s sind eine Sekunde Spielzeit",
+    "params.in_place_readers": "ARCH_ASE_SCHEDULE 6.1a Regel 2: fremde Leser lesen die Startkopie, also 0 Leser an Ort und Stelle",
+    "ranges.passes": "ein Durchgang bis zehn Sekunden Spielzeit bei 30 Takten je Sekunde",
+    "measure.bound": "ARCH_ASE_SCHEDULE 6.1a Regel 0: Bit fuer Bit derselbe Zustand",
+    "counter.in_place_readers": "ARCH_ASE_SCHEDULE 6.1a Fallstricke: ein Leser an Ort und Stelle liest halb geschriebene Daten"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "AC-AVT-ECS-0014",
+  "statement": "Ist der lebende Platz der Entity-Ablage kleiner als der Bedarf, legt die App von ase-ecs keine Entitaet an, auch wenn der vom Hub gemessene Raum noch Platz meldet: ihre Wache, ihre Zeitzeile und ihre Taktzeile warten beim Start und im Takt, bis Platz frei wird, und ein Weltlauf bricht nie an der Entitaetsmaske ab.",
+  "origin": "operator, 2026-12-07 at 17:17 (relayed by Vigilus at 17:22 and 17:42): T.3 brach erneut mit SIGABRT an der Entitaetsmaske ab (ase-gis); das Gesetz von AC-AVT-PL-SKY-0003 gilt je Einheit mit acceptance-Ordner, hier fuer die App, die beim Start und im Takt ihre eigenen Zeilen anlegt.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "phase": "red_first",
+  "plan": "PLAN_ASE_VIVARIUM_PHASE_09_TREEGEN T.3",
+  "scenario": "app_space_full",
+  "given": "an App whose registry is filled up to its entity mask but for live_room free places before its start",
+  "when": "the App starts and runs ticks ticks of tick_s",
+  "then": "the start and the ticks create no entity while the entity storage has less live room than the rows of the App need; a create at the mask aborts the program and its verdict stays red",
+  "params": {
+    "live_room": 0.0,
+    "tick_s": 0.25,
+    "ticks": 4.0
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "created",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "created is the growth of the in-use count of the entity storage (free_list) over the start and the ticks, counted before the shutdown in the scenario app_space_full of the program. The App lays its shutdown watch at the start, its timing and tick rows in the first tick and a module timing row per pass. The live room is the entity mask less free_list (wiki synt_mask_refusal.md). RapidCheck draws the number of ticks. The counter leaves 16 places free: the rows fit, the App lays them, and the measure turns red.",
+  "sources": {
+    "params.live_room": "measured: shared/ase-tests/include/ase/tests/acceptance_measure.hpp live_room_of, live_room 0 fills the registry up to the entity mask: the full entity space of the law (operator, 2026-12-07 at 17:17)",
+    "params.tick_s": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0013.json params.tick_s, the tick of 0,25 s the hub round trip runs with",
+    "params.ticks": "measured: data/probes/runs/live_room_ecs_creates_1905.txt, the rows are laid in the start and the first tick; four ticks of 0,25 s are one second",
+    "measure.bound": "Betreiberansage 0 Entitaeten: kein System legt eine Entitaet an, wenn der lebende Platz kleiner ist als der Bedarf",
+    "measure.from_s": "measured: one start with its ticks, one sample",
+    "ranges.ticks": "measured: 1 up to 16 ticks, as the passes of started_at_full_space in shared/ase-tests/include/ase/tests/acceptance_measure.hpp",
+    "counter.live_room": "measured: data/probes/runs/live_room_ecs_creates_1905.txt, five lines name a create, four of them create sites and one a comment; an App without systems lays no more than one row at each site; 16 places are more than it needs"
+  },
+  "ranges": {
+    "ticks": [
+      1.0,
+      16.0
+    ]
+  },
+  "counter": {
+    "live_room": 16.0
+  }
+}

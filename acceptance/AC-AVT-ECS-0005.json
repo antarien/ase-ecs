@@ -27,7 +27,7 @@
     "measure": {
         "kind": "percentile",
         "signal": "cap_net_error_s",
-        "bound": 0.0,
+        "bound": 1e-06,
         "from_s": 0.0,
         "quantile": 1.0
     },
@@ -36,7 +36,7 @@
         "params.outlier_s": "measured: VM100 2026-12-05 Durchgang max 576 ms",
         "ranges.outlier_s": "ein Schritt bis KINETIC_SPAN_MAX 4 s",
         "params.recover_s": "8 s: Takte von einem Schritt nach dem Ausreisser; die Zeit des Ausreissers laeuft in seinem Takt (bis 119 ganze Schritte), nichts bleibt zurueck",
-        "measure.bound": "Design: fester Schritt",
+        "measure.bound": "Design: fester Schritt; 0 heisst: keine Abweichung von Schritt und Konto, die Engine, Spiel oder Mensch merken, nie die mathematische 0 (Betreiber 2026-12-08 06:28); measured: the engine itself resolves time only in whole microseconds (kernel/ase-kernel/tests/test_kernel_acceptance.cpp tier_share, time_us), so an error below 1e-06 s has no effect any part of it can register, and a frame a human sees lasts 16667 times longer; the mathematical 0 is never meant, since a float dt of 1/30 s carries up to 3.7e-09 s of rounding (FLT_EPSILON 1.19e-07 times 1/32 s); counter.free_dt hands the stage the whole params.outlier_s 0.5 s",
         "counter.free_dt": "Gegentest: dt aus der Taktlaenge"
     }
 }

@@ -1,0 +1,48 @@
+{
+  "id": "AC-AVT-ECS-0019",
+  "statement": "Ein Durchgang aus gleich teuren, voneinander unabhaengigen Systemen nutzt die Kerne, die das Betriebssystem dem Prozess erlaubt: die Rechenzeit aller Lanes geteilt durch die Laufzeit erreicht mindestens den Anteil der Lanes, die der Durchgang fuellen kann (so viele wie Systeme, hoechstens die erlaubten Kerne), den eine einzige Konfliktklasse aller Hub-Schreiber hoechstens erlaubt haette.",
+  "origin": "ARCH_ASE_SCHEDULE 6.1a Regeln 5, 7 und 9: eine Stufe je Schedule, Worker von den erlaubten Kernen, Entities jedes Systems in Stuecken auf allen Lanes. Register F2079, F2093, T0807.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "draft",
+  "plan": "PLAN_ASE_TICK",
+  "scenario": "lane_share",
+  "given": "n_systems voneinander unabhaengige Systeme mit je n_entities Entities gleicher Rechenlast, die Lanes so viele wie die erlaubten Kerne",
+  "when": "passes Durchgaenge laufen",
+  "then": "eigene CPU-Sekunden geteilt durch Laufzeit und Breite des Durchgangs (Lanes, hoechstens Systeme) liegt in jedem Durchgang ueber der Grenze",
+  "params": {
+    "n_systems": 64,
+    "n_entities": 1000,
+    "passes": 30,
+    "lanes_forced": 0
+  },
+  "ranges": {
+    "n_systems": [
+      1,
+      64
+    ],
+    "n_entities": [
+      100,
+      100000
+    ]
+  },
+  "counter": {
+    "lanes_forced": 1
+  },
+  "measure": {
+    "kind": "held",
+    "signal": "lane_share",
+    "bound": 0.54,
+    "from_s": 0.0
+  },
+  "basis": "lane_share ist je Durchgang die eigene CPU-Zeit aller Lanes geteilt durch die Laufzeit des Durchgangs und durch die Breite des Durchgangs: die Zahl der Lanes, hoechstens die Zahl der Systeme, denn jedes System arbeitet seine feste Last LANE_WORK_US auf einer Lane und ein Durchgang aus weniger Systemen als Lanes kann die uebrigen nicht fuellen. Die Grenze 0.54 ist der Anteil, den eine einzige Konfliktklasse aller Hub-Schreiber hoechstens erlaubt (2.15 von 4 Kernen); ein Durchgang darunter nutzt die Kerne nicht, die er fuellen kann. GEGENPROBE: lanes_forced 1 zwingt den Durchgang auf eine Lane bei unveraenderter Zahl erlaubter Kerne; der Anteil faellt auf 1 geteilt durch die Lanes und das Kriterium muss rot werden.",
+  "sources": {
+    "params.n_systems": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp PAR_SYSTEMS, Nennlauf mit 64 Systemen, die Hoechstzahl eigener Systemklassen des Abnahmeprogramms (445 Klassen je Szenario liessen die Syntaxpruefung 2026-12-18 an 4 GB scheitern); Dynamics registriert 340 Systeme (data/probes/f2079_order_chain_0040.py)",
+    "params.n_entities": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp lane_share, Nennlast je System neben LANE_WORK_US fuer eine messbare Rechenzeit; die Ziehung deckt hundert bis hunderttausend",
+    "params.passes": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0016.json recover_s, 30 Takte von 1/30 s",
+    "params.lanes_forced": "measured: docs/ase-docs/tech/servers/architecture/schedule/ARCH_ASE_SCHEDULE.md 6.1a Regel 7, die Lanes kommen von den erlaubten Kernen, also 0 erzwungen",
+    "ranges.n_systems": "ein System bis zur Hoechstzahl eigener Systemklassen des Abnahmeprogramms (64); gemessen 2026-12-20 im Hook-Lauf ase-ecs-acceptance-test-1797813429 (T0838, loader): ein System mit 100 Entities hielt 0.240094 an der vollen Lanezahl, weil es nur eine Lane fuellen kann, darum misst lane_share an der Breite des Durchgangs",
+    "ranges.n_entities": "hundert bis hunderttausend Entities je System",
+    "measure.bound": "measured: data/probes/f2079_parallel_forecast_1900.py (T0807), Kernel-Lauf hoechstens 2.15 von 4 Kernen mit einer Hub-Konfliktklasse, also 0.54",
+    "counter.lanes_forced": "measured: docs/ase-docs/tech/servers/architecture/schedule/ARCH_ASE_SCHEDULE.md 6.1a Fallstricke, eine feste Workerzahl ist auf jedem anderen Geraet falsch"
+  }
+}

@@ -8,6 +8,8 @@
  * @description Sorts systems within each schedule based on run_after dependencies
  *              using Kahn's algorithm. Returns error on cycle detection. Runs once
  *              after the modules registered their systems and before the first tick.
+ *              Dissemination runs in slices of whole chains, so its chains are laid
+ *              one behind the other (register B4402).
  *
  * @module      ase-ecs
  * @layer       1 (Core)
@@ -15,8 +17,8 @@
  * @usecase     usecase:101524 - register the module systems
  * @actor       Unit Lifecycle Conductor (UNITLIFCON)
  * @created     2026-02-01
- * @modified    2026-11-10
- * @version     00.01.13.00063 [feat]
+ * @modified    2026-12-21
+ * @version     00.01.13.00064 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -45,10 +47,15 @@
 
 #include <ase/ecs/internal/system_registry.hpp>
 
+#include <cstdint>
 #include <string>
 #include <ase/containers/vector.hpp>
 
 namespace ase::ecs::internal {
+
+// The passes one run of Dissemination is laid over (app.cpp, the comment above DissSliceRound). The slice plan and
+// the chain rule of the sorter read this one number: a provider of more systems than there are slices joins no chain.
+constexpr uint32_t DISSEMINATION_SLICES = 8u;
 
 // Cycle detection result
 
@@ -60,9 +67,46 @@ struct CycleError {
 // Dependency sorter
 
 /**
+ * @brief The chain of every system: the systems of one unit that reach each other over run_after.
+ *
+ * A calculation and the publish that reads it have to run in one pass, so a chain moves whole (register B3589). A
+ * provider of more systems of its unit than DISSEMINATION_SLICES joins none of them (register P1186).
+ *
+ * @param deps For every place the places it runs after.
+ * @param units For every place the unit (module) of its system.
+ * @return For every place the lowest place of its chain.
+ */
+[[nodiscard]] ase::containers::Vector<uint32_t> run_after_chains(
+    const ase::containers::Vector<ase::containers::Vector<uint32_t>>& deps,
+    const ase::containers::Vector<uint32_t>& units);
+
+/**
+ * @brief Lays the systems of a schedule chain behind chain.
+ *
+ * Every entry of deps holds. Two writers of one key keep the order they have in `order`: the lane journal lands
+ * their writes by it (ARCH_ASE_SCHEDULE 6.1a rule 4). A reader of a key keeps its place behind the writer before it and
+ * before the writer after it: the level plan reads which of two meeting systems comes first from this order, and a
+ * reader moved ahead of its writer would read the pass before (register B4402). A chain begins once nothing outside it
+ * is left to wait for; where no such chain is ready, the first ready system of `order` runs next.
+ *
+ * @param order The places in an order that holds every entry of deps.
+ * @param deps For every place the places it runs after.
+ * @param units For every place the unit (module) of its system.
+ * @param keys For every place the hashes of the keys its system writes: storages, context entries and hub keys.
+ * @param reads For every place the hashes of the keys its system reads; empty where no place reads a key.
+ * @return The places, chain behind chain.
+ */
+[[nodiscard]] ase::containers::Vector<uint32_t> lay_chains(
+    const ase::containers::Vector<uint32_t>& order,
+    const ase::containers::Vector<ase::containers::Vector<uint32_t>>& deps,
+    const ase::containers::Vector<uint32_t>& units,
+    const ase::containers::Vector<ase::containers::Vector<uint32_t>>& keys,
+    const ase::containers::Vector<ase::containers::Vector<uint32_t>>& reads = {});
+
+/**
  * Sort systems within each schedule by their dependencies.
  *
- * Uses Kahn's algorithm for topological sort.
+ * Uses Kahn's algorithm for topological sort. The systems of Dissemination are laid by lay_chains after it.
  *
  * IMPORTANT: This function stores INDICES during sorting, and only
  * reorders the actual pointers AFTER confirming no cycle exists.

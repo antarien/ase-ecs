@@ -1,0 +1,45 @@
+{
+  "id": "AC-AVT-ECSGEN-0003",
+  "state": "active",
+  "kind": "script",
+  "usecase": "usecase:100357 - run the tick loop",
+  "origin": "register B4321 (physics 2026-12-21 06:1x local): hub::row_fill_u32 and row_fill_f32 take no registry, so the generator booked none of their fields and counted every fill as an open write; since 1.20.2 it books the fields and keeps a fill handed to other code open. ARCH_ASE_SCHEDULE 6.1a: the level plan parts systems by the hub keys the table names",
+  "statement": "Der Zugriffsgenerator erkennt, ob ein Fuellschrieb in den Hub nur im Rumpf des Systems benutzt oder an anderen Code weitergegeben wird: nur ein Fuellschrieb, den der Rumpf ganz zeigt, gilt als benannt, jeder weitergegebene bleibt offen, damit nie zwei Schreiber desselben Hub-Schluessels in einer Stufe stehen.",
+  "given": "acht feste Codebeispiele mit bekannter Antwort, Gruppe fill in tools/ase-forge/ase-harness/lib/access_sample_check.py",
+  "when": "die Funktion fill_escapes() von gen_system_access.py jedes Beispiel liest",
+  "then": "Exit 0: jede Antwort ist die, die der Code des Beispiels nennt",
+  "step": {
+    "name": "fill_samples_read",
+    "argv": [
+      "{python}",
+      "-I",
+      "-B",
+      "{harness}/lib/access_sample_check.py",
+      "{repo}/core/ase-ecs/scripts/gen_system_access.py",
+      "fill"
+    ],
+    "deadline_s": 60
+  },
+  "expect": {
+    "exit": 0
+  },
+  "sources": {
+    "expect.exit": "tools/ase-forge/ase-harness/lib/access_sample_check.py main: exit 0 when every sample is read as stated, 1 when one is not, 3 when the generator is not readable"
+  },
+  "counter": {
+    "_basis": "GEGENPROBE: dieselbe Pruefung, der Generator im Speicher so gelesen, dass kein Fuellschrieb je als weitergegeben gilt. Exit 1, wenn die Beispiele den Fehler sehen; greift das Einpflanzen nicht oder ist der Generator nicht lesbar, endet der Schritt mit 0, und die Gegenprobe gilt als nicht gebrochen.",
+    "step": {
+      "name": "fill_samples_planted",
+      "argv": [
+        "{python}",
+        "-I",
+        "-B",
+        "{harness}/lib/access_sample_check.py",
+        "{repo}/core/ase-ecs/scripts/gen_system_access.py",
+        "fill",
+        "--planted"
+      ],
+      "deadline_s": 60
+    }
+  }
+}

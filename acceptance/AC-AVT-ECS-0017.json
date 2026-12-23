@@ -1,0 +1,40 @@
+{
+  "id": "AC-AVT-ECS-0017",
+  "statement": "Ein Schedule, dessen Systeme jeweils eigene Komponenten besitzen und die Komponenten der anderen nur lesen, laeuft in einem Durchgang in genau einer Stufe: kein System wartet auf ein anderes desselben Durchgangs.",
+  "origin": "ARCH_ASE_SCHEDULE 6.1a Regeln 1, 2 und 5: jedes System liest den Startzustand, jeder Komponententyp hat einen Besitzer, eine Stufe je Schedule. Register F2079, F2093.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "plan": "PLAN_ASE_TICK",
+  "scenario": "schedule_one_level",
+  "given": "ein Schedule aus n_systems Systemen; jedes besitzt einen eigenen Komponententyp und liest die Typen aller anderen",
+  "when": "ein Durchgang dieses Schedules laeuft",
+  "then": "die Zahl der Stufen ueber eins ist 0",
+  "params": {
+    "n_systems": 340,
+    "double_writers": 0
+  },
+  "ranges": {
+    "n_systems": [
+      2,
+      1080
+    ]
+  },
+  "counter": {
+    "double_writers": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "levels_over_one",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "levels_over_one ist die Zahl der Stufen des Durchgangs minus eins, wie der Scheduler sie bildet. Nennlauf: n_systems unabhaengige Systeme wie in Dynamics. Die Ziehung deckt Schedules von zwei Systemen bis zur Groesse von Dissemination ab. GEGENPROBE: double_writers 1 laesst zwei Systeme denselben Typ schreiben; der Scheduler darf sie nicht in eine Stufe legen oder meldet den Schnittfehler, das Signal wird mindestens 1 und das Kriterium muss rot werden.",
+  "sources": {
+    "params.n_systems": "measured: data/probes/f2079_order_chain_0040.py, Dynamics registriert 340 Systeme",
+    "params.double_writers": "ARCH_ASE_SCHEDULE 6.1a Regel 2: ein Besitzer je Typ, also 0 zweite Schreiber",
+    "ranges.n_systems": "measured: data/probes/f2079_order_chain_0040.py, Dissemination registriert 1080 Systeme",
+    "measure.bound": "ARCH_ASE_SCHEDULE 6.1a Regel 5: eine Stufe je Schedule, also 0 Stufen darueber",
+    "counter.double_writers": "ARCH_ASE_SCHEDULE 6.1a Regel 2: ein zweiter Schreiber eines Typs ist ein Schnittfehler"
+  }
+}

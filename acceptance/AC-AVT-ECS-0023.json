@@ -1,0 +1,42 @@
+{
+  "id": "AC-AVT-ECS-0023",
+  "statement": "Waehrend eine Stufe laeuft, entsteht kein Komponentenspeicher, keine Zweitkopie, kein Puffer und kein Speicher einer Hub-Zeilenart; alles liegt vor dem ersten Durchgang, auch was eine Hub-Funktion beim ersten Zugriff anlegen wuerde.",
+  "origin": "ARCH_ASE_SCHEDULE 6.1a Regel 8 und Migration 8: nichts wird in einem Durchgang angelegt, jeder Speicher einer Hub-Funktion liegt vor dem ersten Durchgang. Register F2079.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "plan": "PLAN_ASE_TICK",
+  "scenario": "storage_before_pass",
+  "given": "n_systems Systeme, die im ersten Durchgang erstmals Komponenten anhaengen, Hub-Zeilen mit_row, ohne_row und row_tag fragen und Zeilen markieren, die noch keiner beruehrt hat",
+  "when": "passes Durchgaenge laufen auf allen Lanes",
+  "then": "die Zahl der Speicher, die angelegt wurden, waehrend eine Stufe lief, ist in jedem Durchgang 0",
+  "params": {
+    "n_systems": 64,
+    "passes": 30,
+    "laid_in_level": 0
+  },
+  "ranges": {
+    "n_systems": [
+      2,
+      64
+    ]
+  },
+  "counter": {
+    "laid_in_level": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "storages_in_level",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "storages_in_level ist die Zahl der Komponentenspeicher, Zweitkopien, Puffer und Speicher von Hub-Zeilenarten, die die Registry zwischen Beginn und Ende einer Stufe neu anlegt. Die Gegenprobe laid_in_level laesst einen Speicher erst beim ersten Zugriff in der Stufe entstehen: dann muss das Signal ihn zaehlen.",
+  "sources": {
+    "params.n_systems": "Nennlauf mit 64 Systemen; die Ziehung deckt bis 445 Systeme",
+    "params.passes": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0016.json recover_s, 30 Takte von 1/30 s",
+    "params.laid_in_level": "ARCH_ASE_SCHEDULE 6.1a Regel 8: nichts wird in einem Durchgang angelegt, also 0",
+    "ranges.n_systems": "zwei Systeme bis zur Hoechstzahl eigener Systemklassen des Abnahmeprogramms (PAR_SYSTEMS 64, wie AC-AVT-ECS-0020); die Eigenschaft ist fuer jede Zahl ab zwei Systemen dieselbe",
+    "measure.bound": "ARCH_ASE_SCHEDULE 6.1a Regel 8 und Migration 8",
+    "counter.laid_in_level": "ARCH_ASE_SCHEDULE 6.1a Fallstricke: ein Speicher, der beim ersten Zugriff in einer Stufe entsteht, laesst zwei Lanes die Speichertabelle der Registry zugleich wachsen"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "AC-AVT-ECS-0022",
+  "statement": "Kein System laeuft allein, weil es Spielzustand ueber einen Verwalter in registry.ctx() mit Schloss teilt, weil eine aufgerufene Funktion fuer es entscheidet, deren Zugriffe der Generator nicht liest, oder weil der Generator einen Komponentenzeiger fuer die Registry haelt; geteilter Zustand liegt in Komponenten eines Besitzers.",
+  "origin": "ARCH_ASE_SCHEDULE 6.1a Regeln 12 und 13: registry.ctx() haelt nur externe Objekte und O(1)-Indizes, und was ein System aufruft, gehoert zu diesem System. INST_ASE_ECS_SER, registry.ctx() in the Parallel Schedule. Register F2079, B3968.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "plan": "PLAN_ASE_TICK",
+  "scenario": "hidden_coupling",
+  "given": "n_systems Systeme, die einen Wert teilen: ein Besitzer schreibt ihn als Komponente, die anderen lesen ihn vom Beginn des Durchgangs, und jedes ruft eine Funktion einer anderen Datei, der es die Registry uebergibt",
+  "when": "die Zugriffstabelle wird erzeugt und passes Durchgaenge laufen auf allen Lanes",
+  "then": "die Zahl der Systeme, die der Stufenplan wegen eines Schlosses, einer ungelesenen Funktion oder eines ungeklaerten Registry-Aufrufs allein laufen laesst, ist 0",
+  "params": {
+    "n_systems": 64,
+    "passes": 30,
+    "ctx_locks": 0
+  },
+  "ranges": {
+    "n_systems": [
+      2,
+      182
+    ]
+  },
+  "counter": {
+    "ctx_locks": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "hidden_alone",
+    "bound": 0.0,
+    "from_s": 0.0,
+    "quantile": 1.0
+  },
+  "basis": "hidden_alone ist die Zahl der Systeme, deren Zeile der Zugriffstabelle als Grund des Alleinlaufs ein Schloss oder ein Atomic, eine an eine Funktion einer anderen Datei uebergebene Registry oder einen ungeklaerten Registry-Aufruf nennt. Die Gegenprobe ctx_locks legt einen Verwalter mit Spielzustand hinter einem Schloss an, den jedes System ruft: dann muss das Signal jedes dieser Systeme zaehlen.",
+  "sources": {
+    "params.n_systems": "Nennlauf mit 64 Systemen; die Ziehung deckt bis 182 Systeme",
+    "params.passes": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0016.json recover_s, 30 Takte von 1/30 s",
+    "params.ctx_locks": "ARCH_ASE_SCHEDULE 6.1a Regel 12: kein Schloss zwischen Systemen, also 0",
+    "ranges.n_systems": "measured: core/ase-ecs/data/system_access.json, erzeugt 2026-12-18 02:35, 31 Systeme allein wegen Schloss oder Atomic, 58 wegen einer Funktion einer anderen Datei, 93 wegen eines ungeklaerten Registry-Aufrufs, zusammen 182",
+    "measure.bound": "ARCH_ASE_SCHEDULE 6.1a Regeln 12 und 13: geteilter Zustand liegt in einer Komponente eines Besitzers, und der Generator liest die aufgerufene Funktion mit",
+    "counter.ctx_locks": "ARCH_ASE_SCHEDULE 6.1a Fallstricke: Spielzustand mit Schloss in einem Verwalter laesst jeden Aufrufer allein laufen"
+  }
+}

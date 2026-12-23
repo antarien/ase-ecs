@@ -28,7 +28,7 @@
     "measure": {
         "kind": "percentile",
         "signal": "state_diff",
-        "bound": 0.0,
+        "bound": 1e-05,
         "from_s": 0.0,
         "quantile": 1.0
     },
@@ -38,7 +38,7 @@
         "params.fine_s": "1/120 s, ein Bild eines 120-Hz-Bildschirms",
         "ranges.tick_s": "measured: VM100 2026-12-05 bis 496 ms",
         "params.seconds": "10 s, eine Folge von Takten ueber mehrere Kontowechsel",
-        "measure.bound": "Design: deterministische Physik",
+        "measure.bound": "Design: deterministische Physik; 0 heisst: kein Unterschied der Lage, den Engine, Spiel oder Mensch sehen, nie die mathematische 0 (Betreiber 2026-12-08 06:28); measured: a step the window can see begins at 0.001 m (clients/avt-client-android/acceptance/AC-AVT-CLIENT-ANDROID-0017.json params.frame_tolerance_m), and 1e-05 m stays 100 times below it, so no difference this bound lets pass is visible; the mathematical 0 is never meant, since core/ase-ecs/tests/test_ecs_acceptance.cpp integrates the fall in double (fall_v, fall_x), up to 490 m after params.seconds 10 s of free fall, with up to 1.1e-13 m of rounding per value",
         "counter.free_dt": "Gegentest: dt aus der Taktlaenge"
     }
 }

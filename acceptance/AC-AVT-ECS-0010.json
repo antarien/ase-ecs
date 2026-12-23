@@ -1,0 +1,45 @@
+{
+    "id": "AC-AVT-ECS-0010",
+    "statement": "Ein Durchgang bringt hoechstens KINETIC_SPAN_MAX (4 s) auf das Konto der Kinetik; verworfen wird nur, was ein Durchgang darueber hinaus liefert. Der Rest, der schon auf dem Konto liegt, ist Zeit frueherer Durchgaenge und wird nie gekappt: auch bei Durchgaengen von 4 s und mehr in Folge geht kein Schritt verloren, uebergeben gleich geschritten plus Konto plus verworfen.",
+    "origin": "PLAN_ASE_TICK T.2 (Betreiber 2026-12-06): feste Schritte von 1/30 s mit Konto, Restzeit wird im naechsten Durchgang mitgerechnet; das Konto haelt hoechstens KINETIC_SPAN_MAX, darueber sucht die Uhr (ARCH_ASE_KERNEL_EMBEDDED Time without Pause). Befund B2475: TickScheduler kappt Konto plus Rest und verliert bei Durchgaengen von 4 s je Durchgang fast einen Schritt (AC-AVT-KERNEL-0003, Ziehung span_s 4.0, time_lost 0.0333329).",
+    "usecase": "usecase:100357 - run the tick loop",
+    "state": "active",
+    "phase": "red_first",
+    "plan": "PLAN_ASE_TICK T.2",
+    "scenario": "kinetic_span_rest",
+    "given": "ein Tick-Scheduler, dem der Host Durchgaenge der Laenge tick_s liefert, an und ueber der Grenze des Kontos",
+    "when": "ticks Durchgaenge von tick_s laufen",
+    "then": "nach jedem Durchgang ist die uebergebene Zeit gleich der geschrittenen Zeit plus Konto plus dem Teil der Durchgaenge ueber span_max_s, und span_dropped_s ist genau dieser Teil",
+    "params": {
+        "tick_s": 4.0,
+        "ticks": 30.0,
+        "span_max_s": 4.0,
+        "stale_read": 0.0
+    },
+    "ranges": {
+        "tick_s": [
+            3.9,
+            8.0
+        ]
+    },
+    "counter": {
+        "stale_read": 1.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "span_kept_s",
+        "bound": 1e-06,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "span_kept_s ist nach jedem Durchgang das Groessere aus |uebergeben - erwartet verworfen - geschritten - Konto| und |span_dropped_s - erwartet verworfen|, erwartet verworfen die Summe von max(0, tick_s - span_max_s). Ein gekappter Rest erscheint als verworfene Zeit ohne Durchgang ueber der Grenze. Grenze 1e-6 s: Rundung von float-Schritten in double ueber 30 Durchgaenge. Der Gegentest liest geschrittene Zeit und Konto vor dem Durchgang: den Buechern fehlt ein ganzer Durchgang.",
+    "sources": {
+        "params.tick_s": "die Grenze des Kontos selbst, KINETIC_SPAN_MAX 4 s: der Durchgang, an dem B2475 den Rest kappt",
+        "ranges.tick_s": "knapp unter der Grenze (Konto plus Rest ueber 4 s) bis zwei Grenzen (Rueckkehr aus dem Hintergrund)",
+        "params.ticks": "Durchgaenge in Folge, wie ein langsames Geraet sie liefert; zwei Minuten simulierte Zeit",
+        "params.span_max_s": "ARCH_ASE_KERNEL_EMBEDDED Time without Pause, KINETIC_SPAN_MAX 4 s (Designwert)",
+        "params.stale_read": "nominal 0: die Buecher werden nach dem Durchgang gelesen",
+        "measure.bound": "Rundung von float-Schritten in double",
+        "counter.stale_read": "Gegentest: die Buecher liegen einen Durchgang zurueck"
+    }
+}

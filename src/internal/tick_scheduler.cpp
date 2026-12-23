@@ -14,8 +14,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Component System (ECS)
  * @created     2026-02-01
- * @modified    2026-12-06
- * @version     00.01.29.00080 [fix]
+ * @modified    2026-12-13
+ * @version     00.01.29.00083 [core]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -38,13 +38,14 @@
  */
 
 #include <ase/ecs/internal/tick_scheduler.hpp>
+#include <ase/log/log.hpp>
 
 namespace ase::ecs::internal {
 
 namespace {
 
 // PLAN_ASE_TICK T.2: the fixed step of the Kinetic tier is its interval in TIER_CONFIGS, 1/30 s (ARCH_ASE_SCHEDULE
-// 2.1 and 6.1, "Fixed timestep loops with accumulator"); the same value as FIXED_STEP_SECONDS of ase-physics. Every
+// 2.1 and 6.1, "Fixed timestep loops with accumulator"); the same value as the catalog row fixed_step.fixed_step_seconds of ase-physics. Every
 // run of Dynamics, Kinematics and Collision gets exactly this step; there is no substep, no last step with the rest
 // of a tick and no dt of the frame.
 
@@ -77,9 +78,40 @@ constexpr double ADAPTIVE_OFFSET_STEPS = 1.0;
 constexpr double PROGRESSIVE_OFFSET_STEPS = 2.0;
 constexpr double CYCLIC_OFFSET_STEPS = 4.0;
 
+// PLAN_ASE_TICK T.7 point 2 (AC-AVT-ADP-GODOT-0004): THE SCHEDULES OF THE CYCLIC TIER RUN IN THREE PASSES, in fixed
+// steps of the Kinetic tier after the due time of the tier, in the order of CYCLIC_SCHEDULES: Dissemination at the
+// due time, Preservation 10 steps and Observation 19 steps after it. Each schedule still runs once per second with
+// the interval of the tier as dt, and Preservation and Observation still see what Dissemination wrote in the same
+// second. The three in one pass cost the host tick of 27932 us that broke the frame budget in the adapter run of
+// 2026-12-09 11:22 (ase-hub@Preservation 4320, ase-render-data@Observation 2853, ase-terrain@Dissemination 2207 us).
+// The steps 14 and 23 of each cycle (4 + 10, 4 + 19) are due times of neither Tactical (0, 3, 6, ...), Adaptive
+// (1, 7, 13, ...) nor Progressive (2, 17, 32, ...), so no pass gains a slow tier by the spread.
+constexpr double CYCLIC_PRESERVATION_PHASE_STEPS = 10.0;
+constexpr double CYCLIC_OBSERVATION_PHASE_STEPS = 19.0;
+
+// PLAN_ASE_TICK T.7 point 2 (AC-AVT-ECS-0007, register B3589): THE SCHEDULES OF THE TACTICAL TIER RUN IN FOUR PASSES,
+// the way the Cyclic tier spreads its three. Perception at the due time of the tier, Reaction a quarter step after it,
+// Navigation one and a quarter and Evaluation two and a quarter steps after it, in the order of TACTICAL_SCHEDULES and
+// all before the next due time (3 steps later). Each schedule still runs once per interval (0.1 s) with the interval
+// as dt, and Reaction still decides on what Perception saw in the same interval. The four in one pass cost one pass of
+// the kernel budget run 1797214610 a Tactical run of 20119 us against its share of 2292 us (ase-perception@Perception
+// 8430, ase-bdi@Reaction 7633, ase-hub@Evaluation 1790 us). With passes of 1/60 s the due times (offset + 1/2 step)
+// end in the passes at 0.5, 1.0, 2.0 and 3.0 steps of each interval: Perception shares its pass with no other slow
+// tier, Reaction, Navigation and Evaluation share theirs with a Kinetic step, and the passes at 1.5 and 2.5 steps stay
+// to Adaptive, Progressive and the Cyclic schedules (due at 1, 2, 4, 14 and 23 steps plus 1/2).
+constexpr double TACTICAL_REACTION_PHASE_STEPS = 0.25;
+constexpr double TACTICAL_NAVIGATION_PHASE_STEPS = 1.25;
+constexpr double TACTICAL_EVALUATION_PHASE_STEPS = 2.25;
+
+// The most schedules one slow tier holds in TIER_CONFIGS (Tactical and Adaptive hold 4): the size of the list of the
+// next crossings in TickScheduler::tick.
+constexpr size_t SLOW_TIER_SCHEDULES_MAX = 4u;
+
 }  // namespace
 
-// SCHEDULE ARRAYS (grouped by tier)
+// SCHEDULE ARRAYS (grouped by tier), internal linkage: one copy per module, none shared by name (ODR)
+
+namespace {
 
 const Schedule FRAME_SCHEDULES[] = {
     Schedule::Reception,
@@ -160,6 +192,8 @@ const Schedule DIURNAL_SCHEDULES[] = {
     Schedule::Renewal,
 };
 
+}  // namespace
+
 // TIER CONFIGURATION TABLE
 
 static const TierConfig TIER_CONFIGS[TIER_COUNT] = {
@@ -219,6 +253,7 @@ void TickScheduler::reset() {
     kinetic_steps_ = 0u;
     kinetic_last_steps_ = 0u;
     cap_hits_ = 0u;
+    cap_held_ = false;
     span_dropped_s_ = 0.0;
     tier_runs_.fill(0u);
     event_runs_.fill(0u);
@@ -258,14 +293,15 @@ void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* u
             // PLAN_ASE_TICK T.2: FIXED STEP WITH AN ACCOUNT (ARCH_ASE_SCHEDULE 6.1; Fiedler, "Fix Your Timestep!").
             // The span of the tick goes onto the account; every whole step of config.interval (1/30 s) on it runs
             // once, with exactly that step as dt, and the rest stays on the account for the next tick. No step is
-            // longer, none shorter, none takes a rest. The account holds at most KINETIC_SPAN_MAX; time beyond it is
-            // the absence the clock seeks over. KINETIC_STEPS_MAX is the net: a tick it stops keeps its rest.
+            // longer, none shorter, none takes a rest. PLAN_ASE_TICK T.2: a tick brings at most KINETIC_SPAN_MAX onto
+            // the account; time beyond it is the absence the clock seeks over (span_dropped_s). The rest already on
+            // the account is time of earlier ticks, owed to the simulation, and is never cut (B2475, AC-AVT-ECS-0010:
+            // cutting account plus rest lost almost a whole step in every tick of KINETIC_SPAN_MAX).
+            // KINETIC_STEPS_MAX is the net: a tick it stops keeps its rest.
             const double step = static_cast<double>(config.interval);
-            accumulators_[tier] += span;
-            if (accumulators_[tier] > KINETIC_SPAN_MAX) {
-                span_dropped_s_ += accumulators_[tier] - KINETIC_SPAN_MAX;
-                accumulators_[tier] = KINETIC_SPAN_MAX;
-            }
+            const double brought = span < KINETIC_SPAN_MAX ? span : KINETIC_SPAN_MAX;
+            span_dropped_s_ += span - brought;
+            accumulators_[tier] += brought;
             uint32_t steps = 0u;
             while (accumulators_[tier] >= step && steps < KINETIC_STEPS_MAX) {
                 for (size_t i = 0; i < config.schedule_count; ++i) {
@@ -275,9 +311,20 @@ void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* u
                 ++steps;
                 accumulators_[tier] -= step;
             }
-            if (accumulators_[tier] >= step) {
+            const bool held = accumulators_[tier] >= step;
+            if (held) {
                 ++cap_hits_;   // the net held whole steps back; they run in the following ticks
             }
+            // PLAN_ASE_TICK T.2 point 2: a grip of the net writes one line per change, the grip with the count of
+            // ticks it held and the net's bound, the release when a tick runs its account under one step again.
+            if (held && !cap_held_) {
+                log::warn(log::WRN::CAT::CAPACITY_REACHED, "TickScheduler", "kinetic_steps_max",
+                          static_cast<float>(cap_hits_), static_cast<float>(KINETIC_STEPS_MAX));
+            } else if (!held && cap_held_) {
+                log::info("[TickScheduler] net released after {} held ticks, account {:.4f} s", cap_hits_,
+                          accumulators_[tier]);
+            }
+            cap_held_ = held;
             kinetic_steps_ += steps;
             kinetic_last_steps_ = steps;
         } else {
@@ -285,15 +332,61 @@ void TickScheduler::tick(float dt, ScheduleRunner run, EventDrain drain, void* u
             // whole intervals lie on it, each run with its interval as dt; the rest stays on the account. A tick
             // brings at most KINETIC_SPAN_MAX onto it, the bound of the Kinetic account: beyond it the clock seeks
             // (ARCH_ASE_KERNEL_EMBEDDED, "Time without Pause"), and no tier replays the whole absence.
+            //
+            // PLAN_ASE_TICK T.2 point 3 and T.7 point 2: the account, its bound KINETIC_SPAN_MAX and the interval of
+            // every slow tier stay as they are, and every schedule still runs once per whole interval with the
+            // interval as dt; only the place in the interval differs. A schedule of a slow tier runs where the account
+            // crosses its phase. Every phase is 0 except those of the Cyclic tier (CYCLIC_PRESERVATION_PHASE_STEPS,
+            // CYCLIC_OBSERVATION_PHASE_STEPS) and of the Tactical tier (TACTICAL_REACTION_PHASE_STEPS,
+            // TACTICAL_NAVIGATION_PHASE_STEPS, TACTICAL_EVALUATION_PHASE_STEPS), each below the interval of its tier and
+            // rising in the order of its schedules; with all phases 0 the walk below runs the schedules of the tier in their
+            // order once per crossed interval, the same runs as before. The crossings of this tick run in the order of
+            // their time, a tie in the order of the schedules. A tier's runs count its first schedule. The account
+            // stands in [0, interval) between ticks (reset() starts every slow tier there), so the next crossing of a
+            // phase is the phase itself while the account stands below it, else one interval later.
             const double interval = static_cast<double>(config.interval);
-            accumulators_[tier] += span < KINETIC_SPAN_MAX ? span : KINETIC_SPAN_MAX;
-            while (accumulators_[tier] >= interval) {
-                for (size_t i = 0; i < config.schedule_count; ++i) {
-                    run(user, config.schedules[i], config.interval);
+            const double kinetic_step = static_cast<double>(configs[KINETIC_TIER].interval);
+            const double before = accumulators_[tier];
+            double after = before + (span < KINETIC_SPAN_MAX ? span : KINETIC_SPAN_MAX);
+            // PLAN_ASE_TICK T.2 point 3 and T.7 point 2: the phases of the Cyclic and of the Tactical tier, in fixed steps
+            // after the due time of the tier; every other slow tier runs its schedules at the due time. The account,
+            // its bound and the interval stay; only the place of a schedule in the interval differs.
+            const ase::containers::Array<double, SLOW_TIER_SCHEDULES_MAX> cyclic_phases{
+                0.0, CYCLIC_PRESERVATION_PHASE_STEPS, CYCLIC_OBSERVATION_PHASE_STEPS, 0.0};
+            const ase::containers::Array<double, SLOW_TIER_SCHEDULES_MAX> tactical_phases{
+                0.0, TACTICAL_REACTION_PHASE_STEPS, TACTICAL_NAVIGATION_PHASE_STEPS, TACTICAL_EVALUATION_PHASE_STEPS};
+            const auto phase = [&](size_t index) -> double {
+                if (index >= SLOW_TIER_SCHEDULES_MAX || (tier != CYCLIC_TIER && tier != TACTICAL_TIER)) {
+                    return 0.0;
                 }
-                ++tier_runs_[tier];
-                accumulators_[tier] -= interval;
+                return (tier == CYCLIC_TIER ? cyclic_phases[index] : tactical_phases[index]) * kinetic_step;
+            };
+            ase::containers::Array<double, SLOW_TIER_SCHEDULES_MAX> next{};
+            const size_t count = config.schedule_count < SLOW_TIER_SCHEDULES_MAX ? config.schedule_count
+                                                                                 : SLOW_TIER_SCHEDULES_MAX;
+            for (size_t i = 0; i < count; ++i) {
+                next[i] = before < phase(i) ? phase(i) : phase(i) + interval;
             }
+            while (true) {
+                size_t due = count;
+                for (size_t i = 0; i < count; ++i) {
+                    if (next[i] <= after && (due == count || next[i] < next[due])) {
+                        due = i;
+                    }
+                }
+                if (due == count) {
+                    break;
+                }
+                run(user, config.schedules[due], config.interval);
+                if (due == 0u) {
+                    ++tier_runs_[tier];
+                }
+                next[due] += interval;
+            }
+            while (after >= interval) {
+                after -= interval;
+            }
+            accumulators_[tier] = after;
         }
     }
 

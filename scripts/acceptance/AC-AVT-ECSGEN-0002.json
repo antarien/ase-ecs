@@ -1,0 +1,45 @@
+{
+  "id": "AC-AVT-ECSGEN-0002",
+  "state": "active",
+  "kind": "script",
+  "usecase": "usecase:100357 - run the tick loop",
+  "origin": "register B4320 (physics 2026-12-21 06:0x local): gen_system_access.py up to 1.20.0 booked no journal verb chained at the call, and a chained create left its system no creator; AC-AVT-ECSGEN-0001 stayed green, because it compares the table with the same generator. ARCH_ASE_SCHEDULE 6.1a rule 3: a structural change is a journal entry",
+  "statement": "Der Zugriffsgenerator verbucht jede Strukturaenderung, die ein System ueber das Lane-Journal ausfuehrt, so wie der Code sie nennt: Verb, Komponententyp und die Eigenschaft, Entities anzulegen, gleich ob das Verb direkt am Aufruf haengt oder das Journal in einem Namen gehalten wird.",
+  "given": "sechs feste Codebeispiele mit bekanntem Zugriff, Gruppe journal in tools/ase-forge/ase-harness/lib/access_sample_check.py",
+  "when": "die Funktion journal() von gen_system_access.py jedes Beispiel liest",
+  "then": "Exit 0: Verben, Komponententypen und Anlege-Eigenschaft jedes Beispiels sind verbucht wie im Code",
+  "step": {
+    "name": "journal_samples_booked",
+    "argv": [
+      "{python}",
+      "-I",
+      "-B",
+      "{harness}/lib/access_sample_check.py",
+      "{repo}/core/ase-ecs/scripts/gen_system_access.py",
+      "journal"
+    ],
+    "deadline_s": 60
+  },
+  "expect": {
+    "exit": 0
+  },
+  "sources": {
+    "expect.exit": "tools/ase-forge/ase-harness/lib/access_sample_check.py main: exit 0 when every sample is read as stated, 1 when one is not, 3 when the generator is not readable"
+  },
+  "counter": {
+    "_basis": "GEGENPROBE: dieselbe Pruefung, der Generator im Speicher mit dem Fehler aus B4320 gelesen (das Verb wird ein Zeichen zu weit hinten gesucht), nie eine Kopie im Baum. Exit 1, wenn die Beispiele den Fehler sehen; greift das Einpflanzen nicht oder ist der Generator nicht lesbar, endet der Schritt mit 0, und die Gegenprobe gilt als nicht gebrochen.",
+    "step": {
+      "name": "journal_samples_planted",
+      "argv": [
+        "{python}",
+        "-I",
+        "-B",
+        "{harness}/lib/access_sample_check.py",
+        "{repo}/core/ase-ecs/scripts/gen_system_access.py",
+        "journal",
+        "--planted"
+      ],
+      "deadline_s": 60
+    }
+  }
+}

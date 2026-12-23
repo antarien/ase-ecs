@@ -1,0 +1,40 @@
+{
+  "id": "AC-AVT-ECSGEN-0001",
+  "state": "active",
+  "kind": "script",
+  "usecase": "usecase:100357 - run the tick loop",
+  "origin": "operator 2026-12-18 17:21 (P1105 work package B4) and 18:1x (acceptance criteria for B1 to B4); ARCH_ASE_SCHEDULE 6.1a rules 5 and 11: the level plan reads the access table, a stale table keeps a converted unit from its level",
+  "statement": "Die Zugriffstabelle, aus der der Scheduler die Stufen baut, entspricht jederzeit dem Tick-Code jedes registrierten Systems: nach jeder Aenderung eines Systems ist sie neu erzeugt, und keine Umstellung bleibt fuer die Stufenbildung unsichtbar.",
+  "given": "der Baum mit core/ase-ecs/data/system_access.json und system_access_table.cpp",
+  "when": "gen_system_access.py --check liest den Tick-Code aller registrierten Systeme und vergleicht ihn mit der Tabelle",
+  "then": "Exit 0: die Tabelle ist aktuell",
+  "step": {
+    "name": "access_table_current",
+    "argv": [
+      "{python}",
+      "-I",
+      "-B",
+      "{repo}/core/ase-ecs/scripts/gen_system_access.py",
+      "--check"
+    ],
+    "deadline_s": 120
+  },
+  "expect": {
+    "exit": 0
+  },
+  "sources": {
+    "expect.exit": "core/ase-ecs/scripts/gen_system_access.py main: --check prints 'access table current' and exits 0, 'access table stale' and exits 1"
+  },
+  "counter": {
+    "_basis": "GEGENPROBE: dieselbe Pruefung gegen eine gepflanzte veraltete Tabelle, nie gegen den Baum: die Kopie der Tabelle bekommt einen erfundenen Systemeintrag, gen_system_access.py --check --json <Kopie> muss stale melden und mit Exit 1 enden, das Kriterium muss rot werden.",
+    "step": {
+      "name": "access_table_planted_stale",
+      "argv": [
+        "sh",
+        "-c",
+        "mkdir -p {work}/acceptance/samples && sed 's/\"systems\": {/\"systems\": {\"PlantedStaleSystem\": {},/' {repo}/core/ase-ecs/data/system_access.json > {work}/acceptance/samples/planted_stale.json && {python} -I -B {repo}/core/ase-ecs/scripts/gen_system_access.py --check --json {work}/acceptance/samples/planted_stale.json"
+      ],
+      "deadline_s": 120
+    }
+  }
+}
