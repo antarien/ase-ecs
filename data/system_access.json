@@ -128791,15 +128791,28 @@
    "hub": "write",
    "creates": false,
    "hub_reads": [
+    "HUB_CONST_ROUT_CENSUS_SLICE",
     "HUB_CONST_ROUT_CENSUS_STEP",
     "HUB_CONST_ROUT_CENSUS_TOP",
     "HUB_LIFE_ALIV",
     "HUB_LIFE_PLNT",
     "HUB_LIFE_TERN",
-    "HUB_VAL_ROUT_LOG_CENSUS"
+    "HUB_VAL_ROUT_LOG_CENSUS",
+    "HUB_VAL_ROUT_LOG_CURSOR",
+    "HUB_VAL_ROUT_LOG_DEAD",
+    "HUB_VAL_ROUT_LOG_KEYS",
+    "HUB_VAL_ROUT_LOG_PREV",
+    "HUB_VAL_ROUT_LOG_TALLY",
+    "HUB_VAL_ROUT_LOG_WALK"
    ],
    "hub_writes": [
-    "HUB_VAL_ROUT_LOG_CENSUS"
+    "HUB_VAL_ROUT_LOG_CENSUS",
+    "HUB_VAL_ROUT_LOG_CURSOR",
+    "HUB_VAL_ROUT_LOG_DEAD",
+    "HUB_VAL_ROUT_LOG_KEYS",
+    "HUB_VAL_ROUT_LOG_PREV",
+    "HUB_VAL_ROUT_LOG_TALLY",
+    "HUB_VAL_ROUT_LOG_WALK"
    ],
    "hub_read_open": true,
    "hub_write_open": false,
