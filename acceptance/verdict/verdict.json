@@ -1323,7 +1323,7 @@
   }
  ],
  "guard": {
-  "at_unix": 1798123409,
+  "at_unix": 1798125191,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
@@ -1332,28 +1332,27 @@
  },
  "module": "ase-ecs",
  "red": [],
- "root_commit": "2b11e3a36d371a15949ad111dbe997b6ad5efdcf",
+ "root_commit": "aeca09f58b826793d4f53be8ba70bed6c46f1053",
  "source": {
-  "head": "2b11e3a36d371a15949ad111dbe997b6ad5efdcf",
+  "head": "aeca09f58b826793d4f53be8ba70bed6c46f1053",
   "paths": {
-   "clients/avt-client-android/tests/avt_headless_env.cpp": "9583d6b1b8a6faf8df1700497b698518842a263fa9956eeb96bd89c311c959da",
-   "core/ase-ecs/include/ase/ecs/registry.hpp": "e4bb81ffdeb0e415fd7ec153405809526a3b6532fd8ed5f9881950ab89d64297",
-   "kernel/ase-kernel/include/ase/kernel/kernel_embedded_host.hpp": "2f28abd0fc4c571d2ad393e3696d88c7b5db87a166af594889e80effc381fbb5",
-   "kernel/ase-kernel/src/embedded/kernel_embedded_host.cpp": "01b74b7104f8598baccb42be9927c7f606592ca64fe6689d49b875bdcfde64a5",
-   "modules/ase-bdi/src/belief/bdi_bel_idx_sys.cpp": "97b7669101c4ba9e35196a675c9ff0044358873ba0d708e3a769fb79d5cdc804",
-   "modules/ase-bdi/src/sync/bdi_vis_dir_syn_sys.cpp": "c992ff1873d6157b636e0dfefd27464183c42d38344c11b408550fe6e7845acb",
-   "modules/ase-combat/src/sync/cmb_spt_syn_sys.cpp": "ef135e91f6d2225aa50b9bc043700a74c219fbcb86c9b6f7e2c7a1caef22f83c",
-   "modules/ase-hub/data/hub_constants.json": "de64b3c1b5a2b4d5c640d5062013790362fe0c1330936921c80653b37624c267",
-   "modules/ase-hub/include/ase/hub/hub_resource_manager.hpp": "667f22fd9466740a650c319674deb75f4d85e53ee83b47a2682add4820333484",
-   "modules/ase-hub/src/hub/api.cpp": "c85a1c77d65ce260617ae1fdacafc493739f73dc93abf9fb89ed7db43f5ddeba",
-   "modules/ase-hub/src/resource_manager/hub_resource_manager.cpp": "51e4ace8053adf508f4f42b519077208237a1d40af9f3362ef69dddc7bb48a73"
+   "core/ase-ecs/include/ase/ecs/journal_bulk.hpp": "17a36029b919262fb87c3bbeaf4988bdab1f46dc0b7616b5554fa9bb780f71ed",
+   "modules/ase-bdi/acceptance/AC-AVT-BDI-0116.json": "a00c333130c521db7590d475b53792c8b85ce2adb515dd125e933edb52671a99",
+   "modules/ase-bdi/src/belief/bdi_bel_idx_sys.cpp": "7b3243589c5d48a5b969c8901e2043ee2106fa85cc3cc8a0c222529d8f879b50",
+   "modules/ase-bdi/tests/test_bdi_acceptance.cpp": "1fc73fffbb6580eea2cbd061ee11e0dfac9c122f087522cf972b86b6aec107e5",
+   "modules/ase-gis/src/raster/gis_qry_flat_vtx_calc_sys.cpp": "663c4266279a29c82c38e397a8ffdc648fae2f59db2a5a1c8bdc082b21983d9b"
   },
-  "settled": true,
-  "taken_unix": 1798123214.3137858,
+  "settled": false,
+  "taken_unix": 1798124846.787399,
   "unit": "core/ase-ecs",
-  "unit_digest": "d23718565fb3004d3572673f9cab0fd24590e873b3fbc623f242eddd23035999",
-  "unit_dirty": {},
-  "unit_head": "ee6bfb4e24599c060c679a2953904566e2f67032"
+  "unit_digest": "d87aac3b03111a40e6b1458c2cb55d449609997d8218c2f46311f2e32356c2b8",
+  "unit_dirty": {
+   "core/ase-ecs/data/system_access.json": "48302dd55d8c877dc47540b0779c973aa6b02248c3de792e3837235c7a2d6291",
+   "core/ase-ecs/scripts/acceptance/samples/planted_stale.json": "7d181012b04d1c8e3ef6b6c21fe05933661e6d8b923c601bf3af5c9b56013aba",
+   "core/ase-ecs/scripts/acceptance/verdict/verdict.json": "2a9f738cd6f530652bbffd04353dc44d27ccfed8c5c09c7b5214d8e84e3bdaca",
+   "core/ase-ecs/src/internal/system_access_table.cpp": "a4d68ad38c5b88c2126e1a16861ffe23e0d5938982f989fa60f4f3ab2e3768c8"
+  },
+  "unit_head": "e6a2c3deb8ef2e57886d9a7ca329b00eca831501"
  },
- "written_unix": 1798123409
+ "written_unix": 1798125191
 }

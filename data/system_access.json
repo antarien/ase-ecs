@@ -21958,7 +21958,8 @@
    "reads": [
     "BdiAgtTag",
     "BdiCfgBelMapComponent",
-    "BdiDatBelComponent"
+    "BdiDatBelComponent",
+    "BdiDstrOrphPndTag"
    ],
    "writes": [],
    "ctx_reads": [
@@ -102016,7 +102017,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:119",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:125",
    "converted": false
   },
   "GisQryFlatGridCalcSystem": {
@@ -102051,7 +102052,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:118",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:124",
    "converted": false
   },
   "GisQryFlatHubWrtSystem": {
@@ -102104,7 +102105,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:123",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:129",
    "converted": false
   },
   "GisQryFlatLogSystem": {
@@ -102158,7 +102159,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:133",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:139",
    "converted": false
   },
   "GisQryFlatPendRlsCalcSystem": {
@@ -102193,7 +102194,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:99",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:100",
    "converted": false
   },
   "GisQryFlatRevCalcSystem": {
@@ -102224,7 +102225,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:131",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:137",
    "converted": false
   },
   "GisQryFlatStmpCalcSystem": {
@@ -102268,7 +102269,45 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:104",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:105",
+   "converted": false
+  },
+  "GisQryFlatStopCalcSystem": {
+   "units": [
+    "ase-gis"
+   ],
+   "schedule": "Dissemination",
+   "class": "GisQryFlatStopCalcSystem",
+   "source": "modules/ase-gis/src/raster/gis_qry_flat_stop_calc_sys.cpp",
+   "reads": [
+    "GisQryFlatPendTag",
+    "GisStatQryFlatPendChnkComponent",
+    "GisStatQryFlatStopComponent",
+    "GisStatQryFlatVtxComponent",
+    "GisStatQryFlatVtxPendComponent",
+    "GisStatQryFlatVtxStopComponent"
+   ],
+   "writes": [],
+   "ctx_reads": [],
+   "ctx_writes": [],
+   "hub": "none",
+   "creates": false,
+   "hub_reads": [],
+   "hub_writes": [],
+   "hub_read_open": false,
+   "hub_write_open": false,
+   "hub_open_why": [],
+   "journal_writes": [
+    "GisQryFlatPendTag",
+    "GisStatQryFlatPendChnkComponent",
+    "GisStatQryFlatStopComponent"
+   ],
+   "journal_verbs": [
+    "emplace",
+    "remove"
+   ],
+   "why": [],
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:120",
    "converted": false
   },
   "GisQryFlatSumSystem": {
@@ -102304,7 +102343,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:127",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:133",
    "converted": false
   },
   "GisQryFlatSynSystem": {
@@ -102340,7 +102379,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:94",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:95",
    "converted": false
   },
   "GisQryFlatVrfyCalcSystem": {
@@ -102381,7 +102420,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:108",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:109",
    "converted": false
   },
   "GisQryFlatVtxCalcSystem": {
@@ -102397,7 +102436,6 @@
     "GisQryFlatPendTag",
     "GisStatQryFlatComponent",
     "GisStatQryFlatGridComponent",
-    "GisStatQryFlatPendChnkComponent",
     "GisStatQryFlatStopComponent"
    ],
    "writes": [
@@ -102419,20 +102457,18 @@
    "hub_write_open": false,
    "hub_open_why": [],
    "journal_writes": [
-    "GisQryFlatPendTag",
-    "GisStatQryFlatPendChnkComponent",
     "GisStatQryFlatSpanComponent",
-    "GisStatQryFlatStopComponent",
     "GisStatQryFlatVtxComponent",
+    "GisStatQryFlatVtxPendComponent",
+    "GisStatQryFlatVtxStopComponent",
     "GisStatQryFlatWalkComponent"
    ],
    "journal_verbs": [
     "clear",
-    "emplace",
-    "remove"
+    "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:113",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:114",
    "converted": false
   },
   "GisQryFlraElevSynSystem": {

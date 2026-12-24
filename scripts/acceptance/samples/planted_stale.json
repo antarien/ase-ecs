@@ -21958,7 +21958,8 @@
    "reads": [
     "BdiAgtTag",
     "BdiCfgBelMapComponent",
-    "BdiDatBelComponent"
+    "BdiDatBelComponent",
+    "BdiDstrOrphPndTag"
    ],
    "writes": [],
    "ctx_reads": [
@@ -26807,17 +26808,20 @@
    "source": "modules/ase-bdi/src/sync/bdi_vis_dir_syn_sys.cpp",
    "reads": [
     "BdiAgtTag",
+    "BdiMgrTag",
     "HUB_LANE_JOURNAL"
    ],
    "writes": [
     "BdiInpVisDirComponent",
-    "BdiStaVisGenComponent"
+    "BdiStaVisGenComponent",
+    "BdiStaVisMoveHeldComponent"
    ],
    "ctx_reads": [],
    "ctx_writes": [],
-   "hub": "read",
+   "hub": "write",
    "creates": false,
    "hub_reads": [
+    "BDI_CONST_VIS_DIR_LOG_US",
     "HUB_CONST_DIR_MAX",
     "HUB_CONST_DIR_MIN",
     "PER_VISUAL_DRC_EAST",
@@ -26826,11 +26830,15 @@
    ],
    "hub_writes": [],
    "hub_read_open": false,
-   "hub_write_open": false,
-   "hub_open_why": [],
+   "hub_write_open": true,
+   "hub_open_why": [
+    "hub::moved_owners changes hub storages on its lane",
+    "hub::moved_owners hands a key its code does not name"
+   ],
    "journal_writes": [
     "BdiInpVisDirComponent",
-    "BdiStaVisGenComponent"
+    "BdiStaVisGenComponent",
+    "BdiStaVisMoveHeldComponent"
    ],
    "journal_verbs": [
     "emplace",
@@ -164903,7 +164911,7 @@
    "ctx_reads": [],
    "ctx_writes": [],
    "hub": "write",
-   "creates": true,
+   "creates": false,
    "hub_reads": [
     "SPT_CONST_QRY_LOG_US",
     "SPT_CONST_QRY_MAX_ALL",
@@ -164918,7 +164926,6 @@
     "HUB_SPT_QRY_CTR_Z",
     "HUB_SPT_QRY_MAX",
     "HUB_SPT_QRY_PND",
-    "HUB_SPT_QRY_PRCP",
     "HUB_SPT_QRY_RADIUS",
     "HUB_SPT_QRY_RAD_AUD",
     "HUB_SPT_QRY_RAD_GST",
@@ -164929,11 +164936,12 @@
     "HUB_SPT_QRY_TAC"
    ],
    "hub_read_open": false,
-   "hub_write_open": false,
-   "hub_open_why": [],
+   "hub_write_open": true,
+   "hub_open_why": [
+    "hands its hub::row_fill_begin to code whose fields it does not name"
+   ],
    "journal_writes": [
     "HUB_SPT_QRY_PND",
-    "HUB_SPT_QRY_PRCP",
     "HUB_SPT_QRY_STND",
     "HUB_SPT_QRY_TAC",
     "PerceptionQryWaitTag",
@@ -269136,6 +269144,7 @@
    "class": "SpatialIdxWrldSystem",
    "source": "modules/ase-spatial/src/index/spatial_idx_wrld_sys.cpp",
    "reads": [
+    "SpatialHubDtyTag",
     "SpatialIdxPosComponent"
    ],
    "writes": [
@@ -276383,7 +276392,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:202",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:204",
    "converted": false
   },
   "TerrainChkSttsCalcSystem": {
@@ -276421,7 +276430,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:198",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:200",
    "converted": false
   },
   "TerrainChkSystem": {
@@ -277203,7 +277212,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:312",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:320",
    "converted": false
   },
   "TerrainGenDevnSystem": {
@@ -277651,7 +277660,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:154",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:156",
    "converted": false
   },
   "TerrainHgtClcSystem": {
@@ -278026,7 +278035,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:291",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:299",
    "converted": false
   },
   "TerrainHubCaveSynSystem": {
@@ -278270,7 +278279,7 @@
    ],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:204",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:206",
    "converted": false
   },
   "TerrainHubChnkCnstSynSystem": {
@@ -278403,7 +278412,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:311",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:319",
    "converted": false
   },
   "TerrainHubEntSrfPubSystem": {
@@ -278437,7 +278446,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:314",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:322",
    "converted": false
   },
   "TerrainHubGenMatSynSystem": {
@@ -278629,6 +278638,66 @@
    "registered": "modules/ase-terrain/include/ase/terrain/terrain_star_module.hpp:141",
    "converted": false
   },
+  "TerrainHubMcroChgPubSystem": {
+   "units": [
+    "ase-terrain"
+   ],
+   "schedule": "Dissemination",
+   "class": "TerrainHubMcroChgPubSystem",
+   "source": "modules/ase-terrain/src/hub/terrain_hub_mcro_chg_pub_sys.cpp",
+   "reads": [
+    "<entity>",
+    "HUB_LANE_JOURNAL",
+    "TerrainInpChnkCnstComponent",
+    "TerrainLoadOpenTag",
+    "TerrainMcroDtyTag",
+    "TerrainMcroPubPndTag",
+    "TerrainMcroSpwnTag",
+    "TerrainMgrTag",
+    "TerrainStaChkCrdComponent",
+    "TerrainStaMcroCpctComponent",
+    "TerrainStaMcroElevComponent",
+    "TerrainStaMcroNodeComponent",
+    "TerrainStaMcroRockComponent"
+   ],
+   "writes": [
+    "HUB_TERN_MCRO"
+   ],
+   "ctx_reads": [
+    "<map>",
+    "SystemSliceCursor"
+   ],
+   "ctx_writes": [],
+   "hub": "write",
+   "creates": false,
+   "hub_reads": [
+    "HUB_TERN_MCRO"
+   ],
+   "hub_writes": [
+    "HUB_TERN_MCRO",
+    "HUB_TERN_MCRO_CHG",
+    "HUB_TERN_MCRO_CPCT",
+    "HUB_TERN_MCRO_EDGE",
+    "HUB_TERN_MCRO_ELEV",
+    "HUB_TERN_MCRO_KEY",
+    "HUB_TERN_MCRO_NODE",
+    "HUB_TERN_MCRO_ROCK",
+    "HUB_TERN_MCRO_X",
+    "HUB_TERN_MCRO_Z"
+   ],
+   "hub_read_open": false,
+   "hub_write_open": false,
+   "hub_open_why": [],
+   "journal_writes": [
+    "TerrainMcroDtyTag"
+   ],
+   "journal_verbs": [
+    "remove"
+   ],
+   "why": [],
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:290",
+   "converted": false
+  },
   "TerrainHubMcroCntPubSystem": {
    "units": [
     "ase-terrain"
@@ -278659,7 +278728,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:297",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:305",
    "converted": false
   },
   "TerrainHubMcroPubSystem": {
@@ -278674,7 +278743,6 @@
     "HUB_LANE_JOURNAL",
     "TerrainInpChnkCnstComponent",
     "TerrainLoadOpenTag",
-    "TerrainMcroDtyTag",
     "TerrainMcroPubPndTag",
     "TerrainMcroSpwnTag",
     "TerrainMgrTag",
@@ -278684,9 +278752,7 @@
     "TerrainStaMcroNodeComponent",
     "TerrainStaMcroRockComponent"
    ],
-   "writes": [
-    "HUB_TERN_MCRO"
-   ],
+   "writes": [],
    "ctx_reads": [
     "<map>",
     "SystemSliceCursor"
@@ -278694,13 +278760,9 @@
    "ctx_writes": [],
    "hub": "write",
    "creates": false,
-   "hub_reads": [
-    "HUB_TERN_MCRO",
-    "HUB_TERN_MCRO_KEY"
-   ],
+   "hub_reads": [],
    "hub_writes": [
     "HUB_TERN_MCRO",
-    "HUB_TERN_MCRO_CHG",
     "HUB_TERN_MCRO_CPCT",
     "HUB_TERN_MCRO_EDGE",
     "HUB_TERN_MCRO_ELEV",
@@ -278716,7 +278778,6 @@
    "hub_write_open": false,
    "hub_open_why": [],
    "journal_writes": [
-    "HUB_TERN_MCRO_CHG",
     "TerrainMcroDtyTag",
     "TerrainMcroSpwnTag"
    ],
@@ -278724,7 +278785,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:280",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:282",
    "converted": false
   },
   "TerrainHubMcroRlsSystem": {
@@ -278758,7 +278819,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:279",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:281",
    "converted": false
   },
   "TerrainHubMcroSelSystem": {
@@ -278804,7 +278865,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:287",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:295",
    "converted": false
   },
   "TerrainHubMicBegnPubSystem": {
@@ -278855,7 +278916,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:259",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:261",
    "converted": false
   },
   "TerrainHubMicBlkPubSystem": {
@@ -278917,7 +278978,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:264",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:266",
    "converted": false
   },
   "TerrainHubMicKeepCnstSynSystem": {
@@ -278989,7 +279050,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:263",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:265",
    "converted": false
   },
   "TerrainHubMicWaitPubSystem": {
@@ -279037,7 +279098,7 @@
    ],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:269",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:271",
    "converted": false
   },
   "TerrainHubMutHeapSystem": {
@@ -279789,17 +279850,14 @@
     "HUB_TERN_SMPL_BODY",
     "HUB_TERN_SMPL_CHG",
     "HUB_TERN_SMPL_CHNK",
-    "HUB_TERN_SMPL_EAST",
     "HUB_TERN_SMPL_HEIGHT",
-    "HUB_TERN_SMPL_NORTH",
-    "HUB_TERN_SMPL_SOUTH",
-    "HUB_TERN_SMPL_WEST",
     "HUB_TERN_SMPL_X",
     "HUB_TERN_SMPL_Z"
    ],
    "hub_read_open": false,
    "hub_write_open": true,
    "hub_open_why": [
+    "hands its hub::row_fill_begin to code whose fields it does not name",
     "hands a computed row storage id to hub::row_fill_tag",
     "hub::row_tag_n hands a key its code does not name",
     "hub::row_fill_tag hands a key its code does not name"
@@ -279817,7 +279875,7 @@
     "remove"
    ],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:187",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:189",
    "converted": false
   },
   "TerrainHubSmplRgstSystem": {
@@ -280223,7 +280281,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:303",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:311",
    "converted": false
   },
   "TerrainHubTrfmPubSystem": {
@@ -280415,7 +280473,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:152",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:154",
    "converted": false
   },
   "TerrainLogTrcSystem": {
@@ -280615,7 +280673,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:241",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:243",
    "converted": false
   },
   "TerrainMcroCpctCalcSystem": {
@@ -280654,7 +280712,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:227",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:229",
    "converted": false
   },
   "TerrainMcroPndCalcSystem": {
@@ -280697,7 +280755,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:221",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:223",
    "converted": false
   },
   "TerrainMcroRockCalcSystem": {
@@ -280774,7 +280832,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:234",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:236",
    "converted": false
   },
   "TerrainMcroSpwnSystem": {
@@ -280820,7 +280878,7 @@
     "emplace"
    ],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:215",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:217",
    "converted": false
   },
   "TerrainMutAplySystem": {
@@ -283393,7 +283451,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:178",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:180",
    "converted": false
   },
   "TerrainSmplCalcSystem": {
@@ -283441,7 +283499,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:181",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:183",
    "converted": false
   },
   "TerrainSmplCellIdxSystem": {
@@ -283479,7 +283537,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:169",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:171",
    "converted": false
   },
   "TerrainSmplDelSystem": {
@@ -283512,7 +283570,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:147",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:149",
    "converted": false
   },
   "TerrainSmplGapLnkSystem": {
@@ -283585,7 +283643,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:160",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:162",
    "converted": false
   },
   "TerrainSmplMarkEndSystem": {
@@ -283623,7 +283681,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:176",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:178",
    "converted": false
   },
   "TerrainSmplMarkSystem": {
@@ -283669,7 +283727,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:171",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:173",
    "converted": false
   },
   "TerrainSmplMissLogSystem": {
@@ -283700,7 +283758,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:185",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:187",
    "converted": false
   },
   "TerrainSpcDmndCalcSystem": {
@@ -283922,7 +283980,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:253",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:255",
    "converted": false
   },
   "TerrainStrmObsPubSystem": {

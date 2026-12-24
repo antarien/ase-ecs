@@ -23823,7 +23823,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:119 GisQryFlatCalcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:125 GisQryFlatCalcSystem",
    "round_us": 334
   },
   "GisQryFlatGridCalcSystem": {
@@ -23834,7 +23834,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:118 GisQryFlatGridCalcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:124 GisQryFlatGridCalcSystem",
    "round_us": 1
   },
   "GisQryFlatHubWrtSystem": {
@@ -23845,7 +23845,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:123 GisQryFlatHubWrtSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:129 GisQryFlatHubWrtSystem",
    "round_us": 334
   },
   "GisQryFlatLogSystem": {
@@ -23856,7 +23856,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:133 GisQryFlatLogSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:139 GisQryFlatLogSystem",
    "round_us": 334
   },
   "GisQryFlatPendRlsCalcSystem": {
@@ -23867,7 +23867,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:99 GisQryFlatPendRlsCalcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:100 GisQryFlatPendRlsCalcSystem",
    "round_us": 334
   },
   "GisQryFlatRevCalcSystem": {
@@ -23878,7 +23878,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:131 GisQryFlatRevCalcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:137 GisQryFlatRevCalcSystem",
    "round_us": 334
   },
   "GisQryFlatStmpCalcSystem": {
@@ -23889,8 +23889,18 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:104 GisQryFlatStmpCalcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:105 GisQryFlatStmpCalcSystem",
    "round_us": 334
+  },
+  "GisQryFlatStopCalcSystem": {
+   "units": [
+    "ase-gis"
+   ],
+   "schedule": "Dissemination",
+   "tier": "Cyclic",
+   "rate": 1,
+   "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:120 GisQryFlatStopCalcSystem"
   },
   "GisQryFlatSumSystem": {
    "units": [
@@ -23900,7 +23910,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:127 GisQryFlatSumSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:133 GisQryFlatSumSystem",
    "round_us": 334
   },
   "GisQryFlatSynSystem": {
@@ -23911,7 +23921,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:94 GisQryFlatSynSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:95 GisQryFlatSynSystem",
    "round_us": 334
   },
   "GisQryFlatVrfyCalcSystem": {
@@ -23922,7 +23932,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:108 GisQryFlatVrfyCalcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:109 GisQryFlatVrfyCalcSystem",
    "round_us": 334
   },
   "GisQryFlatVtxCalcSystem": {
@@ -23933,7 +23943,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:113 GisQryFlatVtxCalcSystem",
+   "registered": "modules/ase-gis/include/ase/gis/gis_flat_module.hpp:114 GisQryFlatVtxCalcSystem",
    "round_us": 334
   },
   "GisQryFlraElevSynSystem": {
