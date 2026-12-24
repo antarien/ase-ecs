@@ -15,8 +15,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Component System (ECS)
  * @created     2025-12-01
- * @modified    2026-12-23
- * @version     00.01.17.00101 [refine]
+ * @modified    2026-12-24
+ * @version     00.01.17.00102 [refine]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -614,9 +614,22 @@ struct LaneJournalEntry {
     LaneJournalKind kind = LaneJournalKind::Destroy;
     Entity entity = NullEntity;
     uint32_t storage = 0u;              // Remove: the id of the storage the component goes from
+    uint32_t births = 0u;               // Create of a birth block (P1508): its births; 0 for a single create
     LaneJournalApply apply = nullptr;   // Emplace: lays the component from the bytes the entry carries
-    uint64_t payload = 0u;              // Emplace: where they begin in the byte store of its lane
+    uint64_t payload = 0u;              // Emplace: where they begin in the byte store; a block: its first record
     Registry::common_type* mark = nullptr;  // Destroy: the one storage that still holds it (journal_release.hpp)
+};
+
+/**
+ * One birth of a birth block (journal_bulk.hpp create_block, register P1508), in the byte store of its lane with the
+ * packed parts behind it. The records of one block are chained: rows the member keeps between two births lay their
+ * bytes between the records, so each record names where the next one begins.
+ */
+struct LaneBlockBirth {
+    Entity entity = NullEntity;         // the place the birth took, live from the level end on
+    uint32_t size = 0u;                 // the bytes of its packed parts behind the record
+    LaneJournalApply apply = nullptr;   // lays the parts on the entity at the level end
+    uint64_t next = 0u;                 // where the next record of the block begins; 0 behind the last one
 };
 
 /** The entries one system kept in one level: a system ticks on one lane, so they stand together there (B4369). */
@@ -635,6 +648,10 @@ struct alignas(LANE_CACHE_LINE_BYTES) LaneJournal {
     ase::containers::Vector<LaneJournalSegment> segments;  // the systems whose entries stand here, in their tick order
     ase::containers::Vector<uint8_t> bytes;                // the bytes the emplaces carry (journal.emplace)
     ase::containers::Vector<uint32_t> refused;             // per create refused here, the serial place of its system
+    // the birth block of the member that ticks here (P1508): its create entry and its last record in bytes; open while
+    // that entry stands in the segment of the ticking member and carries births
+    size_t block_at = 0u;
+    uint64_t block_last = 0u;
 };
 
 /** One entity of a released batch: it left every storage but the entity storage and its mark. */
@@ -1013,8 +1030,21 @@ void empty_lane_set(ase::containers::HashSet<uint32_t>& set) {
 }
 
 /**
+ * Makes one place a create of the handed level took a live entity: it was laid free before the level and handed to
+ * exactly one member, so the hinted create takes exactly that place; another one is reported.
+ */
+void make_lane_place_live(Registry& registry, Entity place) {
+    const Entity born = registry.create(place);
+    if (born != place) {
+        log::error(log::ERR::CAT::INPUT_REJECTED, "App", "lane_birth_place", static_cast<float>(entity_id(born)),
+                   static_cast<float>(entity_id(place)));
+    }
+}
+
+/**
  * Makes every place a journal.create of the handed level took a live entity, in the serial order of the systems and
- * in the order of their calls, with the construct listeners of the entity storage. It runs before the level ends of
+ * in the order of their calls, every birth of a birth block (P1508) where its create entry stands, with the construct
+ * listeners of the entity storage. It runs before the level ends of
  * the libraries, so a hub write the level made on such an entity finds it live. Each place was laid free before the
  * level (lay_free_places) and handed to exactly one member, so the hinted create takes exactly that place. The order
  * of the segments laid here stands for apply_lane_journal of the same level end.
@@ -1032,13 +1062,35 @@ void apply_lane_births(ParallelPass& pass, Registry& registry) {
             if (entries[at].kind != LaneJournalKind::Create) {
                 continue;
             }
-            const Entity place = entries[at].entity;
-            const Entity born = registry.create(place);
-            if (born != place) {
-                log::error(log::ERR::CAT::INPUT_REJECTED, "App", "lane_birth_place",
-                           static_cast<float>(entity_id(born)), static_cast<float>(entity_id(place)));
+            if (entries[at].births == 0u) {
+                make_lane_place_live(registry, entries[at].entity);
+                continue;
+            }
+            // a birth block (P1508) makes its places live in the order its member took them
+            const LaneJournal& own = pass.journals[segment.lane];
+            LaneBlockBirth record;
+            for (uint64_t next = entries[at].payload, left = entries[at].births; left != 0u; --left) {
+                std::memcpy(&record, own.bytes.data() + next, sizeof(LaneBlockBirth));
+                make_lane_place_live(registry, record.entity);
+                next = record.next;
             }
         }
+    }
+}
+
+/**
+ * Lays the parts of every birth of one birth block (register P1508) where its create entry stands, in the order its
+ * member took them, as a create that carries its first components (P1501) lays them; a birth that is not live is
+ * passed over, as every entry of an entity no longer valid is.
+ */
+void lay_lane_block(Registry& registry, const LaneJournal& own, const LaneJournalEntry& entry) {
+    LaneBlockBirth record;
+    for (uint64_t next = entry.payload, left = entry.births; left != 0u; --left) {
+        std::memcpy(&record, own.bytes.data() + next, sizeof(LaneBlockBirth));
+        if (record.apply != nullptr && registry.valid(record.entity)) {
+            record.apply(registry, record.entity, own.bytes.data() + next + sizeof(LaneBlockBirth));
+        }
+        next = record.next;
     }
 }
 
@@ -1069,8 +1121,10 @@ void apply_lane_journal(ParallelPass& pass, Registry& registry) {
         changes += static_cast<uint64_t>(kept);
         share.changes += static_cast<uint64_t>(kept);
         share.emplaces += static_cast<uint64_t>(segment.emplaces);
-        if (segment.creates == kept) {
-            continue;  // apply_lane_births made them live before the level ends of the libraries
+        // apply_lane_births made them live before the level ends of the libraries; a create that carries its first
+        // components (P1501) or a birth block (P1508) counts as an emplace, so its parts are still laid below
+        if (segment.creates == kept && segment.emplaces == 0u) {
+            continue;
         }
         const LaneJournal& own = pass.journals[segment.lane];
         // the storage the last remove of the segment went to: a system removes one type many times in a row
@@ -1113,8 +1167,13 @@ void apply_lane_journal(ParallelPass& pass, Registry& registry) {
                 entry.apply(registry, entry.entity, own.bytes.data() + entry.payload);
             } else if (entry.kind == LaneJournalKind::Create) {
                 // apply_lane_births made it live before the level ends of the libraries; a create that carries its
-                // first components (P1501) lays them here, where the emplace that followed it stood
-                if (entry.apply != nullptr) entry.apply(registry, entry.entity, own.bytes.data() + entry.payload);
+                // first components (P1501) lays them here, where the emplace that followed it stood; a birth block
+                // (P1508) lays the parts of all its births here
+                if (entry.births != 0u) {
+                    lay_lane_block(registry, own, entry);
+                } else if (entry.apply != nullptr) {
+                    entry.apply(registry, entry.entity, own.bytes.data() + entry.payload);
+                }
                 continue;
             } else if (pass.journal_seen.insert(entity_id(entry.entity)).second) {
                 if (entry.mark != nullptr) {
@@ -2324,13 +2383,14 @@ uint32_t ticking_lane(const ParallelPass& pass) noexcept {
 }
 
 /**
- * THE CREATE OF ONE LANE, ITS PASS, LANE AND SLICE RESOLVED (register P1226, AC-AVT-ECS-0007). lane_journal_create
- * resolves them for one call, lane_journal_create_held once for a whole tick (journal_bulk.hpp); both take the entry
- * here, so a tick that holds its lane leaves the journal its single calls would leave. slice is nullptr for a member
- * that holds none. The member reads only its own slice, laid on the frame thread before the level; no lane grows the
- * map, so the slice it found stays where it is for the whole level.
+ * THE PLACE OF ONE CREATE ON ONE LANE, ITS PASS, LANE AND SLICE RESOLVED (register P1226, AC-AVT-ECS-0007).
+ * lane_journal_create resolves them for one call, lane_journal_create_held once for a whole tick (journal_bulk.hpp);
+ * both take the place here, so a tick that holds its lane leaves the journal its single calls would leave; it answers
+ * false for a refused create, which it counts. take_lane_birth keeps the create entry for the place, a birth block
+ * (P1508) its record. slice is nullptr for a member that holds none. The member reads only its own slice, laid on the
+ * frame thread before the level; no lane grows the map, so the slice it found stays where it is for the whole level.
  */
-bool take_lane_birth(Registry& registry, ParallelPass& pass, uint32_t lane, LaneBirthSlice* slice, Entity& entity) {
+bool take_lane_place(Registry& registry, ParallelPass& pass, uint32_t lane, LaneBirthSlice* slice, Entity& entity) {
     const uint32_t place = pass.lane_places[lane - 1u];
     // THE SLICE STEPS OVER WHAT THE HEAD TOOK (register B4380): only the member itself moves the head while it ticks, by a
     // create outside the journal (level_plan.cpp entity_meets). A place below the head lives already, so the slice goes
@@ -2357,7 +2417,6 @@ bool take_lane_birth(Registry& registry, ParallelPass& pass, uint32_t lane, Lane
                          ? registry.storage<Entity>().data()[position]
                          : EntityTraits::construct(static_cast<EntityTraits::entity_type>(position), {});
             ++slice->past;
-            keep_lane_entry(pass, lane, LaneJournalEntry{LaneJournalKind::Create, entity});
             return true;
         }
     }
@@ -2369,11 +2428,18 @@ bool take_lane_birth(Registry& registry, ParallelPass& pass, uint32_t lane, Lane
         if (slice != nullptr) {
             ++slice->refused;
         }
-        return true;
+        return false;
     }
     entity = registry.storage<Entity>().data()[slice->next];
     ++slice->next;
-    keep_lane_entry(pass, lane, LaneJournalEntry{LaneJournalKind::Create, entity});
+    return true;
+}
+
+/** The create of one lane: the place take_lane_place hands, kept as one create entry; a refused one keeps nothing. */
+bool take_lane_birth(Registry& registry, ParallelPass& pass, uint32_t lane, LaneBirthSlice* slice, Entity& entity) {
+    if (take_lane_place(registry, pass, lane, slice, entity)) {
+        keep_lane_entry(pass, lane, LaneJournalEntry{LaneJournalKind::Create, entity});
+    }
     return true;
 }
 
@@ -2515,6 +2581,44 @@ bool lane_journal_create_emplace_held(Registry& registry, const LaneJournalHold&
         own.bytes.insert(own.bytes.end(), first, first + size);
     }
     ++own.segments.back().emplaces;  // keep_lane_entry counted the entry as a create before it carried the apply
+    return true;
+}
+
+// THE BIRTHS OF ONE TICK IN ONE ENTRY (journal_bulk.hpp create_block, register P1508, AC-AVT-ECS-0007): the hand-out of
+// GisTrrMcroHndSynSystem kept one create entry per request, the costliest system of the kernel budget at Dissemination.
+// The place is taken as every create takes it; the first birth of a member's tick keeps ONE create entry, and every
+// further one chains its record behind the last in the byte store of the lane. A refused create keeps nothing.
+bool lane_journal_create_block_held(Registry& registry, const LaneJournalHold& hold, Entity& entity,
+                                    LaneJournalApply apply, const void* payload, uint32_t size) {
+    ParallelPass& pass = *hold.pass->pass;
+    LaneJournal& own = pass.journals[hold.lane - 1u];
+    if (!take_lane_place(registry, pass, hold.lane, hold.slice->slice, entity)) return true;
+    const uint64_t at = static_cast<uint64_t>(own.bytes.size());
+    const LaneBlockBirth record{entity, size, apply, 0u};
+    const auto* head = static_cast<const uint8_t*>(static_cast<const void*>(&record));
+    own.bytes.insert(own.bytes.end(), head, head + sizeof(LaneBlockBirth));
+    if (size != 0u) {
+        const auto* first = static_cast<const uint8_t*>(payload);
+        own.bytes.insert(own.bytes.end(), first, first + size);
+    }
+    // the block stands in the segment of the ticking member: the next member of the lane opens its own
+    const bool open = own.block_at < own.entries.size() && own.entries[own.block_at].births != 0u &&
+                      own.segments.back().place == pass.lane_places[hold.lane - 1u] &&
+                      own.block_at >= own.segments.back().begin;
+    if (open) {
+        LaneBlockBirth last;
+        std::memcpy(&last, own.bytes.data() + own.block_last, sizeof(LaneBlockBirth));
+        last.next = at;
+        std::memcpy(own.bytes.data() + own.block_last, &last, sizeof(LaneBlockBirth));
+        ++own.entries[own.block_at].births;
+    } else {
+        keep_lane_entry(pass, hold.lane, LaneJournalEntry{LaneJournalKind::Create, entity});
+        own.block_at = own.entries.size() - 1u;
+        own.entries[own.block_at].births = 1u;
+        own.entries[own.block_at].payload = at;
+    }
+    own.block_last = at;
+    ++own.segments.back().emplaces;  // each birth lays its parts at the level end, as an emplace does
     return true;
 }
 

@@ -4,7 +4,7 @@
   {
    "counter_aborted": false,
    "counter_broke": true,
-   "counter_detail": "least sample 0.247989 beyond 0.54",
+   "counter_detail": "least sample 0.189713 beyond 0.54",
    "counter_reached_s": 0.0,
    "counter_reached_samples": 0,
    "drawn_ranges": 3,
@@ -12,56 +12,59 @@
    "file": "AC-AVT-ECS-0019.json",
    "id": "AC-AVT-ECS-0019",
    "nominal_aborted": false,
-   "nominal_detail": "least sample 0.996369 within 0.54",
-   "nominal_measured": 0.996368944644928,
+   "nominal_detail": "least sample 0.920888 within 0.54",
+   "nominal_measured": 0.9208875298500061,
    "nominal_passed": true,
    "nominal_reached_s": 0.0,
    "nominal_reached_samples": 0,
-   "property_detail": "least sample 0.348198 beyond 0.54 with lanes_forced=0 n_entities=71628.4 n_systems=30.106 passes=12.122 ",
-   "property_held": false,
+   "property_detail": "",
+   "property_held": true,
    "reached": true,
-   "red": true,
+   "red": false,
    "source": "",
    "state": "active",
    "statement": "Ein Durchgang aus gleich teuren, voneinander unabhaengigen Systemen nutzt die Kerne, die das Betriebssystem dem Prozess erlaubt: die Rechenzeit aller Lanes geteilt durch die Laufzeit erreicht mindestens den Anteil der Lanes, die der Durchgang fuellen kann (so viele wie Systeme, hoechstens die erlaubten Kerne), den eine einzige Konfliktklasse aller Hub-Schreiber hoechstens erlaubt haette."
   }
  ],
  "guard": {
-  "at_unix": 1798125211,
+  "at_unix": 1798129804,
   "by": "unit_acceptance_guard",
-  "checks_only": [
-   "1de24faf-9f84-4e8f-8f2f-12de76813ce2"
-  ],
+  "checks_only": [],
   "foreign": [],
-  "held": [
-   "18be6081-2d7d-4a0b-9496-50bcb6a696f8",
-   "9a6b8b30-c6c9-4bac-b3ed-6e4f5a319598"
-  ],
-  "state": "red"
+  "held": [],
+  "state": "green"
  },
  "module": "ase-ecs",
- "red": [
-  "AC-AVT-ECS-0019"
- ],
- "root_commit": "aeca09f58b826793d4f53be8ba70bed6c46f1053",
+ "red": [],
+ "root_commit": "80bc52ebae48bea0e16f9bb7973786f3024dead3",
  "source": {
-  "head": "aeca09f58b826793d4f53be8ba70bed6c46f1053",
+  "head": "80bc52ebae48bea0e16f9bb7973786f3024dead3",
   "paths": {
-   "core/ase-ecs/include/ase/ecs/journal_bulk.hpp": "17a36029b919262fb87c3bbeaf4988bdab1f46dc0b7616b5554fa9bb780f71ed",
-   "modules/ase-bdi/acceptance/AC-AVT-BDI-0116.json": "a00c333130c521db7590d475b53792c8b85ce2adb515dd125e933edb52671a99",
-   "modules/ase-bdi/src/belief/bdi_bel_idx_sys.cpp": "7b3243589c5d48a5b969c8901e2043ee2106fa85cc3cc8a0c222529d8f879b50",
-   "modules/ase-bdi/tests/test_bdi_acceptance.cpp": "1fc73fffbb6580eea2cbd061ee11e0dfac9c122f087522cf972b86b6aec107e5",
-   "modules/ase-gis/src/raster/gis_qry_flat_vtx_calc_sys.cpp": "663c4266279a29c82c38e397a8ffdc648fae2f59db2a5a1c8bdc082b21983d9b"
+   "adapter/ase-adp-godot/tests/test_godot_acceptance_host.hpp": "b16dd1d977795c0bcdc0d38899eda93e70e598ee8eceb3a1a3af9bf54ec3f2cb",
+   "core/ase-ecs/include/ase/ecs/journal_bulk.hpp": "1da2f2872a7ebb408dae54f5e230f20b92f50c4b1b6f71c844934046eaa7cc1a",
+   "core/ase-ecs/src/app.cpp": "f0d8d4fdb87bd67e80f03b6d693c9889b598abaff90dd7cb77986f5513bacdb2",
+   "core/ase-ecs/tests/test_ecs_acceptance.cpp": "46454a5d07d6be06081901b47852ba0f06f8f22a471f228d65dc80e86d08dbef",
+   "core/ase-log/acceptance/AC-AVT-LOG-0001.json": "429f80ced404e5d0de80e20d22002420138b6d2d19114db524ac32ed4cfb54ce",
+   "kernel/ase-kernel/tests/test_kernel_acceptance.cpp": "9ed2b746823b942e5f3f992da1a01a4c5ad51bc42a08da9d6ffe826c9423997d",
+   "modules/ase-archaeology/acceptance/AC-AVT-ARCHAEOLOGY-0001.json": "490b3c41e6fe08ddc35943639c95d23ae07536c88f5f4a33df2204c304686be1",
+   "modules/ase-archaeology/acceptance/AC-AVT-ARCHAEOLOGY-0002.json": "4aa76a8944802041cb37fdda0c077095f994ecb6ff4a9841679101bf405c3a88",
+   "modules/ase-archaeology/acceptance/AC-AVT-ARCHAEOLOGY-0003.json": "42024703d5532f5bff9044d42767427d5cfdcf33047ff2be9d5d74e547bf1128",
+   "modules/ase-bdi/include/ase/bdi/components/state/bdi_sta_sig_gen_comp.hpp": "ead1a3b47f9e5d7a0db0fe4040fa21b86d40a47f04adf3900bb8c57a74e95779",
+   "modules/ase-bdi/src/sync/bdi_sig_syn_sys.cpp": "5c670f50aa9ba64e29f938ac3a31bf6bab39b38b30eb4b5ce67789fa1642c7aa",
+   "modules/ase-perception/src/sync/perception_scnt_prey_syn_sys.cpp": "1a80e743629f31a09abf0658ceb7498291994a8f672d1e403f9c6a84b4a9ede7",
+   "modules/ase-plant/src/sync/plant_hub_size_sync_sys.cpp": "45a1b44ddb27ad944a2d6c7ffeaa82733e03d71bac5b9ffd719f7f228a6827f0",
+   "shared/ase-tests/include/ase/tests/acceptance_core_time.hpp": "dccffac6fa7bbeb14fc77522092eb24e545331a52b1d7beaf73434d5c4174305",
+   "shared/ase-tests/tests/test_tests_acceptance.cpp": "817082ac448d7984198de58ec29f697792e067afd22eda1f33d9a02843ebd05b"
   },
-  "settled": false,
-  "taken_unix": 1798124846.787399,
+  "settled": true,
+  "taken_unix": 1798129476.7862866,
   "unit": "core/ase-ecs",
   "unit_built": [
-   "b495f0cb28c52975a5ab256f58895bffba96b4490c74f81395fdc036eecdb899",
-   "b495f0cb28c52975a5ab256f58895bffba96b4490c74f81395fdc036eecdb899"
+   "16540d13c65b8cd38756e127e45891a70995ef60277cf657c650311fa7f43660",
+   "16540d13c65b8cd38756e127e45891a70995ef60277cf657c650311fa7f43660"
   ],
-  "unit_digest": "d87aac3b03111a40e6b1458c2cb55d449609997d8218c2f46311f2e32356c2b8",
-  "unit_head": "e6a2c3deb8ef2e57886d9a7ca329b00eca831501"
+  "unit_digest": "d4d6cc3b52ac25f56776d43d1411d8bb8199d3354468d694ebd7b858ec2b5122",
+  "unit_head": "4db42cbd28bf624c99ff26c64fb861e3a70e9f7e"
  },
- "written_unix": 1798125210
+ "written_unix": 1798129803
 }

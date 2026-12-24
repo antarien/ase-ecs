@@ -20,7 +20,7 @@
  * @actor       Entity Registry Steward (ENTIREGSTE)
  * @created     2026-12-21
  * @modified    2026-12-24
- * @version     00.00.01.00004 [feat]
+ * @version     00.00.01.00005 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -132,6 +132,14 @@ struct LaneJournalHold {
  */
 [[nodiscard]] bool lane_journal_create_emplace_held(Registry& registry, const LaneJournalHold& hold, Entity& entity,
                                                     LaneJournalApply apply, const void* payload, uint32_t size);
+
+/**
+ * @brief Takes a create and its first components into the birth block of a held lane (register P1508), as
+ *        lane_journal_create_emplace_held takes them into one entry: the first birth of a tick keeps the entry.
+ * @return Always true: the create waits in the block or was refused there, and then nothing is laid.
+ */
+[[nodiscard]] bool lane_journal_create_block_held(Registry& registry, const LaneJournalHold& hold, Entity& entity,
+                                                  LaneJournalApply apply, const void* payload, uint32_t size);
 
 /**
  * @brief Takes a removal into the journal of a held lane, as lane_journal_remove takes it (register P1288).
@@ -337,23 +345,12 @@ public:
         static_assert(internal::journal_plain<A> && internal::journal_plain<B> && internal::journal_plain<C> &&
                           internal::journal_plain<D>,
                       "a component the journal carries is plain data (INST_ASE_ECS: components are POD)");
-        Entity entity = NullEntity;
         if (hold_.lane == 0u) {
-            entity = create();
+            const Entity entity = create();
             if (entity != NullEntity) emplace_all<A, B, C, D>(entity, a, b, c, d);
             return entity;
         }
-        constexpr uint32_t total = internal::journal_packed_size<A> + internal::journal_packed_size<B> +
-                                   internal::journal_packed_size<C> + internal::journal_packed_size<D>;
-        uint8_t packed[total == 0u ? 1u : total] = {};
-        uint32_t offset = 0u;
-        pack<A>(packed, offset, a);
-        pack<B>(packed, offset, b);
-        pack<C>(packed, offset, c);
-        pack<D>(packed, offset, d);
-        (void)lane_journal_create_emplace_held(registry_, hold_, entity, &internal::journal_apply_four<A, B, C, D>,
-                                               packed, total);
-        return entity;
+        return born_four(&lane_journal_create_emplace_held, a, b, c, d);
     }
 
     /**
@@ -370,25 +367,32 @@ public:
         static_assert(internal::journal_plain<A> && internal::journal_plain<B> && internal::journal_plain<C> &&
                           internal::journal_plain<D> && internal::journal_plain<E>,
                       "a component the journal carries is plain data (INST_ASE_ECS: components are POD)");
-        Entity entity = NullEntity;
         if (hold_.lane == 0u) {
-            entity = create();
+            const Entity entity = create();
             if (entity != NullEntity) emplace_all<A, B, C, D, E>(entity, a, b, c, d, e);
             return entity;
         }
-        constexpr uint32_t total = internal::journal_packed_size<A> + internal::journal_packed_size<B> +
-                                   internal::journal_packed_size<C> + internal::journal_packed_size<D> +
-                                   internal::journal_packed_size<E>;
-        uint8_t packed[total == 0u ? 1u : total] = {};
-        uint32_t offset = 0u;
-        pack<A>(packed, offset, a);
-        pack<B>(packed, offset, b);
-        pack<C>(packed, offset, c);
-        pack<D>(packed, offset, d);
-        pack<E>(packed, offset, e);
-        (void)lane_journal_create_emplace_held(registry_, hold_, entity, &internal::journal_apply_five<A, B, C, D, E>,
-                                               packed, total);
-        return entity;
+        return born_five(&lane_journal_create_emplace_held, a, b, c, d, e);
+    }
+
+    /**
+     * @brief Creates an entity and lays four components or tags on it in the BIRTH BLOCK of this tick (register
+     *        P1508): every create_block of one tick joins ONE journal entry. The births are made live in the order
+     *        they were taken; their parts are laid where the first birth stands, before the entries kept behind it,
+     *        so no entry between two births may touch the storages they carry. Off a lane it is create_all.
+     * @return The entity, valid from the level end on; NullEntity when the create is refused, and then nothing is laid.
+     */
+    template <typename A, typename B, typename C, typename D>
+    [[nodiscard]] Entity create_block(const A& a, const B& b, const C& c, const D& d) {
+        if (hold_.lane == 0u) return create_all<A, B, C, D>(a, b, c, d);  // which also asserts plain data
+        return born_four(&lane_journal_create_block_held, a, b, c, d);
+    }
+
+    /** @brief Creates an entity with five components or tags in the birth block of this tick, as create_block lays four. */
+    template <typename A, typename B, typename C, typename D, typename E>
+    [[nodiscard]] Entity create_block(const A& a, const B& b, const C& c, const D& d, const E& e) {
+        if (hold_.lane == 0u) return create_all<A, B, C, D, E>(a, b, c, d, e);
+        return born_five(&lane_journal_create_block_held, a, b, c, d, e);
     }
 
     /**
@@ -443,6 +447,41 @@ private:
             std::memcpy(packed + offset, &value, sizeof(T));
         }
         offset += internal::journal_packed_size<T>;
+    }
+
+    // a create on a lane with its four parts packed, kept by the entry of create_all or the birth block of create_block
+    template <typename A, typename B, typename C, typename D>
+    Entity born_four(decltype(&lane_journal_create_block_held) keep, const A& a, const B& b, const C& c, const D& d) {
+        constexpr uint32_t total = internal::journal_packed_size<A> + internal::journal_packed_size<B> +
+                                   internal::journal_packed_size<C> + internal::journal_packed_size<D>;
+        uint8_t packed[total == 0u ? 1u : total] = {};
+        uint32_t offset = 0u;
+        pack<A>(packed, offset, a);
+        pack<B>(packed, offset, b);
+        pack<C>(packed, offset, c);
+        pack<D>(packed, offset, d);
+        Entity entity = NullEntity;
+        (void)keep(registry_, hold_, entity, &internal::journal_apply_four<A, B, C, D>, packed, total);
+        return entity;
+    }
+
+    // a create on a lane with its five parts packed, kept as born_four keeps four
+    template <typename A, typename B, typename C, typename D, typename E>
+    Entity born_five(decltype(&lane_journal_create_block_held) keep, const A& a, const B& b, const C& c, const D& d,
+                     const E& e) {
+        constexpr uint32_t total = internal::journal_packed_size<A> + internal::journal_packed_size<B> +
+                                   internal::journal_packed_size<C> + internal::journal_packed_size<D> +
+                                   internal::journal_packed_size<E>;
+        uint8_t packed[total == 0u ? 1u : total] = {};
+        uint32_t offset = 0u;
+        pack<A>(packed, offset, a);
+        pack<B>(packed, offset, b);
+        pack<C>(packed, offset, c);
+        pack<D>(packed, offset, d);
+        pack<E>(packed, offset, e);
+        Entity entity = NullEntity;
+        (void)keep(registry_, hold_, entity, &internal::journal_apply_five<A, B, C, D, E>, packed, total);
+        return entity;
     }
 
     Registry& registry_;

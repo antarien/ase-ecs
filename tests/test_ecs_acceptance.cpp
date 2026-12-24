@@ -40,7 +40,7 @@
  * @actor       Entity Registry Steward (ENTIREGSTE)
  * @created     2026-12-06
  * @modified    2026-12-24
- * @version     00.00.01.00020 [feat]
+ * @version     00.00.01.00021 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -65,6 +65,7 @@
 #include <ase/containers/vector.hpp>
 #include <entt/core/hashed_string.hpp>
 #include <ase/log/log.hpp>
+#include <ase/tests/acceptance_core_time.hpp>
 #include <ase/tests/acceptance_criterion.hpp>
 #include <ase/tests/acceptance_measure.hpp>
 #include <ase/tests/acceptance_outcome.hpp>
@@ -1867,9 +1868,13 @@ acc::Trace lane_share(const std::vector<acc::Param>& params) {
             }
         }
     }
+    // beside each sample the milliseconds other tasks held the cores of the tick and the host stole from one of them
+    // (acceptance_core_time.hpp, T0866): a reading, the share is judged on the full wall time
     std::string samples;
     for (uint32_t p = 0u; p < passes; ++p) {
         const size_t lines_before = said.lines().size();
+        const acc::StolenSample stolen_before = acc::stolen_sample();
+        const acc::CoreUse use_before = acc::core_use();
         const double cpu0 = clock_s(CLOCK_PROCESS_CPUTIME_ID);
         const double wall0 = clock_s(CLOCK_MONOTONIC);
         double wall = 0.0;
@@ -1880,7 +1885,10 @@ acc::Trace lane_share(const std::vector<acc::Param>& params) {
         const double cpu = clock_s(CLOCK_PROCESS_CPUTIME_ID) - cpu0;
         const float share = static_cast<float>(cpu / (wall * lanes));
         acc::record(trace, "lane_share", share);
-        samples += " " + std::to_string(share).substr(0u, 5u);
+        const double foreign_s = acc::foreign_between(use_before, acc::core_use());
+        const double stolen_s = acc::stolen_between(stolen_before, acc::stolen_sample());
+        samples += " " + std::to_string(share).substr(0u, 5u) + " (" + std::to_string(foreign_s * 1000.0).substr(0u, 4u) +
+                   "/" + std::to_string(std::lround(stolen_s * 1000.0)) + ")";
         if (p == 0u || share < least) {
             least = share;
             least_pass = p;
@@ -1903,7 +1911,7 @@ acc::Trace lane_share(const std::vector<acc::Param>& params) {
     MESSAGE("lane_share: least sample " << least << " at tick " << least_pass << " of " << passes << " (cpu "
             << least_cpu << " s, wall " << least_wall << " s, width " << lanes << ", one lane forced "
             << std::string(forced ? "yes" : "no") << ", cores of the mask at the start " << cores
-            << "); samples of the ticks in their order:" << samples
+            << "); samples of the ticks in their order (ms foreign/ms stolen of the hardest hit core):" << samples
             << "; ticks with a line of the App about its parallel pass:"
             << (spoken.empty() ? std::string(" none;") : spoken) << " the " << said.lines().size()
             << " line(s) of the run, shutdown included:" << lines_said);
