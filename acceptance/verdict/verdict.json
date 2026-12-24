@@ -1323,7 +1323,7 @@
   }
  ],
  "guard": {
-  "at_unix": 1798119531,
+  "at_unix": 1798121022,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
@@ -1336,23 +1336,32 @@
  "source": {
   "head": "07d92c56171a3dc10d296b6e5feba8c9106396af",
   "paths": {
-   "modules/ase-hub/src/network/hub_row_rls_pnd_sys.cpp": "c3295b109e620fd61bea27e9bcd539567fde6c2f0677ef08e83012b7b3490710",
-   "modules/ase-terrain/src/hub/terrain_hub_smpl_pub_sys.cpp": "d646f89822f606e7090e425a6021126ce51a3d94a526073b258047a55ed094a4"
+   "core/ase-ecs/include/ase/ecs/journal_bulk.hpp": "b30e87c8cf70da3d3c79146c952fb9f9462f431a4d7a16bacf09005ad5f48ca5",
+   "kernel/ase-kernel/tests/test_kernel_acceptance.cpp": "3cc99460d7f25cc1f5a1d164e30c4dfc633328d6b1e1a7ff2208ef3a41b6a07a",
+   "modules/ase-bdi/include/ase/bdi/components/state/bdi_sta_vis_move_held_comp.hpp": "79448e73d72e55cd06d7665713d35cc280f7b21ff88cae98bb0dddca956caf0b",
+   "modules/ase-bdi/include/ase/bdi/systems/sync/bdi_vis_dir_syn_sys.hpp": "774c6595c5144512f94ea5c9786b57d6ada0a6a92844a2f258f8fffd4e71efc9",
+   "modules/ase-bdi/include/ase/bdi/types/moved/types.hpp": "5138c3d09716d3337c4a94648fba790d6e8a8f14107f8c8d44c0f5aadda054d4",
+   "modules/ase-bdi/src/sync/bdi_vis_dir_syn_sys.cpp": "324686c51fe11874a4c032f56e8b5ed2112e2b8b4f92a1405ceff2d76690733b",
+   "modules/ase-gis/src/raster/gis_qry_flat_vtx_calc_sys.cpp": "b3fea8cc1ffb9e647471545671b45c1a4922d1825a42200e6da096428993ff9e",
+   "modules/ase-kormus/src/sync/kormus_hub_watr_sync_sys.cpp": "f8ff46813732541f00ff7c82a1e79fee55b8e09bac217350c6d9bf5ce51f09cf",
+   "modules/ase-perception/src/query/perception_qry_req_sys.cpp": "e8dd1bec38d42f2c4baf515cdacf273c8331e37c7d7b6dc5546ec5abb0315f92",
+   "modules/ase-terrain/src/hub/terrain_hub_mcro_pub_sys.cpp": "a800d974df014f703af143ecc17b4c1b0f872d6fd0979380a7e898c1b69bedb6"
   },
-  "settled": true,
-  "taken_unix": 1798119271.611489,
+  "settled": false,
+  "taken_unix": 1798120616.7919345,
   "unit": "core/ase-ecs",
-  "unit_digest": "a6e1103f50adb3eae592cd82b32ba966a550f0530bf14a77c02672e27c85da70",
+  "unit_digest": "8793304f06a39b1564cc99a95ee7d317e03bd91c5028c9879b26cb096d10c64c",
   "unit_dirty": {
-   "core/ase-ecs/acceptance/verdict/budget.json": "c953763f8b599bac48f05f665a5d71da9e1fa7fc0b9af94ac9b37bf1b8bf4957",
-   "core/ase-ecs/acceptance/verdict/consistency.json": "d0ddc45378f22068ed7de8d4b73d90747b7a24c21cc996b3bb67cb37a2b1c66b",
-   "core/ase-ecs/acceptance/verdict/verdict.json": "63d905d5df396b7518e434c8d23e93a10468383357b025173b26ab56db0a92be",
-   "core/ase-ecs/data/system_access.json": "54241d6627b6c1e0153412a40c50a3eeed5b08f2884d2ab04f52c69867e62f3c",
+   "core/ase-ecs/acceptance/verdict/budget.json": "1d8ed754387412c66273288b41e91c9cc5c7d367549b2de9fac1a8de3f779048",
+   "core/ase-ecs/acceptance/verdict/consistency.json": "7a8b65ff8bd08b2a63d38c6bd85e0ee06b554320a2fe128b65d366b6531f5d1a",
+   "core/ase-ecs/acceptance/verdict/verdict.json": "0853543c8ca30044cdcca5dbf065e92bee861c3239f339848d4434221803f8c1",
+   "core/ase-ecs/data/system_access.json": "fc7364c81eb8c838922c3987ec75647dbb5614cb7ee6d083ee2a169686fa7dc0",
    "core/ase-ecs/data/system_cadence.json": "fd7b5c3341871bf5668cf1612a483c64acef7e9a96960a64611caf7ad330ff30",
+   "core/ase-ecs/include/ase/ecs/journal_bulk.hpp": "b30e87c8cf70da3d3c79146c952fb9f9462f431a4d7a16bacf09005ad5f48ca5",
    "core/ase-ecs/src/internal/level_pool.cpp": "860c7a26ab8445334720b32e19f58e3f45c8008ca757440c75bf93aa375279ab",
-   "core/ase-ecs/src/internal/system_access_table.cpp": "4fbed9bedff544928fa38e462b34a708b4be62e9708e9524f0c6c15811d12ec1"
+   "core/ase-ecs/src/internal/system_access_table.cpp": "60e64702b3c5ed874825e72271593b6be420d68928b53b2f40753aaf2a92ed73"
   },
   "unit_head": "a6b745618d03c889285ce4cc11c76dc7b9c9a29a"
  },
- "written_unix": 1798119530
+ "written_unix": 1798121021
 }
