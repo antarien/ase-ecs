@@ -16,6 +16,8 @@
  *              6. A chain runs in the same slice of every round, whatever its systems cost on this machine: the same
  *                 start state gives the same new state (ARCH_ASE_SCHEDULE 6.1a rule 0, register B4413).
  *              7. The access table carries the catalogued cost of a round, the weight the plan lays by.
+ *              8. A creator of the entity storage keeps no place to a reader of it (level_plan.cpp entity_meets):
+ *                 the creator closes its chain before the reader, where a reader of any other key holds it behind.
  *
  *              The counter probe stands in case 5: the same registration in Dynamics comes out in turns, which is
  *              what Dissemination gave before. Case 6 loads the first chain in one App and the last in the other: a
@@ -27,8 +29,8 @@
  * @usecase     usecase:101323 - test a unit in isolation
  * @actor       Engine Unit Test (ENGUTEST)
  * @created     2026-12-21
- * @modified    2026-12-21
- * @version     00.01.15.00001 [feat]
+ * @modified    2026-12-24
+ * @version     00.01.15.00002 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -247,6 +249,24 @@ TEST_CASE("two writers of one hub key keep their order") {
     CHECK(seats[1] < seats[2]);
     CHECK(seats[0] < seats[2]);
     CHECK(seats[1] < seats[3]);
+}
+
+TEST_CASE("a creator of the entity storage keeps no place to a reader of it") {
+    // chain 0-2 of unit 7, its tail 2 creates entities; place 1 of unit 8 reads the entity storage between them
+    const PlaceRows deps{{}, {}, {0u}};
+    const Places units{7u, 8u, 7u};
+    const auto entity = static_cast<uint32_t>(entt::hashed_string::value("<entity>"));
+    PlaceRows keys(3u);
+    PlaceRows reads(3u);
+    keys[2] = {entity};
+    reads[1] = {entity};
+    // the creator closes its chain before the reader: creates are journal entries and never meet a reader
+    CHECK(internal::lay_chains(as_registered(3u), deps, units, keys, reads) == Places{0u, 2u, 1u});
+
+    // counter probe: a reader of any other key holds the next writer behind it, and the chain stays open over it
+    keys[2] = {42u};
+    reads[1] = {42u};
+    CHECK(internal::lay_chains(as_registered(3u), deps, units, keys, reads) == Places{1u, 0u, 2u});
 }
 
 TEST_CASE("the sorter lays Dissemination chain behind chain and every other schedule as registered") {
