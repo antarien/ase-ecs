@@ -26820,6 +26820,7 @@
    "hub": "write",
    "creates": false,
    "hub_reads": [
+    "BDI_CONST_VIS_DIR_LOG_US",
     "HUB_CONST_DIR_MAX",
     "HUB_CONST_DIR_MIN",
     "PER_VISUAL_DRC_EAST",
