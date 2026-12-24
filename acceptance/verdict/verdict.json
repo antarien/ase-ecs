@@ -1323,7 +1323,7 @@
   }
  ],
  "guard": {
-  "at_unix": 1798110221,
+  "at_unix": 1798111910,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
@@ -1332,31 +1332,20 @@
  },
  "module": "ase-ecs",
  "red": [],
- "root_commit": "374895495ae90c603b3d0da1e02c1208d54920c1",
+ "root_commit": "9abf2e2e60a09853fee55e9c340e81fbd3945c02",
  "source": {
-  "head": "374895495ae90c603b3d0da1e02c1208d54920c1",
+  "head": "b365efc3302bb51a4358f41162560e442488d1cf",
   "paths": {
-   "modules/ase-render-data/include/ase/render-data/resource/render_data_grnd_rst_inp_resource_manager.hpp": "569ab45c0b69e7eb5359b67390efa322f3a5b9ca50a9e354fd10da02a333aa39",
-   "modules/ase-render-data/src/resource/render_data_grnd_rst_inp_resource_manager.cpp": "3c847e93f8dd45deecffbb38558b1e0f1ae5e24c1d94c94f2e07ab819ae6c0ae"
+   "modules/ase-combat/src/sync/cmb_spt_syn_sys.cpp": "7083791074d450c3aaf5d9b7ee973486b6218f4d6f51b8af73168000df8fd1d1"
   },
-  "settled": true,
-  "taken_unix": 1798110017.1010273,
+  "settled": false,
+  "taken_unix": 1798111737.4032233,
   "unit": "core/ase-ecs",
-  "unit_digest": "a67d6c19e8daa9a24dd50f771c59206ad91f053a369fa91ccf33d51541c86422",
+  "unit_digest": "de8b3d03fa022292972382dc8fa524d5b382e5dd1afabf167a4abbc9587fc29d",
   "unit_dirty": {
-   "core/ase-ecs/acceptance/AC-AVT-ECS-0029.json": "0ec159bf1882ba91acafdbf1e72463e3ecdf42035ec3323d126b3a113bbe7325",
-   "core/ase-ecs/acceptance/verdict/budget.json": "dd2effa117d92ebd7ffbcc18303c4234146fcb5b0e4bb7f25b57b7b9c61cb9b7",
-   "core/ase-ecs/acceptance/verdict/consistency.json": "ff512dc1a2dbfd72ca5d5cab5a5430492ed4a5fc68407d93e7b77c598ea3836a",
-   "core/ase-ecs/acceptance/verdict/drafts.json": "1c66193cd7d1ebecb3d901aa868b78e680234718b71326a9db94a32edcdfce7a",
-   "core/ase-ecs/acceptance/verdict/verdict.json": "0b2f871f1e93fbb24651f268d29eae65a5996d562cfe12bf70940002ebacc751",
-   "core/ase-ecs/data/system_access.json": "34cb87b1aea12e352ae06254df4d32320074dff725a97d993621ecc9379b49ba",
-   "core/ase-ecs/scripts/acceptance/samples/planted_stale.json": "f3258955de87c4926ad0b1cb334f0216fd24454ffbeb3ec70b2f2570a31b88ad",
-   "core/ase-ecs/scripts/acceptance/verdict/verdict.json": "e514d9cd6d1f2193402c74be6954aa736eb04e2facfdc722da8e8a79595c660c",
-   "core/ase-ecs/src/internal/dependency_sorter.cpp": "217c3cf47ea09fdb745fde3c5baaa3df4a635e4dcb48fddabbed5cb85c69d710",
-   "core/ase-ecs/src/internal/system_access_table.cpp": "303902508e8d05c48ffc352f6fed068c559b4c8d8250a433bf60e58aad3a3235",
-   "core/ase-ecs/tests/test_ecs_chain_order.cpp": "84a3a8ddb9f6a465e37975f81f0843ba9ecb0120127ed38763cbe56dbaffae7e"
+   "core/ase-ecs/acceptance/verdict/consistency.json": "cd22878c1c2934adcef89d044b4591bb533ad3cd4da36b7cc5f008c63e7cc024"
   },
-  "unit_head": "51c85e31a527cbad9f69de12f7ae7e6597aba091"
+  "unit_head": "93acd3d0c396fab7832f7d2e985acf78d5acd938"
  },
- "written_unix": 1798110221
+ "written_unix": 1798111910
 }
