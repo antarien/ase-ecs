@@ -164903,7 +164903,7 @@
    "ctx_reads": [],
    "ctx_writes": [],
    "hub": "write",
-   "creates": true,
+   "creates": false,
    "hub_reads": [
     "SPT_CONST_QRY_LOG_US",
     "SPT_CONST_QRY_MAX_ALL",
@@ -164918,7 +164918,6 @@
     "HUB_SPT_QRY_CTR_Z",
     "HUB_SPT_QRY_MAX",
     "HUB_SPT_QRY_PND",
-    "HUB_SPT_QRY_PRCP",
     "HUB_SPT_QRY_RADIUS",
     "HUB_SPT_QRY_RAD_AUD",
     "HUB_SPT_QRY_RAD_GST",
@@ -164929,11 +164928,12 @@
     "HUB_SPT_QRY_TAC"
    ],
    "hub_read_open": false,
-   "hub_write_open": false,
-   "hub_open_why": [],
+   "hub_write_open": true,
+   "hub_open_why": [
+    "hands its hub::row_fill_begin to code whose fields it does not name"
+   ],
    "journal_writes": [
     "HUB_SPT_QRY_PND",
-    "HUB_SPT_QRY_PRCP",
     "HUB_SPT_QRY_STND",
     "HUB_SPT_QRY_TAC",
     "PerceptionQryWaitTag",
@@ -278696,8 +278696,7 @@
    "hub": "write",
    "creates": false,
    "hub_reads": [
-    "HUB_TERN_MCRO",
-    "HUB_TERN_MCRO_KEY"
+    "HUB_TERN_MCRO"
    ],
    "hub_writes": [
     "HUB_TERN_MCRO",
