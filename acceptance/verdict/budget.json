@@ -4,63 +4,57 @@
   {
    "counter_aborted": false,
    "counter_broke": true,
-   "counter_detail": "least sample 0.24805 beyond 0.54",
+   "counter_detail": "least sample 0.248794 beyond 0.54",
    "counter_reached_s": 0.0,
    "counter_reached_samples": 0,
-   "drawn_ranges": 2,
+   "drawn_ranges": 3,
    "fault": "",
    "file": "AC-AVT-ECS-0019.json",
    "id": "AC-AVT-ECS-0019",
    "nominal_aborted": false,
-   "nominal_detail": "least sample 0.876839 within 0.54",
-   "nominal_measured": 0.876839280128479,
+   "nominal_detail": "least sample 0.995644 within 0.54",
+   "nominal_measured": 0.9956443309783936,
    "nominal_passed": true,
    "nominal_reached_s": 0.0,
    "nominal_reached_samples": 0,
-   "property_detail": "least sample 0.382179 beyond 0.54 with lanes_forced=0 n_entities=1898.2 n_systems=3.772 passes=30 ",
-   "property_held": false,
+   "property_detail": "",
+   "property_held": true,
    "reached": true,
    "red": false,
    "source": "",
-   "state": "draft",
+   "state": "active",
    "statement": "Ein Durchgang aus gleich teuren, voneinander unabhaengigen Systemen nutzt die Kerne, die das Betriebssystem dem Prozess erlaubt: die Rechenzeit aller Lanes geteilt durch die Laufzeit erreicht mindestens den Anteil der Lanes, die der Durchgang fuellen kann (so viele wie Systeme, hoechstens die erlaubten Kerne), den eine einzige Konfliktklasse aller Hub-Schreiber hoechstens erlaubt haette."
   }
  ],
  "guard": {
-  "at_unix": 1798035987,
+  "at_unix": 1798103814,
   "by": "unit_acceptance_guard",
-  "checks_only": [
-   "1de24faf-9f84-4e8f-8f2f-12de76813ce2"
-  ],
+  "checks_only": [],
   "foreign": [],
-  "held": [
-   "18be6081-2d7d-4a0b-9496-50bcb6a696f8"
-  ],
-  "state": "red"
+  "held": [],
+  "state": "green"
  },
  "module": "ase-ecs",
  "red": [],
- "root_commit": "8652f178ac6e3516be053ff70becd4b01e86147b",
+ "root_commit": "89b6d330014a92cb3a9d2f59230db00d76612955",
  "source": {
-  "head": "07a3d9076af5be094e4d0f58862d4393df705e0e",
+  "head": "89b6d330014a92cb3a9d2f59230db00d76612955",
   "paths": {
-   "core/ase-ecs/acceptance/AC-AVT-ECS-0027.json": "59c33de837322fab434f84916968ffe0078c7f10f6495e70ee340f1284c4ca6e",
-   "core/ase-ecs/tests/test_ecs_acceptance.cpp": "6fc838fcadc1adee960541dd7e3ca8dec2bb79c2a2c1cddcf7d6955cdc6c5b8d",
-   "modules/ase-gis/cmake/gis_headers_17.cmake": "09036b42c6d252b2e408deb7457006b55201de957fa55f12100f1bcded0c955a",
-   "modules/ase-gis/cmake/gis_headers_27.cmake": "f154c57b971fa418d49d6a62189eb67693587019696d59d3bab7c3909b234da4",
-   "modules/ase-gis/include/ase/gis/components/state/gis_stat_enrc_src_held_comp.hpp": "c408e4d8e16f7c0c8e04441720f529f44a49b481d2af5312d6f0cbcb9c99bb30",
-   "modules/ase-gis/include/ase/gis/components/tag/gis_enrc_src_held_absn_tag.hpp": "7b7573139f55ea2243d14ac39494a2858100e2004884889925574d6b77e212af",
-   "modules/ase-gis/src/raster/gis_rstr_enrc_absn_sys.cpp": "ddeba00f68c9cfb64011d144750694c3278fb1d51aa0710097433fbb3ca6a56a"
+   "modules/ase-hub/src/hub/api.cpp": "b09b5277e6fbe17a3b716aeb6337f5b0e4fedad1948aa437ec6f5be0ad411dc6",
+   "modules/ase-perception/src/query/perception_qry_req_sys.cpp": "86b15983a6ed3df403d3db20d21490574af81cbb4ddc2d8717ecc28c08d70914",
+   "modules/ase-spatial/src/hub/spatial_hub_qry_fin_sys.cpp": "98f67015add0ba22d56b4edd25c7b8e94fb39df020437bf8f8f1cc29429ec568",
+   "modules/ase-terrain/src/hub/terrain_hub_mic_blk_pub_sys.cpp": "80fcba207b18a5844b3963dcac9926030910279a9e4553e1ce5a7cf096eb7faf",
+   "modules/ase-terrain/src/hub/terrain_hub_smpl_pub_sys.cpp": "b038c2ab80a4d7d9c8cdda3bdae156f7eb67e6776853a8d6aeee07c8c5c2c191"
   },
-  "settled": false,
-  "taken_unix": 1798035841.3656108,
+  "settled": true,
+  "taken_unix": 1798103622.5138931,
   "unit": "core/ase-ecs",
   "unit_built": [
-   "bd1d0ea71ade3cc95e7f75a0d773f9b425aee9f62025a279b97452d0d56678c1",
-   "28acf795b1bd5b983d92d31322be9a35b19c82fe1b0a5a11fbf730a962526d63"
+   "fe817da81744e9fa04764a9c93177dcaee0820b847027cad03b2b4df9a822403",
+   "5bd36288a00d39d742f4bf6e54dcc29cd87bc4edb451e4a864ec0c71d44e545b"
   ],
-  "unit_digest": "ecd37a55932072e1d1c66dde6cc1f8bc0abb5dbdc912a02c4d39e6118cfd6fe8",
-  "unit_head": "67179d63ca20640aec3299321b5e818d6e97f1fe"
+  "unit_digest": "a39ccdeb40d7ae995e0333c1b72f4d2f1a0cdcc24c672d53ac55efc27f918bab",
+  "unit_head": "c398bf8abe4af39037f545a20d81f84bfcdba394"
  },
- "written_unix": 1798035985
+ "written_unix": 1798103813
 }

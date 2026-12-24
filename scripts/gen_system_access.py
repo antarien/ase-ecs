@@ -56,7 +56,7 @@ gen_system_access - derive what every registered system reads and writes, from i
 @actor       Entity Registry Steward (ENTIREGSTE)
 @created     2026-12-17
 @modified    2026-12-22
-@version     1.28.1
+@version     1.28.2
 
 Copyright (c) Jan Ohlmann. All rights reserved.
 Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -174,14 +174,30 @@ ROW_STORAGE_WRITE = {"row_adopt"}
 # reads the kind of its start, and the level end lays every row in the serial place of its system. The storage is a
 # journal write of the system and no write of the level; the kind stays among its hub writes, so a reader of the kind
 # in a unit that is not converted still waits for it
-ROW_STORAGE_KEPT = {"row_create", "row_create_n", "row_tag"}
+ROW_STORAGE_KEPT = {"row_create", "row_create_n", "row_tag", "row_fill_tag", "row_fill_untag", "row_fill_untag_all",
+                    "row_fill_retire"}
+# the mark doors of the row fill (api.cpp row_fill_tag, row_fill_untag, row_fill_untag_all, row_fill_retire, B4368):
+# on a lane each hands its mark or kind, the last argument, to the lane journal as row_tag does; the untag of every row
+# of a mark walks the storage of that mark first, so it reads it as well
+ROW_FILL_MARK = {"row_fill_tag", "row_fill_untag", "row_fill_untag_all", "row_fill_retire"}
+ROW_FILL_WALK = {"row_fill_untag_all"}
 # the hub functions that lay a batch of rows of one kind with one mark (api.cpp row_create_n: kind and mark are its
 # second and third argument, its last one is the list it hands the rows back in)
 ROW_CREATE_BATCH = {"row_create_n"}
 # the row fill of the hub (row_fill.hpp): the begin looks up the lane once and names no key; each field write takes the
-# fill in place of the registry and names its field, the second argument behind the fill (B4321)
+# fill in place of the registry and names its field, the second argument behind the fill (B4321); a run of fields
+# (row_fill_f32_run) hands their keys in a list, resolved as every handed name is (resolve_keys, B4368)
 ROW_FILL_BEGIN = {"row_fill_begin"}
-ROW_FILL_WRITE = {"row_fill_u32", "row_fill_f32"}
+ROW_FILL_WRITE = {"row_fill_u32", "row_fill_f32", "row_fill_u64", "row_fill_f32_run"}
+# the close of the fill (api.cpp row_fill_end): it lets the owners of the filled rows rise and names no key, so the fill
+# handed to it reaches no code of another key (fill_escapes, B4368)
+ROW_FILL_CLOSE = {"row_fill_end"}
+# the branch of a row-fill door that runs off a lane only: the fill holds its value books when its lane is 0, and
+# the mark doors ask the lane of the fill or of its journal hold (api.cpp row_fill_untag_all: fill.hold.lane == 0u)
+OFF_LANE_BRANCH = re.compile(r"\bif\s*\(\s*fill\s*\.\s*(?:values\s*!=\s*nullptr|(?:hold\s*\.\s*)?lane\s*==\s*0u?)"
+                             r"\s*\)\s*\{")
+# the branch of a row-fill door that runs on a lane only
+LANE_ONLY_BRANCH = re.compile(r"\bif\s*\(\s*fill\s*\.\s*lane\s*!=\s*0u?\s*\)\s*\{")
 MUTATION = (r"\s*(?:\.|->)\s*\w+(?:\s*\[[^\]]*\])*(?:\s*\.\s*\w+(?:\s*\[[^\]]*\])*)*\s*"
             r"(?:=(?!=)|\+=|-=|\*=|/=|%=|\|=|&=|\^=|<<=|>>=|\+\+|--)")
 BOUND = re.compile(r"(const\s+)?(?:auto|[\w:]+)\s*[&*]{1,2}\s*([A-Za-z_]\w*)\s*=\s*[^;=]*$")
@@ -266,6 +282,8 @@ def row_storage(name, args, access):
             continue
         if name in ROW_STORAGE_KEPT:
             access.journal_writes.add(literal.group(1))
+            if name in ROW_FILL_WALK:
+                access.reads.add(literal.group(1))
             continue
         (access.reads if name in ROW_STORAGE_READ else access.writes).add(literal.group(1))
 
@@ -280,7 +298,11 @@ def fill_escapes(body, at, end):
         return True
     name, rest = bound.group(1), body[end:]
     uses = len(re.findall(r"\b%s\b" % re.escape(name), rest))
-    writes = len(re.findall(r"\b(?:%s)\s*\(\s*%s\s*," % ("|".join(sorted(ROW_FILL_WRITE)), re.escape(name)), rest))
+    doors = ROW_FILL_WRITE | ROW_FILL_MARK | ROW_FILL_CLOSE
+    writes = len(re.findall(r"\b(?:%s)\s*\(\s*%s\s*[,)]" % ("|".join(sorted(doors)), re.escape(name)), rest))
+    # a field of the fill itself (fill.fresh = true, fill.lane in a log line; row_fill.hpp RowFill, a plain struct)
+    # hands the fill to no code; a member called as a function still might (B4368, TerrainHubMcroPubSystem)
+    writes += len(re.findall(r"\b%s\s*(?:\.|->)\s*[A-Za-z_]\w*\b(?!\s*\()" % re.escape(name), rest))
     captures = sum(1 for found in re.finditer(r"\[([^\[\]]*)\]\s*[({]", rest) for item in found.group(1).split(",")
                    if "".join(item.split()) == "&" + name)
     return uses != writes + captures
@@ -315,6 +337,26 @@ def local_lambdas(body):
     """The names a body binds to a lambda of its own (auto name = [...](...) { ... }): their bodies stand in the body
     and are read with it, so a call of such a name hands the registry to no function of another file."""
     return set(re.findall(r"\bauto\s*&{0,2}\s*([A-Za-z_]\w*)\s*=\s*\[", body))
+
+
+def without_off_lane(body):
+    """The body of a row-fill door without its branch off the lane: row_fill_begin hands the fill its value books
+    (fill.values) only when its lane is 0 (api.cpp row_fill_begin), so the block under `if (fill.values != nullptr)`
+    never runs on a lane, and what it changes is no change of the lane (B4368, row_fill_u32 and set_u32_apply)."""
+    found = OFF_LANE_BRANCH.search(body)
+    while found is not None:
+        opened = body.find("{", found.end() - 1)
+        body = body[:found.start()] + body[closing(body, opened, "{", "}"):]
+        found = OFF_LANE_BRANCH.search(body)
+    # a branch on the lane that returns leaves the rest of the body to the fill off a lane (api.cpp row_fill_retire:
+    # its storage changes stand behind `if (fill.lane != 0u) { ... return; }`), so that tail is no change of the lane
+    lane = LANE_ONLY_BRANCH.search(body)
+    if lane is not None:
+        opened = body.find("{", lane.end() - 1)
+        end = closing(body, opened, "{", "}")
+        if re.search(r"\breturn\s*;\s*\}$", body[opened:end]):
+            body = body[:end]
+    return body
 
 
 def closing(text, start, open_ch, close_ch):
@@ -773,6 +815,7 @@ def lane_keyed_writes():
         changed = False
         for name in sorted(safe):
             for body in bodies[name]:
+                body = without_off_lane(body)
                 if LANE_JOURNAL.search(body) or name in laid:
                     continue
                 bad = bool(REGISTRY_USE.search(STORAGE_FIND.sub("", body)) or FOUND_CHANGE.search(body)
@@ -1761,7 +1804,7 @@ def analyse(tick_body, bodies, registry_names, hub_names, listened, hub_types, c
             # splits a number. Filed as a keyless write, it made its caller meet every hub user (D3196,
             # HubHostValRlsSystem); a context entry it is handed is read by the member walk where the caller takes it.
             # A field write of the row fill reaches the world through the fill it is handed (ROW_FILL_WRITE, B4321).
-            reaches_world = hands or name in hub_names or name in ROW_FILL_WRITE
+            reaches_world = hands or name in hub_names or name in ROW_FILL_WRITE or name in ROW_FILL_MARK
             if not sdk_journal and ((reaches_world and any(space in HUB_NAMESPACES for space in spaces))
                                     or (hands and not spaces and name in hub_names)):
                 if name in state_file_writes():

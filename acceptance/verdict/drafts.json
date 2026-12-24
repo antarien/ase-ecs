@@ -1,74 +1,45 @@
 {
  "build": "/mnt/code/SRC/GITHUB/ase/build/unit-acceptance/tree",
- "criteria": [
-  {
-   "counter_aborted": false,
-   "counter_broke": false,
-   "counter_detail": "not run: the nominal run is red",
-   "counter_reached_s": 0.0,
-   "counter_reached_samples": 0,
-   "drawn_ranges": 0,
-   "fault": "",
-   "file": "AC-AVT-ECS-0027.json",
-   "id": "AC-AVT-ECS-0027",
-   "nominal_aborted": true,
-   "nominal_detail": "early abort: sample 1 beyond 0 at sample 1 (1 s); the run stopped there and did not run to its end",
-   "nominal_measured": 1.0,
-   "nominal_passed": false,
-   "nominal_reached_s": 1.0,
-   "nominal_reached_samples": 1,
-   "nominal_spread": {
-    "complete": false,
-    "excess_sum": 1.0,
-    "judged": 1,
-    "max": 1.0,
-    "over": 1,
-    "p50": 1.0,
-    "p95": 1.0,
-    "p99": 1.0,
-    "worst": [
-     [
-      0,
-      1.0
-     ]
-    ]
-   },
-   "property_detail": "",
-   "property_held": true,
-   "reached": true,
-   "red": false,
-   "source": "",
-   "state": "draft",
-   "statement": "Die Arbeit der Stufe Dissemination liegt lueckenlos auf ihren Durchgaengen: zwischen dem ersten und dem letzten Durchgang eines Intervalls, in dem ein System der Stufe laeuft, liegt kein Durchgang ohne eines, auch wenn eine Kette von Systemen, die zusammen in einem Durchgang laufen muss, mehr als den Anteil eines Durchgangs traegt. Gebunden an das Rechenbudget: geloest wird diese Anforderung nie durch Aenderungen an Takt, Schrittlaenge oder Physik."
-  }
- ],
+ "criteria": [],
  "module": "ase-ecs",
  "red": [],
- "root_commit": "4a705e52cc4bcf8b01e31e5c4273efd7ea63aef5",
+ "root_commit": "89b6d330014a92cb3a9d2f59230db00d76612955",
  "source": {
-  "head": "4a705e52cc4bcf8b01e31e5c4273efd7ea63aef5",
+  "head": "89b6d330014a92cb3a9d2f59230db00d76612955",
   "paths": {
-   "core/ase-ecs/data/system_cadence.json": "ca53405869666c4b57a569e857083415ea7708a2c955f581cd1702149c61d7d4",
-   "modules/ase-gis/cmake/gis_headers_27.cmake": "f154c57b971fa418d49d6a62189eb67693587019696d59d3bab7c3909b234da4",
-   "modules/ase-gis/cmake/gis_sources.cmake": "03eb36583c6ae58e76e03b9c9c5cb0bc853ef38277ab2b203a4fb55e884f94df",
-   "modules/ase-gis/include/ase/gis/gis_enrichment_module.hpp": "e857c4e06fedb953a7eaccbc10acf2eab3f338d82717535fe672fef56ad6b460",
-   "modules/ase-gis/src/hub/gis_enrc_hub_wrt_sys.cpp": "2bfb2ae3836ce936c07d510308ccb4f9599686e1185e899e35d3535cbedcf9a8",
-   "modules/ase-hub/data/hub_constants.json": "3f45be0b08c5df09781f467fc42cb54027ff2b7185a253ea559766c5e2d5831a",
-   "modules/ase-kormus/include/ase/kormus/components/state/kormus_sta_watr_gen_comp.hpp": "fc0fa695894c4c10ae7ef8a99e5d7b69a9e671ab6f5a7d725c4a2fd8a44a6d15",
-   "modules/ase-kormus/src/sync/kormus_hub_watr_sync_sys.cpp": "4dee548f7c787ad6530f1ef6668f6ff9ce2ae59fd48ebab14442fc254aa201af",
-   "modules/ase-perception/src/sync/perception_appr_clr_hold_sys.cpp": "a4bb31d820c478f3fafcc51ee958f5bd19ee71acca6f6e249ef2158b3de2aa06",
-   "modules/ase-perception/src/sync/perception_appr_shp_hold_sys.cpp": "b7ac0dd4e253e596bbaf142affc2abf9b5321986278e015d619742b4f3c66586"
+   "core/ase-ecs/acceptance/AC-AVT-ECS-0019.json": "0bfb841b639808a59d64a7aafa0375a8a74d96890abd8e60bd914319932ea293",
+   "core/ase-ecs/tests/test_ecs_acceptance.cpp": "c4a2411e3c5de5fdaa2cdac4d648e283f95fbce5cd1ed7a0a79a4b0b13c303c0",
+   "modules/ase-gis/cmake/gis_headers_27.cmake": "a6adca0c4dc0d0b158ee66e11eb2e3c62ae7d48771d4b50c76508c9f83e84a95",
+   "modules/ase-gis/include/ase/gis/components/state/gis_stat_lyr_lth_chnk_rng_comp.hpp": "463940a6623f4f860281e29190068da44b9ccf5268713b308998a5337cc78bb8",
+   "modules/ase-gis/include/ase/gis/components/state/gis_stat_lyr_lth_chnk_sum_comp.hpp": "55b4fe426c11fc8bee0d2f501c2bcba09dc582e508e15c407141e119d318c82a",
+   "modules/ase-gis/include/ase/gis/components/state/gis_stat_lyr_lth_rng_comp.hpp": "7a27a7e9199fe8097bd18085339579c1c9ca299406c12ee39b35e41a42ce1774",
+   "modules/ase-gis/include/ase/gis/components/state/gis_stat_lyr_lth_sum_comp.hpp": "ff679a642d68394f3d749b76926f805a7f731a661cd00fb9567d715a4f6ec7d6",
+   "modules/ase-gis/include/ase/gis/systems/layer/gis_lyr_lth_wrld_sys.hpp": "7ae3d6cb5b2acb788572727d715da9e9d09c3d98e5826558f92a9b63445e84b3",
+   "modules/ase-gis/src/layer/gis_lyr_lth_wrld_sys.cpp": "e91f42ddfe7755187d1d5cacc58d08851d20bd21966be3e4c0363d4b468dc950",
+   "modules/ase-gis/src/layer/gis_lyr_wrt_sys.cpp": "cdb21e3b07c7da2357b7a9f3ea6715612c20e983f88db0a7297165f3a6f0c30f"
   },
   "settled": false,
-  "taken_unix": 1798035614.6934817,
+  "taken_unix": 1798097256.64439,
   "unit": "core/ase-ecs",
-  "unit_digest": "68fbe899d73837bbe079e76204776e9c864e7f6aca92b40ee91251fd74841107",
+  "unit_digest": "e324755683b4946f724fd59b087b29b57af7682caaa17e3bd03e3a59debc193b",
   "unit_dirty": {
-   "core/ase-ecs/acceptance/verdict/verdict.json": "a872775df2bcccbaf0e48009e4f87bd9c35a93c613a931ac9527b7aedb5c751e",
-   "core/ase-ecs/src/internal/system_access_table.cpp": "669e4ed5ffc6aa560166c6c957b4c27cca74e01c45d260a6de0f0e956359cc51",
-   "core/ase-ecs/tests/test_ecs_acceptance.cpp": "6fc838fcadc1adee960541dd7e3ca8dec2bb79c2a2c1cddcf7d6955cdc6c5b8d"
+   "core/ase-ecs/acceptance/AC-AVT-ECS-0019.json": "0bfb841b639808a59d64a7aafa0375a8a74d96890abd8e60bd914319932ea293",
+   "core/ase-ecs/acceptance/AC-AVT-ECS-0027.json": "eaf2df4b52a17cae015e134556949bcb0561e899a1032963bf4c917edb6bbb3f",
+   "core/ase-ecs/acceptance/AC-AVT-ECS-0028.json": "c3dbd4e8c302e2281b06b9ecf79e85550c698d7f45746459e9beb32e2030950a",
+   "core/ase-ecs/acceptance/verdict/budget.json": "d0e95e515c57f08d3a7fe9af442c1f06e12a87c2eea3b8e0e0642542ca624157",
+   "core/ase-ecs/acceptance/verdict/consistency.json": "ec31ada86a7966e5606a53e6b634de886423799e5ea1eef30b0333e82276dd6b",
+   "core/ase-ecs/acceptance/verdict/drafts.json": "1e52bc0da201e3ece3fa830d49052ba1e221e7a4eb69ae3045fbbfa443e7136b",
+   "core/ase-ecs/acceptance/verdict/verdict.json": "db4bd285c9d804dc58fdc5b16b052053e85ff9c18976cf2e34d551ff42f8f261",
+   "core/ase-ecs/data/system_access.json": "2de036a8a3741deba8624a9b1140d89f2f8bd3e7c8081e5691a1332b5cc1c93c",
+   "core/ase-ecs/data/system_cadence.json": "46486022518b3e99f3f9fbbc910dc6ed74420a4c15b9837cf5ea32dcb12869d6",
+   "core/ase-ecs/scripts/acceptance/samples/planted_stale.json": "b0db1ee1107cf46b229f87678d522558df410cf71728f118f4d64b4eb7723efa",
+   "core/ase-ecs/scripts/acceptance/verdict/verdict.json": "7ba2a1f7e60b0ce2bdfe2812862750e4de3642e8604ab10ef2f7af512bfe34e2",
+   "core/ase-ecs/scripts/gen_system_access.py": "fcd155d629f203153288ed56aa3be59165e58d186d81cea7da626ddafe5a5642",
+   "core/ase-ecs/src/app.cpp": "c9a84299f6e54d426774504b6e32fd94e31051cfeae4320e2e4e8ca8c4f7856b",
+   "core/ase-ecs/src/internal/system_access_table.cpp": "0ca020a133c5401a6530383cd8f18a44c53d1f93d4bd86c42f5cc05770be290e",
+   "core/ase-ecs/tests/test_ecs_acceptance.cpp": "c4a2411e3c5de5fdaa2cdac4d648e283f95fbce5cd1ed7a0a79a4b0b13c303c0"
   },
-  "unit_head": "67179d63ca20640aec3299321b5e818d6e97f1fe"
+  "unit_head": "c398bf8abe4af39037f545a20d81f84bfcdba394"
  },
- "written_unix": 1798035767
+ "written_unix": 1798097304
 }

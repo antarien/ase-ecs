@@ -1,0 +1,49 @@
+{
+  "id": "AC-AVT-ECS-0028",
+  "statement": "Nach dem Ende eines Laufs ist fuer jede Einheit in jedem Schedule bekannt, welche ihrer Systeme die Zeit tragen: eine Zeile nennt die Laeufe und die mittlere Zeit der Einheit und dazu ihre Systeme, das teuerste zuerst, jedes mit der mittleren und der laengsten Zeit seiner Laeufe. Die Mittel der Systeme ergeben zusammen das Mittel der Einheit.",
+  "origin": "Register B4738, von loader am 2026-12-23 bei der Testinstanz erbeten: im Kernlauf von 21:06 fuehrt ase-pl-flora@Reception die Stufe Frame mit 478 us im Mittel an, und kein System der Einheit steht mit seiner Zeit in der Ausgabe. PLAN_ASE_TICK Arbeitsanweisung: ein fehlender Messpunkt wird angelegt, dann gemessen.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "active",
+  "plan": "PLAN_ASE_TICK T.7",
+  "scenario": "unit_system_cost",
+  "given": "eine echte App mit einer Einheit aus n_systems Systemen, die in jedem Durchgang je cost_us rechnen",
+  "when": "die App nach passes Durchgaengen endet",
+  "then": "die Ausgabe nennt fuer die Einheit jedes ihrer Systeme mit mittlerer und laengster Zeit, das teuerste zuerst, und keinen fremden Namen",
+  "params": {
+    "n_systems": 8,
+    "passes": 30,
+    "cost_us": 60,
+    "unlaid_system": 0
+  },
+  "ranges": {
+    "n_systems": [
+      1,
+      8
+    ],
+    "cost_us": [
+      20,
+      200
+    ]
+  },
+  "counter": {
+    "unlaid_system": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "unnamed_systems",
+    "bound": 0,
+    "from_s": 0,
+    "quantile": 1
+  },
+  "basis": "unnamed_systems zaehlt die falschen Aussagen der Zeile einer Einheit: ein System, das sie nicht nennt, ein Name, den die Einheit nicht hat, ein Mittel unter der Zeit, die das System nachweislich gerechnet hat, eine laengste Zeit unter dem Mittel, ein teureres System hinter einem billigeren, eine andere Zahl von Laeufen als die, die die Systeme selbst zaehlen, und Mittel, die zusammen um mehr als die Rundung auf ganze Mikrosekunden vom Mittel der Einheit abweichen. Fehlt die Zeile, zaehlt jedes System als ungenannt. Es ist eine Anzahl, also ist die Grenze 0 genau erreichbar. Mit n_systems 1 nennt die Zeile genau das eine System. GEGENPROBE: unlaid_system 1 legt das letzte System nicht in die App; die Zeile kann es nicht nennen, und das Mass muss es zaehlen, gleich wie die App ihre Zeilen schreibt.",
+  "sources": {
+    "params.n_systems": "measured: tools/ase-forge/ase-harness/lib/unit_acceptance.py, STEADY_SYSTEMS 8, so viele Systeme je Einheit liest der Messlauf aus der Zeile",
+    "params.passes": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0023.json, params.passes 30, eine Sekunde Spielzeit bei 1/30 s je Durchgang",
+    "params.cost_us": "measured: build/unit-acceptance/runs/newest/ase-kernel-acceptance-test_budget.json, ase-pl-flora@Reception 478 us im Mittel, auf 8 Systeme verteilt 59,75, gerundet 60",
+    "params.unlaid_system": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp, unit_system_cost, der Nennlauf legt alle Systeme",
+    "ranges.n_systems": "von einer Einheit mit einem einzigen System bis zu den 8 Systemen, die der Messlauf je Einheit liest",
+    "ranges.cost_us": "von einem Drittel bis zum gut Dreifachen der 60 us des Nennlaufs",
+    "measure.bound": "0: eine Anzahl falscher Aussagen; jede einzelne nimmt dem Lauf die Auskunft, welches System die Zeit traegt",
+    "counter.unlaid_system": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp, unit_system_cost, genau ein System der Einheit fehlt in der App"
+  }
+}

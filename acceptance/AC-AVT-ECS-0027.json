@@ -3,7 +3,7 @@
   "statement": "Die Arbeit der Stufe Dissemination liegt lueckenlos auf ihren Durchgaengen: zwischen dem ersten und dem letzten Durchgang eines Intervalls, in dem ein System der Stufe laeuft, liegt kein Durchgang ohne eines, auch wenn eine Kette von Systemen, die zusammen in einem Durchgang laufen muss, mehr als den Anteil eines Durchgangs traegt. Gebunden an das Rechenbudget: geloest wird diese Anforderung nie durch Aenderungen an Takt, Schrittlaenge oder Physik.",
   "origin": "Register T0854, von loader am 2026-12-23 bei der Testinstanz erbeten: im Adapterlauf 1798033384 lag die Dissemination in 8 Scheiben ueber 996 Systeme als 223/0/228/0/104/292/6/143; zwei Scheiben blieben leer, waehrend andere 292 und 228 Systeme trugen. PLAN_ASE_TICK T.7 Punkt 2: Zeitscheiben fuer Cyclic, jede unter ihrem Anteil am Budget.",
   "usecase": "usecase:100357 - run the tick loop",
-  "state": "draft",
+  "state": "active",
   "plan": "PLAN_ASE_TICK T.7",
   "scenario": "dissemination_gaps",
   "given": "eine echte App des eingebetteten Hosts mit 40 Dissemination-Systemen gleicher Arbeit, von denen chain_systems eine Kette bilden, die in einem Durchgang laufen muss, und chain_first davor stehen",

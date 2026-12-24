@@ -27,6 +27,8 @@
  *              access table and the storages laid in a pass.
  *              AC-AVT-ECS-0025 judges the creates of the lane journal under a burst that moves from system to system:
  *              every birth stands after its pass, and its number does not depend on the lanes.
+ *              AC-AVT-ECS-0028 reads the log of an ended App: for each unit one line names its systems with the mean
+ *              and the worst time of their runs, so a steady cost has a system and not only a unit.
  *
  * @module      ase-ecs
  * @layer       2 (ECS)
@@ -35,8 +37,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Registry Steward (ENTIREGSTE)
  * @created     2026-12-06
- * @modified    2026-12-22
- * @version     00.00.01.00018 [feat]
+ * @modified    2026-12-23
+ * @version     00.00.01.00019 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -79,6 +81,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <ctime>
 #include <fstream>
 #include <iterator>
@@ -1573,10 +1576,12 @@ private:
 
 /**
  * AC-AVT-ECS-0019: n_systems systems on a real App, each owning its cells on n_entities entities and working
- * LANE_WORK_US per pass. lane_share is, per pass, the CPU seconds of the process divided by the wall seconds of the
- * pass and its width: the lanes of the process, at most the systems, since each system spins its fixed load on one
- * lane and a pass of fewer systems than lanes cannot fill the rest (T0838: one system of 100 entities held 0.240094
- * against all lanes). The counter probe runs the same world pinned to one core and divides by the same width.
+ * LANE_WORK_US per pass. lane_share is, per tick of PASS_TICK_S filled with passes, the CPU seconds of the process
+ * divided by the wall seconds of the tick and the lanes its passes can fill: equal systems run in whole rounds over
+ * the allowed cores, so that is the systems divided by the rounds (64 on 4 cores fill 4, 5 on 4 cores fill 2.5, one
+ * system fills 1, T0838). A single pass lasts 0.07 to 1 ms, and one interruption of the machine of that length decided
+ * it alone (T0860: 28 of 30 passes at 0.66 to 0.95, two at 0.53); a player meets the tick, never the single pass. The
+ * counter probe runs the same world pinned to one core and divides by the same lanes.
  */
 acc::Trace lane_share(const std::vector<acc::Param>& params) {
     acc::Trace trace;
@@ -1589,7 +1594,9 @@ acc::Trace lane_share(const std::vector<acc::Param>& params) {
         return trace;
     }
     const auto systems = std::min(static_cast<uint32_t>(std::lround(systems_f)), PAR_SYSTEMS);
-    const auto lanes = static_cast<double>(std::min(affinity_cores(), systems));
+    const uint32_t cores_allowed = affinity_cores();
+    const uint32_t rounds = (systems + cores_allowed - 1u) / cores_allowed;
+    const double lanes = static_cast<double>(systems) / static_cast<double>(rounds);
     const OneLane lane(forced);
     // what the App says about its parallel pass ("[App] parallel level ..." beside a parallel_level_born or
     // parallel_level_storages warning, "[App] parallel balance ..." at shutdown) stands beside the least sample
@@ -1624,10 +1631,13 @@ acc::Trace lane_share(const std::vector<acc::Param>& params) {
         const size_t lines_before = said.lines().size();
         const double cpu0 = clock_s(CLOCK_PROCESS_CPUTIME_ID);
         const double wall0 = clock_s(CLOCK_MONOTONIC);
-        app.tick(PASS_TICK_S);
-        const double wall = clock_s(CLOCK_MONOTONIC) - wall0;
+        double wall = 0.0;
+        do {
+            app.tick(PASS_TICK_S);
+            wall = clock_s(CLOCK_MONOTONIC) - wall0;
+        } while (wall < static_cast<double>(PASS_TICK_S));
         const double cpu = clock_s(CLOCK_PROCESS_CPUTIME_ID) - cpu0;
-        const float share = wall > 0.0 ? static_cast<float>(cpu / (wall * lanes)) : 0.0f;
+        const float share = static_cast<float>(cpu / (wall * lanes));
         acc::record(trace, "lane_share", share);
         samples += " " + std::to_string(share).substr(0u, 5u);
         if (p == 0u || share < least) {
@@ -1637,8 +1647,11 @@ acc::Trace lane_share(const std::vector<acc::Param>& params) {
             least_wall = wall;
         }
         if (said.lines().size() > lines_before) {
-            spoken += " pass " + std::to_string(p) + ": " + std::to_string(said.lines().size() - lines_before) +
+            spoken += " tick " + std::to_string(p) + ": " + std::to_string(said.lines().size() - lines_before) +
                       " line(s);";
+        }
+        if (acc::stopped(trace)) {
+            break;
         }
     }
     app.shutdown();
@@ -1646,11 +1659,11 @@ acc::Trace lane_share(const std::vector<acc::Param>& params) {
     for (const std::string& line : said.lines()) {
         lines_said += "\n    " + line;
     }
-    MESSAGE("lane_share: least sample " << least << " at pass " << least_pass << " of " << passes << " (cpu "
+    MESSAGE("lane_share: least sample " << least << " at tick " << least_pass << " of " << passes << " (cpu "
             << least_cpu << " s, wall " << least_wall << " s, width " << lanes << ", one lane forced "
             << std::string(forced ? "yes" : "no") << ", cores of the mask at the start " << cores
-            << "); samples of the passes in their order:" << samples
-            << "; passes with a line of the App about its parallel pass:"
+            << "); samples of the ticks in their order:" << samples
+            << "; ticks with a line of the App about its parallel pass:"
             << (spoken.empty() ? std::string(" none;") : spoken) << " the " << said.lines().size()
             << " line(s) of the run, shutdown included:" << lines_said);
     return trace;
@@ -2249,7 +2262,132 @@ acc::Trace storage_before_pass(const std::vector<acc::Param>& params) {
     return trace;
 }
 
+/** The unit of AC-AVT-ECS-0028, its systems at most, and what each of them did: its runs, counted by itself. */
+constexpr uint32_t STEADY_SYSTEMS = 8u;
+constexpr const char* STEADY_UNIT = "steady-unit";
+struct SteadyTape {
+    float cost_us = 0.0f;
+    uint32_t runs[STEADY_SYSTEMS] = {};
+};
+
+/** A system of AC-AVT-ECS-0028: it works cost_us in every pass and counts its runs in a place of its own. */
+template <uint32_t N>
+class SteadyWorkSystem : public ase::ecs::System {
+public:
+    const char* name() const override { return label().c_str(); }
+    void on_start(ase::ecs::Registry& registry) override { (void)registry; }
+    void tick(ase::ecs::Registry& registry, float dt) override {
+        (void)dt;
+        if (auto* tape = registry.ctx().find<SteadyTape>(); tape != nullptr) {
+            ++tape->runs[N];
+            spin_us(static_cast<double>(tape->cost_us));
+        }
+    }
+    void on_stop(ase::ecs::Registry& registry) override { (void)registry; }
+
+private:
+    static const std::string& label() {
+        static const std::string text = "SteadyWorkSystem" + std::to_string(N);
+        return text;
+    }
+};
+
+template <uint32_t... N>
+void lay_steady_systems(ase::ecs::App& app, uint32_t count, std::integer_sequence<uint32_t, N...>) {
+    ((N < count ? (void)app.add_system<SteadyWorkSystem<N>>(Schedule::Dynamics) : (void)0), ...);
+}
+
+/**
+ * How many statements of the steady line of a unit are wrong, `systems` when no line stands: a system of the unit it
+ * does not name, a name the unit does not hold, a mean below the work the system did, a worst run below its mean, a
+ * system behind a cheaper one, runs other than the systems counted, and means that do not sum to the mean of the unit.
+ * The line: "unit steady <unit>@<schedule>: <n> runs, <us> us mean; <System>=<mean us>/<worst us> ...".
+ */
+uint32_t steady_faults(const std::vector<std::string>& lines, uint32_t systems, uint32_t runs, float cost_us) {
+    const std::string mark = std::string("unit steady ") + STEADY_UNIT + "@";
+    std::string line;
+    for (const std::string& written : lines) {
+        if (const size_t at = written.find(mark); at != std::string::npos) {
+            line = written.substr(at + mark.size());  // the last line of the unit counts
+        }
+    }
+    const size_t head = line.find(": ");
+    const size_t list = line.find(';');
+    unsigned int told_runs = 0u;
+    unsigned int unit_mean = 0u;
+    if (head == std::string::npos || list == std::string::npos ||
+        std::sscanf(line.c_str() + head + 2u, "%u runs, %u us mean", &told_runs, &unit_mean) != 2) {
+        return systems;
+    }
+    std::vector<std::string> missing;
+    for (uint32_t k = 0u; k < systems; ++k) {
+        missing.push_back("SteadyWorkSystem" + std::to_string(k));
+    }
+    uint32_t faults = told_runs == runs ? 0u : 1u;
+    uint64_t sum = 0u;
+    unsigned int before = UINT32_MAX;
+    std::istringstream entries(line.substr(list + 1u));
+    for (std::string entry; entries >> entry;) {
+        const size_t sign = entry.find('=');
+        unsigned int mean = 0u;
+        unsigned int worst = 0u;
+        const auto known = std::find(missing.begin(), missing.end(), entry.substr(0u, sign));
+        if (sign == std::string::npos || known == missing.end() ||
+            std::sscanf(entry.c_str() + sign + 1u, "%u/%u", &mean, &worst) != 2) {
+            ++faults;
+            continue;
+        }
+        missing.erase(known);
+        // a mean in whole us may stand up to one below the time it was rounded from
+        if (static_cast<float>(mean) + 1.0f < cost_us || worst < mean || mean > before) {
+            ++faults;
+        }
+        before = mean;
+        sum += mean;
+    }
+    // every mean, that of the unit as well, is rounded to a whole us once
+    const uint64_t apart = sum > unit_mean ? sum - unit_mean : unit_mean - sum;
+    if (apart > static_cast<uint64_t>(systems) + 1u) {
+        ++faults;
+    }
+    return faults + static_cast<uint32_t>(missing.size());
+}
+
+/**
+ * AC-AVT-ECS-0028: a real App with one unit of n_systems systems that each work cost_us in every one of `passes`
+ * passes, then ended. unnamed_systems is the count of wrong statements of the steady line of that unit
+ * (steady_faults). The counter probe (unlaid_system) leaves the last system out of the App: the line cannot name it,
+ * and the count has to see that.
+ */
+acc::Trace unit_system_cost(const std::vector<acc::Param>& params) {
+    acc::Trace trace;
+    const float systems_f = required(params, "n_systems");
+    const float passes_f = required(params, "passes");
+    const float cost_us = required(params, "cost_us");
+    const bool unlaid = required(params, "unlaid_system") > 0.5f;
+    trace.dt = 1.0f;
+    if (!(systems_f >= 1.0f) || !(passes_f >= 1.0f) || !(cost_us > 0.0f)) {
+        return trace;
+    }
+    const auto systems = std::min(static_cast<uint32_t>(std::lround(systems_f)), STEADY_SYSTEMS);
+    const KeptLineProbe probe("unit steady ");
+    ase::ecs::App app;
+    SteadyTape& tape = app.registry().ctx().emplace<SteadyTape>();
+    tape.cost_us = cost_us;
+    app.set_source(STEADY_UNIT);
+    lay_steady_systems(app, unlaid ? systems - 1u : systems, std::make_integer_sequence<uint32_t, STEADY_SYSTEMS>{});
+    app.startup();
+    for (uint32_t p = 0u; p < static_cast<uint32_t>(std::lround(passes_f)); ++p) {
+        app.tick(PASS_TICK_S);
+    }
+    const uint32_t runs = tape.runs[0];
+    app.shutdown();
+    acc::record(trace, "unnamed_systems", static_cast<float>(steady_faults(probe.lines(), systems, runs, cost_us)));
+    return trace;
+}
+
 acc::Scenario scenario_named(const std::string& name) {
+    if (name == "unit_system_cost") return unit_system_cost;
     if (name == "schedule_one_level") return schedule_one_level;
     if (name == "converted_unit_one_level") return converted_unit_one_level;
     if (name == "lane_determinism") return lane_determinism;

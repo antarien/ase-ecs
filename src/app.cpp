@@ -16,7 +16,7 @@
  * @actor       Entity Component System (ECS)
  * @created     2025-12-01
  * @modified    2026-12-23
- * @version     00.01.17.00099 [refine]
+ * @version     00.01.17.00101 [refine]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -165,6 +165,90 @@ struct PassSystemsNote {
     uint64_t level_ends_us = 0u;     // the level ends the libraries filed (LevelEndBook)
     uint64_t level_journal_us = 0u;  // apply_lane_journal: the structural changes the members kept
     uint64_t levels = 0u;            // the levels of the pass
+    /* THE REST OUTSIDE THE LEVELS, SCHEDULE BY SCHEDULE (register B4747, AC-AVT-KERNEL-0002): pass 833 of the kernel
+     * budget runs of 2026-12-23 22:10 and 22:40 stood 42 ms outside the levels and their ends with no time stolen,
+     * and nothing named the step of the App that took it. Every outer schedule run notes its wall time from entry to
+     * return and the part of it outside the levels and their ends; the fold names the run with the largest part and
+     * the time between the schedule runs, from the first schedule run of the pass to the fold. */
+    int64_t pass_begin_ns = 0;         // monotonic clock at the entry of the first schedule run of the pass
+    int64_t run_begin_ns = 0;          // monotonic clock at the entry of the outer schedule run in flight, 0 for none
+    uint64_t run_levels_base_us = 0u;  // the level and level end time of the pass at that entry
+    uint64_t sched_wall_us = 0u;       // wall time of the outer schedule runs of the pass, entry to return
+    uint64_t sched_rest_us = 0u;       // of it, the time outside the levels and their ends
+    uint64_t rest_top_us = 0u;         // the largest such time of one schedule run
+    uint32_t rest_top_sched = 0u;      // the schedule of that run
+    uint32_t sched_runs = 0u;          // the outer schedule runs of the pass
+    /* THE STEPS OF A RUN, SUMMED OVER THE PASS (register B4749, AC-AVT-KERNEL-0002): pass 833 of the kernel budget run
+     * of 2026-12-23 23:15:17 stood 35425 us of one Dissemination run outside the levels with 72 us between the runs,
+     * so the time lies in a step of run_schedule itself. Each step is clocked on every run and named at the fold. */
+    uint64_t step_lay_us = 0u;     // lay_announced_pass_states before the run
+    uint64_t step_choose_us = 0u;  // the gates that choose the runs and their dt
+    uint64_t step_tick_us = 0u;    // tick_runs whole, its levels and the runs that tick alone
+    uint64_t step_merge_us = 0u;   // the slice time, the merge onto the pass rows and the Conclusion batch
+    uint64_t step_rows_us = 0u;    // the module rows after the run
+    uint64_t step_settle_us = 0u;  // settle_pass_states on the way out of the run
+    // THE OWN WORK OF TICK_RUNS (register P1631, AC-AVT-KERNEL-0002): kernel run of 23:38, pass 833 held 38.5 ms in
+    // tick beyond its levels and their ends while every system run summed to 19.9 ms; two of its own steps are read
+    uint64_t tick_present_us = 0u;     // refresh_present reading every storage anew after the storage count moved
+    uint64_t tick_present_reads = 0u;  // how often it read them
+    uint64_t tick_plan_us = 0u;        // plan_for, the level plan of each schedule run
+    // THE SYSTEMS THAT TICK ALONE (register P1662, AC-AVT-KERNEL-0002): a run ticked alone stands outside every level,
+    // so its time is part of the rest outside the levels; kernel pass 291 of 00:01:28 held 13303 us there with no
+    // storage read and 557 us of level plans
+    uint64_t tick_alone_us = 0u;           // the systems that ticked alone
+    uint64_t tick_alone_runs = 0u;         // how many runs ticked alone
+    uint64_t tick_alone_top_us = 0u;       // the costliest of them
+    const char* tick_alone_top = nullptr;  // its name
+};
+
+/** The microseconds since a monotonic clock reading (register B4749). */
+uint64_t micros_since(int64_t begin_ns) {
+    return static_cast<uint64_t>((utils::monotonic_nanos() - begin_ns) / utils::NANOS_PER_MICRO);
+}
+
+/** The level and level end time the pass has summed so far (PassSystemsNote, register P1196). */
+uint64_t level_frame_us(const PassSystemsNote& note) {
+    return note.level_run_us + note.level_births_us + note.level_ends_us + note.level_journal_us;
+}
+
+/** Adds the schedule run in flight to the rest of the pass and closes it (register B4747). */
+void note_schedule_rest(PassSystemsNote& note, uint32_t sched) {
+    if (note.run_begin_ns == 0) {
+        return;
+    }
+    const uint64_t wall_us =
+        static_cast<uint64_t>((utils::monotonic_nanos() - note.run_begin_ns) / utils::NANOS_PER_MICRO);
+    const uint64_t frame_us = level_frame_us(note);
+    const uint64_t levels_us = frame_us > note.run_levels_base_us ? frame_us - note.run_levels_base_us : 0u;
+    const uint64_t rest_us = wall_us > levels_us ? wall_us - levels_us : 0u;
+    note.sched_wall_us += wall_us;
+    note.sched_rest_us += rest_us;
+    note.sched_runs += 1u;
+    if (rest_us > note.rest_top_us) {
+        note.rest_top_us = rest_us;
+        note.rest_top_sched = sched;
+    }
+    note.run_begin_ns = 0;
+}
+
+/**
+ * THE STEADY SHARE OF EVERY SYSTEM (register B4738, AC-AVT-ECS-0028, AC-AVT-ECS-0007): the unit rows sum unit@schedule
+ * over the run and the lines above name a system only in a pass over the frame budget or at a new peak, so a unit
+ * carried by steady load named none of its systems (kernel budget verdict of 2026-12-23 21:06: ase-pl-flora@Reception
+ * 478 us mean over 900 runs, no flora system in any line). Conclusion adds each system run of the pass to its cell
+ * here, on the times the note already holds and without a clock read; shutdown names, per unit@schedule, the costliest
+ * systems with their mean over the runs of the unit, so that the means sum to the unit mean, and their worst run.
+ */
+constexpr size_t STEADY_SYSTEMS_NAMED = 8u;
+struct SystemSteadyCell {
+    const internal::SystemInfo* info = nullptr;
+    uint32_t sched = 0u;
+    uint64_t sum_us = 0u;
+    uint64_t worst_us = 0u;
+};
+struct SystemSteadyBook {
+    ase::containers::HashMap<const internal::SystemInfo*, uint32_t> at;  // the place in cells plus one, 0 unseen
+    ase::containers::Vector<SystemSteadyCell> cells;
 };
 
 /**
@@ -632,6 +716,13 @@ struct ParallelPass {
     ase::containers::HashMap<int, SchedulePlan> plans;                          // by schedule
     ase::containers::HashSet<uint32_t> present;  // the short names of the storages the registry holds, hashed
     uint64_t present_at = UINT64_MAX;            // the storage count present was read at
+    uint64_t present_us = 0u;     // the time refresh_present spent reading the storages, over the run (P1631)
+    uint64_t present_reads = 0u;  // how often it read them
+    uint64_t plan_us = 0u;        // the time plan_for spent in tick_runs, over the run (P1631)
+    uint64_t alone_us = 0u;       // the time of the runs that ticked alone, over the run (P1662)
+    uint64_t alone_runs = 0u;     // how many runs ticked alone
+    uint64_t alone_top_us = 0u;   // the costliest run that ticked alone since run_schedule last cleared it
+    const char* alone_top = nullptr;  // its system
     ase::containers::Vector<ThreadReading> marks;  // per lane: the mark its next slow-run window counts from
     // measured: what handing one level to the lanes costs beyond the time its lanes need for it (lanes_need_us), and
     // the sum of those readings over the run
@@ -1119,14 +1210,26 @@ uint64_t storage_count(Registry& registry) {
     return static_cast<uint64_t>(registry.storage().end() - registry.storage().begin());
 }
 
-/** Reads the short names of the storages anew once their count changed (a storage is never taken away). */
+/**
+ * Names the storages laid since the last read once their count changed. The registry appends every new storage
+ * behind the older ones and never takes one away, so the names read before stand and only the range from present_at
+ * to the new count is read (register P1657: naming every storage anew cost 23904 us in 24 reads of pass 833 of the
+ * kernel budget run). The first read, or a count below the one read before, names them all.
+ */
 void refresh_present(ParallelPass& pass, Registry& registry) {
     const uint64_t count = storage_count(registry);
     if (count == pass.present_at) {
         return;
     }
-    pass.present.clear();
-    for (auto [id, pool] : registry.storage()) {
+    const int64_t read_begin_ns = utils::monotonic_nanos();
+    const bool whole = pass.present_at == UINT64_MAX || pass.present_at > count;
+    if (whole) {
+        pass.present.clear();
+    }
+    auto first = registry.storage().begin();
+    first += static_cast<std::ptrdiff_t>(whole ? 0u : pass.present_at);
+    for (auto it = first, last = registry.storage().end(); it != last; ++it) {
+        auto [id, pool] = *it;
         // a void storage (a hub row kind or mark) is named by its id: the hash of the literal its system hands the
         // hub (gen_system_access.py row_storage), so a system ticks alone until the storage it names exists
         if (pool.type() == entt::type_id<void>()) {
@@ -1153,6 +1256,8 @@ void refresh_present(ParallelPass& pass, Registry& registry) {
         pass.present.insert(name);
     }
     pass.present_at = count;
+    pass.present_us += micros_since(read_begin_ns);
+    ++pass.present_reads;
 }
 
 /** Whether a name of a storage set is also a hub key or row kind of the same system: then it names a row kind. */
@@ -1448,6 +1553,16 @@ SchedulePlan& plan_for(ParallelPass& parallel, Schedule schedule,
     return plan;
 }
 
+/** Books a run that ticked alone into the pass: its time, its count and the costliest of the schedule run (P1662). */
+void note_alone(ParallelPass& pass, const SystemRun& run) {
+    pass.alone_us += run.us;
+    ++pass.alone_runs;
+    if (run.us > pass.alone_top_us) {
+        pass.alone_top_us = run.us;
+        pass.alone_top = run.system->name();
+    }
+}
+
 /**
  * Ticks the chosen runs of a schedule. One lane: every run alone, in serial order. More lanes: level by level; in a
  * level first, one after the other on the calling thread, every run that must not tick beside another (a sliced
@@ -1472,11 +1587,14 @@ void tick_runs(Registry& registry, LiveStorage& live, ParallelPass& parallel,
     if (runs.size() <= 1u) {
         for (SystemRun& run : runs) {
             tick_alone(registry, live, run, main_mark);
+            note_alone(parallel, run);
         }
         return;
     }
+    const int64_t plan_begin_ns = utils::monotonic_nanos();
     SchedulePlan& plan = plan_for(parallel, schedule, systems, indices, infos, registry.ctx().find<RunConditionTable>(),
                                   registry.ctx().find<RegisteredSystems>());
+    parallel.plan_us += micros_since(plan_begin_ns);
     refresh_present(parallel, registry);
     const uint32_t levels = plan.plan.levels;
     ase::containers::Vector<uint32_t> first(levels + 1u, 0u);
@@ -1558,6 +1676,7 @@ void tick_runs(Registry& registry, LiveStorage& live, ParallelPass& parallel,
                 continue;
             }
             tick_alone(registry, live, run, main_mark);
+            note_alone(parallel, run);
             plan.ticked[k] = 1u;
             plan.last_us[k] = run.us;
             plan.born_most[k] = run.born > plan.born_most[k] ? run.born : plan.born_most[k];
@@ -2653,6 +2772,44 @@ void App::shutdown() {
         registry.destroy(watch_entities[i]);
     }
 
+    /* THE STEADY LINE OF EVERY UNIT (register B4738, AC-AVT-ECS-0028): one line per unit@schedule, its runs and mean
+     * from its row, then its costliest systems with their mean over the same runs and their worst run. */
+    if (const auto* steady = registry.ctx().find<SystemSteadyBook>(); steady != nullptr) {
+        ase::containers::HashMap<uint64_t, ase::containers::Vector<uint32_t>> by_unit;
+        for (uint32_t c = 0; c < steady->cells.size(); ++c) {
+            const SystemSteadyCell& cell = steady->cells[c];
+            by_unit[(static_cast<uint64_t>(cell.info->mod_hash) << 32) | cell.sched].push_back(c);
+        }
+        for (auto& [key, members] : by_unit) {
+            const auto row_it = mod_tim_rows_.find(key);
+            if (row_it == mod_tim_rows_.end() || !registry.valid(row_it->second)) {
+                continue;
+            }
+            const auto* tim = registry.try_get<EcsAppStaModTimComponent>(row_it->second);
+            if (tim == nullptr || tim->runs == 0u) {
+                continue;
+            }
+            std::sort(members.begin(), members.end(), [steady](uint32_t a, uint32_t b) {
+                return steady->cells[a].sum_us > steady->cells[b].sum_us;
+            });
+            const size_t told = members.size() < STEADY_SYSTEMS_NAMED ? members.size() : STEADY_SYSTEMS_NAMED;
+            std::string steady_list;
+            for (size_t m = 0; m < told; ++m) {
+                const SystemSteadyCell& cell = steady->cells[members[m]];
+                steady_list += " ";
+                steady_list += cell.info->name;
+                steady_list += "=";
+                steady_list += std::to_string(cell.sum_us / tim->runs);
+                steady_list += "/";
+                steady_list += std::to_string(cell.worst_us);
+            }
+            const SystemSteadyCell& lead = steady->cells[members[0]];
+            log::info("[App] unit steady {}@{}: {} runs, {} us mean;{}", lead.info->source,
+                      schedule_name(static_cast<Schedule>(lead.sched)), tim->runs, tim->time_us / tim->runs,
+                      steady_list);
+        }
+    }
+
     // Invoke destroy callback (port of setOnDestroyCallback)
     if (on_destroy_callback_) {
         on_destroy_callback_();
@@ -3273,7 +3430,169 @@ void App::run() {
     ::_exit(0);
 }
 
+namespace {
+
+/**
+ * THE END OF A PASS FOLDS ITS NOTE (register B4738, AC-AVT-ECS-0028): the lines of the costliest systems, the steady
+ * share of every system run and the clear of the note belong to the end of the pass, not to the systems of one
+ * schedule. run_schedule returns before its body when a schedule holds no system, so an App without a Conclusion
+ * system never folded: the note grew for the life of the App and the steady book stayed empty (draft run 21:44:26,
+ * 8 of 8 systems unnamed). Conclusion calls this with or without systems of its own.
+ */
+void fold_pass_note(Registry& registry) {
+    auto* note = registry.ctx().find<PassSystemsNote>();
+    if (note == nullptr) {
+        return;
+    }
+    // the Conclusion run in flight up to this fold goes into its own pass (B4747); its rows after the fold do not
+    note_schedule_rest(*note, static_cast<uint32_t>(Schedule::Conclusion));
+    const uint64_t pass_wall_us =
+        note->pass_begin_ns != 0
+            ? static_cast<uint64_t>((utils::monotonic_nanos() - note->pass_begin_ns) / utils::NANOS_PER_MICRO)
+            : 0u;
+    const uint64_t between_us = pass_wall_us > note->sched_wall_us ? pass_wall_us - note->sched_wall_us : 0u;
+    if (note->sum_us > PASS_SYSTEMS_NAMED_US) {
+        ase::containers::Vector<size_t> order;
+        order.reserve(note->us.size());
+        for (size_t k = 0; k < note->us.size(); ++k) {
+            order.push_back(k);
+        }
+        const size_t named = order.size() < PASS_SYSTEMS_NAMED ? order.size() : PASS_SYSTEMS_NAMED;
+        std::partial_sort(order.begin(), order.begin() + static_cast<std::ptrdiff_t>(named), order.end(),
+                          [note](size_t a, size_t b) { return note->us[a] > note->us[b]; });
+        std::string named_list;
+        for (size_t k = 0; k < named; ++k) {
+            const size_t at = order[k];
+            named_list += " ";
+            named_list += note->info[at]->name;
+            named_list += "@";
+            named_list += schedule_name(static_cast<Schedule>(note->sched[at]));
+            named_list += "=";
+            named_list += std::to_string(note->us[at]);
+            if (at < note->read.size() && note->read[at] != 0u) {
+                // waiting beside computing: the window of the thread reading (SYSTEM_WAIT_NAMED_US)
+                named_list += "(window " + std::to_string(note->win_us[at]) + " cpu " +
+                              std::to_string(note->cpu_us[at]) + " off_core " + std::to_string(note->off_us[at]) +
+                              " blocked " + std::to_string(note->vcsw[at]) + " preempted " +
+                              std::to_string(note->ivcsw[at]) + " faults " + std::to_string(note->faults[at]) +
+                              " major_faults " + std::to_string(note->majflt[at]) + ")";
+            }
+        }
+        log::info("[App] pass systems: {} us over {} system runs; costliest{}", note->sum_us, note->us.size(),
+                  named_list);
+        // the frame around the systems of the same pass (register P1196, F2079)
+        log::info("[App] pass frame: {} level(s) ran {} us from hand-out to join; level ends {} us: births {} "
+                  "us, library ends {} us, lane journal {} us",
+                  note->levels, note->level_run_us,
+                  note->level_births_us + note->level_ends_us + note->level_journal_us, note->level_births_us,
+                  note->level_ends_us, note->level_journal_us);
+        log::info("[App] pass rest: {} us from the first schedule run to the fold over {} schedule run(s) of {} us; "
+                  "{} us of them outside the levels and their ends, most in one run of {} ({} us); {} us between "
+                  "the schedule runs",
+                  pass_wall_us, note->sched_runs, note->sched_wall_us, note->sched_rest_us,
+                  schedule_name(static_cast<Schedule>(note->rest_top_sched)), note->rest_top_us, between_us);
+        log::info("[App] pass steps: lay states {} us, choose {} us, tick {} us, merge {} us, module rows {} us, settle "
+                  "states {} us over the schedule runs of the pass",
+                  note->step_lay_us, note->step_choose_us, note->step_tick_us, note->step_merge_us,
+                  note->step_rows_us, note->step_settle_us);
+        log::info("[App] pass tick parts: storages read anew {} us in {} reads, level plans {} us, systems ticked alone "
+                  "{} us in {} runs, the costliest {} ({} us), of the tick of the pass",
+                  note->tick_present_us, note->tick_present_reads, note->tick_plan_us, note->tick_alone_us,
+                  note->tick_alone_runs, note->tick_alone_top != nullptr ? note->tick_alone_top : "none",
+                  note->tick_alone_top_us);
+        /* THE UNIT THAT ALONE HELD THE PASS (register B3845, AC-AVT-ADP-GODOT-0015): HubKrnlUnitLoadSystem keeps a
+         * unit warming while its own pass time stands over the calm bound, and the line above names the costliest
+         * systems of the whole pass only. In the adapter draft run 1797981896-2 ase-gis summed 21648 us in one frame
+         * (15908 us of it in Dissemination) and none of its systems reached that line, so the start world never
+         * loaded and nothing said which system of ase-gis held it. A unit whose systems sum more than the bound in
+         * this pass names its own costliest systems here. */
+        ase::containers::HashMap<std::string, uint64_t> unit_us;
+        for (size_t k = 0; k < note->us.size(); ++k) {
+            unit_us[note->info[k]->source] += note->us[k];
+        }
+        for (const auto& [unit, total_us] : unit_us) {
+            if (total_us <= PASS_SYSTEMS_NAMED_US) {
+                continue;
+            }
+            ase::containers::Vector<size_t> own;
+            for (size_t k = 0; k < note->us.size(); ++k) {
+                if (note->info[k]->source == unit) {
+                    own.push_back(k);
+                }
+            }
+            const size_t told = own.size() < PASS_SYSTEMS_NAMED ? own.size() : PASS_SYSTEMS_NAMED;
+            std::partial_sort(own.begin(), own.begin() + static_cast<std::ptrdiff_t>(told), own.end(),
+                              [note](size_t a, size_t b) { return note->us[a] > note->us[b]; });
+            std::string own_list;
+            for (size_t k = 0; k < told; ++k) {
+                const size_t at = own[k];
+                own_list += " ";
+                own_list += note->info[at]->name;
+                own_list += "@";
+                own_list += schedule_name(static_cast<Schedule>(note->sched[at]));
+                own_list += "=";
+                own_list += std::to_string(note->us[at]);
+            }
+            log::info("[App] pass unit {}: {} us over {} system runs, bound {} us; costliest{}", unit, total_us,
+                      own.size(), PASS_SYSTEMS_NAMED_US, own_list);
+        }
+    }
+    // the steady share: every system run of the pass onto its cell, from the times noted above (B4738)
+    auto& steady = registry.ctx().contains<SystemSteadyBook>() ? registry.ctx().get<SystemSteadyBook>()
+                                                                : registry.ctx().emplace<SystemSteadyBook>();
+    for (size_t k = 0; k < note->us.size(); ++k) {
+        uint32_t& slot = steady.at[note->info[k]];
+        if (slot == 0u) {
+            steady.cells.push_back(SystemSteadyCell{note->info[k], note->sched[k], 0u, 0u});
+            slot = static_cast<uint32_t>(steady.cells.size());
+        }
+        SystemSteadyCell& cell = steady.cells[slot - 1u];
+        cell.sum_us += note->us[k];
+        cell.worst_us = note->us[k] > cell.worst_us ? note->us[k] : cell.worst_us;
+    }
+    note->info.clear();
+    note->sched.clear();
+    note->us.clear();
+    note->read.clear();
+    note->win_us.clear();
+    note->cpu_us.clear();
+    note->off_us.clear();
+    note->vcsw.clear();
+    note->ivcsw.clear();
+    note->faults.clear();
+    note->majflt.clear();
+    note->sum_us = 0u;
+    note->level_run_us = 0u;
+    note->level_births_us = 0u;
+    note->level_ends_us = 0u;
+    note->level_journal_us = 0u;
+    note->levels = 0u;
+    note->pass_begin_ns = 0;
+    note->run_levels_base_us = 0u;
+    note->sched_wall_us = 0u;
+    note->sched_rest_us = 0u;
+    note->rest_top_us = 0u;
+    note->rest_top_sched = 0u;
+    note->sched_runs = 0u;
+    note->step_lay_us = 0u;
+    note->step_choose_us = 0u;
+    note->step_tick_us = 0u;
+    note->step_merge_us = 0u;
+    note->step_rows_us = 0u;
+    note->step_settle_us = 0u;
+    note->tick_present_us = 0u;
+    note->tick_present_reads = 0u;
+    note->tick_plan_us = 0u;
+    note->tick_alone_us = 0u;
+    note->tick_alone_runs = 0u;
+    note->tick_alone_top_us = 0u;
+    note->tick_alone_top = nullptr;
+}
+
+}  // namespace
+
 void App::run_schedule(Schedule schedule, float dt) {
+    const int64_t run_entry_ns = utils::monotonic_nanos();  // the rest of this run outside the levels (B4747)
     auto& systems = system_registry_->systems_for(schedule);
     // A SLICED DISSEMINATION (PLAN_ASE_TICK T.7 point 2): while a round is in flight, this run takes the systems of
     // its slice next and then moves the round on; a system beyond the plan (registered during the round) runs with
@@ -3311,16 +3630,28 @@ void App::run_schedule(Schedule schedule, float dt) {
         }
     } slice_done{slice};
     if (systems.empty()) {
+        if (schedule == Schedule::Conclusion) {
+            fold_pass_note(world_.registry());
+        }
         return;
     }
     // THE NEW STATE OF THE KEPT TYPES IS LAID AFTER THE RUN (pass_state.hpp, rule 2): every system of this run read the
     // state the run began with; on every way out of the run the owners' new state goes into its types, on the lanes
     // every type written to its new state stands with both storages before the run (P1105 B1, rule 1 and rule 8)
+    const int64_t lay_begin_ns = utils::monotonic_nanos();  // the step clocks of this run (B4749)
     lay_announced_pass_states(world_.registry());
+    const uint64_t lay_us = micros_since(lay_begin_ns);
     struct PassStateDone {
         Registry& registry;
-        ~PassStateDone() { settle_pass_states(registry); }
-    } pass_state_done{world_.registry()};
+        PassSystemsNote* note;  // laid once the note of the pass is looked up below
+        ~PassStateDone() {
+            const int64_t settle_begin_ns = utils::monotonic_nanos();
+            settle_pass_states(registry);
+            if (note != nullptr) {
+                note->step_settle_us += micros_since(settle_begin_ns);
+            }
+        }
+    } pass_state_done{world_.registry(), nullptr};
 
     /**
      * M-B module axis (PLAN_ASE_COMPUTE_MOD_AXIS.md T3): bracket every system
@@ -3393,6 +3724,18 @@ void App::run_schedule(Schedule schedule, float dt) {
     auto& pass_note = world_.registry().ctx().contains<PassSystemsNote>()
                           ? world_.registry().ctx().get<PassSystemsNote>()
                           : world_.registry().ctx().emplace<PassSystemsNote>();
+    // an outer run opens its rest; a run inside a running schedule leaves the outer one open (B4747)
+    const bool outer_run = pass_note.run_begin_ns == 0;
+    if (outer_run) {
+        pass_note.run_begin_ns = run_entry_ns;
+        pass_note.run_levels_base_us = level_frame_us(pass_note);
+    }
+    if (pass_note.pass_begin_ns == 0) {
+        pass_note.pass_begin_ns = run_entry_ns;
+    }
+    pass_note.step_lay_us += lay_us;
+    pass_state_done.note = &pass_note;
+    const int64_t choose_begin_ns = utils::monotonic_nanos();
     ParallelPass& parallel = parallel_pass(world_.registry());
 
     /**
@@ -3459,8 +3802,28 @@ void App::run_schedule(Schedule schedule, float dt) {
 
     // TICK: alone in serial order on one lane, level by level on more (tick_runs). The storage bracket (B2796) and the
     // live count bracket stand around every run that ticks alone and around every level that ticks side by side.
+    pass_note.step_choose_us += micros_since(choose_begin_ns);
+    const int64_t tick_begin_ns = utils::monotonic_nanos();
+    const uint64_t present_us_before = parallel.present_us;
+    const uint64_t present_reads_before = parallel.present_reads;
+    const uint64_t plan_us_before = parallel.plan_us;
+    const uint64_t alone_us_before = parallel.alone_us;
+    const uint64_t alone_runs_before = parallel.alone_runs;
+    parallel.alone_top_us = 0u;
+    parallel.alone_top = nullptr;
     tick_runs(world_.registry(), live, parallel, schedule, systems,
               idx_it != idx_map.end() ? &idx_it->second : nullptr, infos, runs);
+    pass_note.step_tick_us += micros_since(tick_begin_ns);
+    pass_note.tick_present_us += parallel.present_us - present_us_before;
+    pass_note.tick_present_reads += parallel.present_reads - present_reads_before;
+    pass_note.tick_plan_us += parallel.plan_us - plan_us_before;
+    pass_note.tick_alone_us += parallel.alone_us - alone_us_before;
+    pass_note.tick_alone_runs += parallel.alone_runs - alone_runs_before;
+    if (parallel.alone_top != nullptr && parallel.alone_top_us > pass_note.tick_alone_top_us) {
+        pass_note.tick_alone_top_us = parallel.alone_top_us;
+        pass_note.tick_alone_top = parallel.alone_top;
+    }
+    const int64_t merge_begin_ns = utils::monotonic_nanos();
     // the time of this slice, by place, into the round in flight (B3973)
     if (slice != nullptr) {
         if (slice->round_us.size() != systems.size()) {
@@ -3571,101 +3934,11 @@ void App::run_schedule(Schedule schedule, float dt) {
         pass_pools.push_back(0u);
     }
 
+    pass_note.step_merge_us += micros_since(merge_begin_ns);
     if (schedule == Schedule::Conclusion) {
-        if (auto* note = world_.registry().ctx().find<PassSystemsNote>(); note != nullptr) {
-            if (note->sum_us > PASS_SYSTEMS_NAMED_US) {
-                ase::containers::Vector<size_t> order;
-                order.reserve(note->us.size());
-                for (size_t k = 0; k < note->us.size(); ++k) {
-                    order.push_back(k);
-                }
-                const size_t named = order.size() < PASS_SYSTEMS_NAMED ? order.size() : PASS_SYSTEMS_NAMED;
-                std::partial_sort(order.begin(), order.begin() + static_cast<std::ptrdiff_t>(named), order.end(),
-                                  [note](size_t a, size_t b) { return note->us[a] > note->us[b]; });
-                std::string named_list;
-                for (size_t k = 0; k < named; ++k) {
-                    const size_t at = order[k];
-                    named_list += " ";
-                    named_list += note->info[at]->name;
-                    named_list += "@";
-                    named_list += schedule_name(static_cast<Schedule>(note->sched[at]));
-                    named_list += "=";
-                    named_list += std::to_string(note->us[at]);
-                    if (at < note->read.size() && note->read[at] != 0u) {
-                        // waiting beside computing: the window of the thread reading (SYSTEM_WAIT_NAMED_US)
-                        named_list += "(window " + std::to_string(note->win_us[at]) + " cpu " +
-                                      std::to_string(note->cpu_us[at]) + " off_core " +
-                                      std::to_string(note->off_us[at]) + " blocked " +
-                                      std::to_string(note->vcsw[at]) + " preempted " +
-                                      std::to_string(note->ivcsw[at]) + " faults " +
-                                      std::to_string(note->faults[at]) + " major_faults " +
-                                      std::to_string(note->majflt[at]) + ")";
-                    }
-                }
-                log::info("[App] pass systems: {} us over {} system runs; costliest{}", note->sum_us,
-                          note->us.size(), named_list);
-                // the frame around the systems of the same pass (register P1196, F2079)
-                log::info("[App] pass frame: {} level(s) ran {} us from hand-out to join; level ends {} us: births {} "
-                          "us, library ends {} us, lane journal {} us",
-                          note->levels, note->level_run_us,
-                          note->level_births_us + note->level_ends_us + note->level_journal_us,
-                          note->level_births_us, note->level_ends_us, note->level_journal_us);
-                /* THE UNIT THAT ALONE HELD THE PASS (register B3845, AC-AVT-ADP-GODOT-0015): HubKrnlUnitLoadSystem
-                 * keeps a unit warming while its own pass time stands over the calm bound, and the line above names
-                 * the costliest systems of the whole pass only. In the adapter draft run 1797981896-2 ase-gis summed
-                 * 21648 us in one frame (15908 us of it in Dissemination) and none of its systems reached that line,
-                 * so the start world never loaded and nothing said which system of ase-gis held it. A unit whose
-                 * systems sum more than the bound in this pass names its own costliest systems here. */
-                ase::containers::HashMap<std::string, uint64_t> unit_us;
-                for (size_t k = 0; k < note->us.size(); ++k) {
-                    unit_us[note->info[k]->source] += note->us[k];
-                }
-                for (const auto& [unit, total_us] : unit_us) {
-                    if (total_us <= PASS_SYSTEMS_NAMED_US) {
-                        continue;
-                    }
-                    ase::containers::Vector<size_t> own;
-                    for (size_t k = 0; k < note->us.size(); ++k) {
-                        if (note->info[k]->source == unit) {
-                            own.push_back(k);
-                        }
-                    }
-                    const size_t told = own.size() < PASS_SYSTEMS_NAMED ? own.size() : PASS_SYSTEMS_NAMED;
-                    std::partial_sort(own.begin(), own.begin() + static_cast<std::ptrdiff_t>(told), own.end(),
-                                      [note](size_t a, size_t b) { return note->us[a] > note->us[b]; });
-                    std::string own_list;
-                    for (size_t k = 0; k < told; ++k) {
-                        const size_t at = own[k];
-                        own_list += " ";
-                        own_list += note->info[at]->name;
-                        own_list += "@";
-                        own_list += schedule_name(static_cast<Schedule>(note->sched[at]));
-                        own_list += "=";
-                        own_list += std::to_string(note->us[at]);
-                    }
-                    log::info("[App] pass unit {}: {} us over {} system runs, bound {} us; costliest{}", unit,
-                              total_us, own.size(), PASS_SYSTEMS_NAMED_US, own_list);
-                }
-            }
-            note->info.clear();
-            note->sched.clear();
-            note->us.clear();
-            note->read.clear();
-            note->win_us.clear();
-            note->cpu_us.clear();
-            note->off_us.clear();
-            note->vcsw.clear();
-            note->ivcsw.clear();
-            note->faults.clear();
-            note->majflt.clear();
-            note->sum_us = 0u;
-            note->level_run_us = 0u;
-            note->level_births_us = 0u;
-            note->level_ends_us = 0u;
-            note->level_journal_us = 0u;
-            note->levels = 0u;
-        }
+        fold_pass_note(world_.registry());
     }
+    const int64_t rows_begin_ns = utils::monotonic_nanos();
 
     /**
      * Upsert one EcsAppStaModTimComponent row per touched (module, schedule).
@@ -3743,6 +4016,11 @@ void App::run_schedule(Schedule schedule, float dt) {
         auto& ent =registry.get_or_emplace<EcsAppStaModEntComponent>(row_it->second);
         ent.born += pass_born[p];
         ent.gone += pass_gone[p];
+    }
+    pass_note.step_rows_us += micros_since(rows_begin_ns);
+    // the outer run closes its rest; the fold of Conclusion closed it already (B4747)
+    if (outer_run) {
+        note_schedule_rest(pass_note, sched_id);
     }
 }
 
