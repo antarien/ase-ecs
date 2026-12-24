@@ -1,0 +1,58 @@
+{
+  "id": "AC-AVT-ECS-0029",
+  "statement": "Teilen Ketten der Stufe Dissemination nichts als die Ablage der Entitaeten, so verteilen sie sich ueber die Durchgaenge des Intervalls: dass eine Kette fragt, ob eine Entitaet lebt, und eine andere eine anlegt, bindet sie nicht aneinander. Kein Durchgang traegt mehr Arbeit der Stufe als den Anteil, den der Takt-Katalog der Stufe Cyclic zuteilt (14,06 ms), und jedes System laeuft je Intervall genau einmal, das Ende einer Kette nie vor ihrem Anfang. Gebunden an das Rechenbudget: geloest wird diese Anforderung nie durch Aenderungen an Takt, Schrittlaenge oder Physik.",
+  "origin": "Register T0862, von loader am 2026-12-24 bei der Testinstanz erbeten: in der Runde der Stufe Dissemination von 06:15:21 des Adapterlaufs trug ein Durchgang 67 Ketten mit zusammen 34507 us, die schwerste einzelne davon 8184 us. PLAN_ASE_TICK T.7 Punkt 2, jede Scheibe unter ihrem Anteil am Budget.",
+  "usecase": "usecase:100357 - run the tick loop",
+  "state": "draft",
+  "plan": "PLAN_ASE_TICK T.7",
+  "scenario": "dissemination_entity_chains",
+  "given": "eine echte App des eingebetteten Hosts mit chains Ketten aus je zwei Dissemination-Systemen gleicher Arbeit, von denen das erste fragt, ob eine Entitaet lebt, und das zweite eine Entitaet anlegt, alle ersten vor allen zweiten eingetragen",
+  "when": "Durchgaenge von tick_s ueber seconds laufen",
+  "then": "in jedem vollstaendigen Intervall liegt die Arbeit jedes Durchgangs unter dem Anteil, und jedes System laeuft genau einmal, das zweite einer Kette nie vor ihrem ersten",
+  "params": {
+    "tick_s": 0.0167,
+    "seconds": 8,
+    "cost_us": 600,
+    "chains": 20,
+    "share_ms": 14.0614,
+    "shared_key": 0
+  },
+  "ranges": {
+    "tick_s": [
+      0.0167,
+      0.0333
+    ],
+    "cost_us": [
+      450,
+      800
+    ],
+    "chains": [
+      16,
+      20
+    ]
+  },
+  "counter": {
+    "shared_key": 1
+  },
+  "measure": {
+    "kind": "percentile",
+    "signal": "glue_off_s",
+    "bound": 0,
+    "from_s": 0,
+    "quantile": 1
+  },
+  "basis": "glue_off_s ist je vollstaendigem Intervall der Dissemination (von einem Lauf des ersten Systems bis zum naechsten) die Arbeit in Sekunden, die neben dem Gesetz liegt: die Arbeit des schwersten Durchgangs ueber share_ms, plus die Arbeit jedes Systems, das im Intervall nicht genau einmal lief, plus die jedes Kettenendes, das ohne seinen Anfang lief. Die Arbeit ist die Anzahl der Laeufe mal cost_us, keine gemessene Zeit, also ist die Grenze 0 genau erreichbar: jede Verteilung mit hoechstens 14,06 ms je Durchgang ergibt genau 0. Die Szene traegt chains x 2 x cost_us, im Nennlauf 24 ms, in jeder Ziehung mindestens 14,4 ms: alle Ketten in einem Durchgang liegen immer ueber dem Anteil, zwei Durchgaenge genuegen schon. AC-AVT-ECS-0015 haelt dasselbe Gesetz fuer Einheiten, die hintereinander stehen; hier stehen Anfang und Ende jeder Kette so weit auseinander, dass die Ketten einander ueberdecken. GEGENPROBE: shared_key 1 gibt denselben Ketten einen Datenwert, den jeder Anfang liest und jedes Ende schreibt; ihre Reihenfolge an diesem Wert muss gelten (AC-AVT-GIS-0188), sie bleiben in einem Durchgang, und das Mass sieht die Arbeit ueber dem Anteil.",
+  "sources": {
+    "params.tick_s": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0015.json, params.tick_s 0.0167, ein Bild bei 60 je Sekunde",
+    "params.seconds": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0015.json, params.seconds 8, acht Laeufe der Stufe und sieben vollstaendige Intervalle",
+    "params.cost_us": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0015.json, params.cost_us 600, die Arbeit eines Systems je Lauf; der Adapterlauf vom 2026-12-24 06:15:21 ergibt 34507 us auf 67 Ketten, 515 us je Kette im Mittel, 8184 us in der schwersten",
+    "params.chains": "measured: core/ase-ecs/acceptance/AC-AVT-ECS-0015.json, given, 40 Systeme der Stufe, zu Ketten aus je zwei Systemen 20",
+    "params.share_ms": "measured: core/ase-ecs/data/system_cadence.json, tiers.Cyclic.share_s 0.0140614",
+    "params.shared_key": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp, dissemination_entity_chains, der Nennlauf gibt den Ketten keinen gemeinsamen Datenwert",
+    "ranges.tick_s": "ein Bild bei 60 je Sekunde bis zum festen Schritt 1/30 s",
+    "ranges.cost_us": "der Bereich von AC-AVT-ECS-0015, 450 bis 800 us je System",
+    "ranges.chains": "von 16 Ketten, deren Arbeit bei 450 us je System mit 14,4 ms noch ueber dem Anteil von 14,06 ms liegt, bis zu den 20 des Nennlaufs",
+    "measure.bound": "0: jede Arbeit neben dem Gesetz ist ein Fehler (PLAN_ASE_TICK T.7 Punkt 2, jede Scheibe unter ihrem Anteil)",
+    "counter.shared_key": "measured: core/ase-ecs/tests/test_ecs_acceptance.cpp, dissemination_entity_chains, ein Datenwert, den jeder Anfang liest und jedes Ende schreibt"
+  }
+}

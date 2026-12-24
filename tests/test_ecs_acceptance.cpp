@@ -29,6 +29,8 @@
  *              every birth stands after its pass, and its number does not depend on the lanes.
  *              AC-AVT-ECS-0028 reads the log of an ended App: for each unit one line names its systems with the mean
  *              and the worst time of their runs, so a steady cost has a system and not only a unit.
+ *              AC-AVT-ECS-0029 judges the slices of Dissemination chains that share the entity storage alone: one asks
+ *              whether an entity lives, another creates one, and no pass carries more than its share for it.
  *
  * @module      ase-ecs
  * @layer       2 (ECS)
@@ -37,8 +39,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Registry Steward (ENTIREGSTE)
  * @created     2026-12-06
- * @modified    2026-12-23
- * @version     00.00.01.00019 [feat]
+ * @modified    2026-12-24
+ * @version     00.00.01.00020 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -1141,6 +1143,245 @@ acc::Trace dissemination_gaps(const std::vector<acc::Param>& params) {
     // a run too short to hold two complete intervals judges nothing, and a scenario that judges nothing is red
     if (judged < 2u && !acc::stopped(trace)) {
         acc::record(trace, "empty_passes", 1.0f);
+    }
+    app->shutdown();
+    return trace;
+}
+
+/** The most chains of AC-AVT-ECS-0029, two systems each: the 40 systems of AC-AVT-ECS-0015. */
+constexpr uint32_t GLUE_CHAINS = 20u;
+
+/** What chain N wrote of itself: its own component, so the record joins no two chains. */
+template <uint32_t N>
+struct GlueRun {
+    float cost_us = 0.0f;   // the work of each of its two systems per run
+    uint32_t heads = 0u;    // runs of its head since the start
+    uint32_t tails = 0u;    // runs of its tail since the start
+};
+
+/** The mark of the entities chain N creates. */
+template <uint32_t N>
+struct GlueBorn {
+    uint32_t chain = N;
+};
+
+/** The one storage every chain of the counter probe shares: the heads read it, the tails write it. */
+struct GlueShared {
+    uint32_t value = 0u;
+};
+
+/** The head of chain N: it asks whether an entity lives, and shares nothing else with another chain. */
+template <uint32_t N>
+class GlueHeadSystem : public ase::ecs::System {
+public:
+    const char* name() const override { return label().c_str(); }
+    void on_start(ase::ecs::Registry& registry) override { (void)registry.storage<GlueRun<N>>(); }
+    void tick(ase::ecs::Registry& registry, float dt) override {
+        (void)dt;
+        for (auto [entity, run] : registry.view<GlueRun<N>>().each()) {
+            run.heads += registry.valid(entity) ? 1u : 0u;
+            spin_us(static_cast<double>(run.cost_us));
+        }
+    }
+    void on_stop(ase::ecs::Registry& registry) override { (void)registry; }
+
+private:
+    static const std::string& label() {
+        static const std::string text = "GlueHeadSystem" + std::to_string(N);
+        return text;
+    }
+};
+
+/** The tail of chain N: it creates one entity with the mark of its own chain. */
+template <uint32_t N>
+class GlueTailSystem : public ase::ecs::System {
+public:
+    const char* name() const override { return label().c_str(); }
+    void on_start(ase::ecs::Registry& registry) override { (void)registry.storage<GlueBorn<N>>(); }
+    void tick(ase::ecs::Registry& registry, float dt) override {
+        (void)dt;
+        for (auto [entity, run] : registry.view<GlueRun<N>>().each()) {
+            (void)entity;
+            run.tails += 1u;
+            spin_us(static_cast<double>(run.cost_us));
+        }
+        const auto born = registry.create();
+        registry.emplace<GlueBorn<N>>(born);
+    }
+    void on_stop(ase::ecs::Registry& registry) override { (void)registry; }
+
+private:
+    static const std::string& label() {
+        static const std::string text = "GlueTailSystem" + std::to_string(N);
+        return text;
+    }
+};
+
+/** The head of chain N of the counter probe: it reads the storage every tail writes. */
+template <uint32_t N>
+class GlueKeyHeadSystem : public ase::ecs::System {
+public:
+    const char* name() const override { return label().c_str(); }
+    void on_start(ase::ecs::Registry& registry) override { (void)registry.storage<GlueRun<N>>(); }
+    void tick(ase::ecs::Registry& registry, float dt) override {
+        (void)dt;
+        const auto shared = registry.view<GlueShared>();
+        for (auto [entity, run] : registry.view<GlueRun<N>>().each()) {
+            run.heads += shared.contains(entity) ? 1u : 0u;
+            spin_us(static_cast<double>(run.cost_us));
+        }
+    }
+    void on_stop(ase::ecs::Registry& registry) override { (void)registry; }
+
+private:
+    static const std::string& label() {
+        static const std::string text = "GlueKeyHeadSystem" + std::to_string(N);
+        return text;
+    }
+};
+
+/** The tail of chain N of the counter probe: it writes the storage every head reads. */
+template <uint32_t N>
+class GlueKeyTailSystem : public ase::ecs::System {
+public:
+    const char* name() const override { return label().c_str(); }
+    void on_start(ase::ecs::Registry& registry) override { (void)registry.storage<GlueShared>(); }
+    void tick(ase::ecs::Registry& registry, float dt) override {
+        (void)dt;
+        for (auto [entity, run] : registry.view<GlueRun<N>>().each()) {
+            run.tails += 1u;
+            registry.patch<GlueShared>(entity, [](GlueShared& shared) { shared.value += 1u; });
+            spin_us(static_cast<double>(run.cost_us));
+        }
+    }
+    void on_stop(ase::ecs::Registry& registry) override { (void)registry; }
+
+private:
+    static const std::string& label() {
+        static const std::string text = "GlueKeyTailSystem" + std::to_string(N);
+        return text;
+    }
+};
+
+/** Lays the heads of the first `chains` chains, every head before every tail. */
+template <uint32_t... N>
+void lay_glue_heads(ase::ecs::App& app, uint32_t chains, bool shared_key, std::integer_sequence<uint32_t, N...>) {
+    ((N < chains ? (shared_key ? (void)app.add_system<GlueKeyHeadSystem<N>>(Schedule::Dissemination)
+                               : (void)app.add_system<GlueHeadSystem<N>>(Schedule::Dissemination))
+                 : (void)0),
+     ...);
+}
+
+/** Lays the tails of the first `chains` chains, each after the head of its own chain. */
+template <uint32_t... N>
+void lay_glue_tails(ase::ecs::App& app, uint32_t chains, bool shared_key, std::integer_sequence<uint32_t, N...>) {
+    ((N < chains
+          ? (shared_key ? (void)app.add_system_with<GlueKeyTailSystem<N>>(Schedule::Dissemination)
+                              .run_after(("GlueKeyHeadSystem" + std::to_string(N)).c_str())
+                        : (void)app.add_system_with<GlueTailSystem<N>>(Schedule::Dissemination)
+                              .run_after(("GlueHeadSystem" + std::to_string(N)).c_str()))
+          : (void)0),
+     ...);
+}
+
+/** Lays the record of every chain on one entity. */
+template <uint32_t... N>
+void lay_glue_runs(ase::ecs::Registry& registry, ase::ecs::Registry::entity_type entity, float cost_us,
+                   std::integer_sequence<uint32_t, N...>) {
+    (registry.emplace<GlueRun<N>>(entity, GlueRun<N>{cost_us, 0u, 0u}), ...);
+}
+
+/** The runs of every chain since the start: the head of chain N at 2 N, its tail at 2 N + 1. */
+template <uint32_t... N>
+std::vector<uint32_t> glue_runs(const ase::ecs::Registry& registry, ase::ecs::Registry::entity_type entity,
+                                std::integer_sequence<uint32_t, N...>) {
+    std::vector<uint32_t> runs;
+    ((runs.push_back(registry.get<GlueRun<N>>(entity).heads), runs.push_back(registry.get<GlueRun<N>>(entity).tails)),
+     ...);
+    return runs;
+}
+
+/**
+ * AC-AVT-ECS-0029: a real App driving a running world (APP_LIFE_HOST) with `chains` chains of two systems in
+ * Dissemination, all heads registered before all tails. A head asks whether an entity lives, a tail creates one; the
+ * chains share nothing else. Ticked in passes of tick_s for seconds. glue_off_s is, once per complete interval (from
+ * one run of the first head to the next), the work of the heaviest pass above share_ms, plus the work of every system
+ * that did not run exactly once and of every tail that ran without its head before it. The counter probe (shared_key)
+ * gives the same chains one data storage every head reads and every tail writes: its order holds them in one pass.
+ */
+acc::Trace dissemination_entity_chains(const std::vector<acc::Param>& params) {
+    acc::Trace trace;
+    const float tick_s = required(params, "tick_s");
+    const float seconds = required(params, "seconds");
+    const float cost_us = required(params, "cost_us");
+    const float chains_f = required(params, "chains");
+    const float share_ms = required(params, "share_ms");
+    const bool shared_key = required(params, "shared_key") > 0.5f;
+    trace.dt = 1.0f;
+    if (!(tick_s > 0.0f) || !(seconds > 0.0f) || !(cost_us > 0.0f) || !(share_ms > 0.0f) || !(chains_f >= 1.0f) ||
+        chains_f > static_cast<float>(GLUE_CHAINS)) {
+        return trace;
+    }
+    const auto chains = static_cast<uint32_t>(std::lround(chains_f));
+    constexpr auto EVERY = std::make_integer_sequence<uint32_t, GLUE_CHAINS>{};
+    auto app = std::make_unique<ase::ecs::App>(ase::ecs::APP_LIFE_HOST);
+    ase::ecs::Registry& registry = app->registry();
+    const auto record = registry.create();
+    registry.emplace<GlueShared>(record);
+    lay_glue_runs(registry, record, cost_us, EVERY);
+    app->set_source("glue-chain-unit");
+    lay_glue_heads(*app, chains, shared_key, std::make_integer_sequence<uint32_t, GLUE_CHAINS>{});
+    lay_glue_tails(*app, chains, shared_key, std::make_integer_sequence<uint32_t, GLUE_CHAINS>{});
+    app->startup();
+    const double cost_s = static_cast<double>(cost_us) * 1.0e-6;
+    const double share_s = static_cast<double>(share_ms) * 1.0e-3;
+    std::vector<uint32_t> before = glue_runs(registry, record, EVERY);
+    std::vector<uint32_t> counts(before.size(), 0u);  // runs of every system in the interval being ticked
+    double heaviest = 0.0;
+    double order_off = 0.0;
+    std::string passes;
+    uint32_t starts = 0u;
+    uint32_t pass = 0u;
+    for (double elapsed = 0.0; elapsed < static_cast<double>(seconds) && !acc::stopped(trace);
+         elapsed += static_cast<double>(tick_s)) {
+        ++pass;
+        app->tick(tick_s);
+        const std::vector<uint32_t> now = glue_runs(registry, record, EVERY);
+        if (now[0] != before[0]) {
+            if (starts > 0u) {
+                double off = std::max(0.0, heaviest - share_s) + order_off;
+                for (uint32_t s = 0u; s < 2u * chains; ++s) {
+                    off += counts[s] == 1u ? 0.0 : cost_s;
+                }
+                acc::record(trace, "glue_off_s", static_cast<float>(off));
+                if (off > 0.0) {
+                    ase::log::info("[AC-AVT-ECS-0029] {} chains of 2 x {} us, share {} ms, off {:.7f}, pass:systems{}",
+                                   chains, cost_us, share_ms, off, passes);
+                }
+            }
+            ++starts;
+            counts.assign(counts.size(), 0u);
+            heaviest = 0.0;
+            order_off = 0.0;
+            passes.clear();
+        }
+        uint32_t ran = 0u;
+        for (uint32_t s = 0u; s < 2u * chains; ++s) {
+            counts[s] += now[s] - before[s];
+            ran += now[s] - before[s];
+        }
+        for (uint32_t n = 0u; n < chains; ++n) {
+            order_off += now[2u * n + 1u] > now[2u * n] ? cost_s : 0.0;
+        }
+        heaviest = std::max(heaviest, static_cast<double>(ran) * cost_s);
+        if (ran > 0u) {
+            passes += " " + std::to_string(pass) + ":" + std::to_string(ran);
+        }
+        before = now;
+    }
+    // a run too short to hold two complete intervals judges nothing, and a scenario that judges nothing is red
+    if (starts < 3u && !acc::stopped(trace)) {
+        acc::record(trace, "glue_off_s", 1.0f);
     }
     app->shutdown();
     return trace;
@@ -2399,6 +2640,7 @@ acc::Scenario scenario_named(const std::string& name) {
     if (name == "storage_before_pass") return storage_before_pass;
     if (name == "dissemination_slices") return dissemination_slices;
     if (name == "dissemination_gaps") return dissemination_gaps;
+    if (name == "dissemination_entity_chains") return dissemination_entity_chains;
     if (name == "app_space_full") return app_space_full;
     if (name == "kinetic_span_rest") return kinetic_span_rest;
     if (name == "run_condition_cadence") return run_condition_cadence;
