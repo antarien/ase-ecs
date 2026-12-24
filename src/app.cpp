@@ -16,7 +16,7 @@
  * @actor       Entity Component System (ECS)
  * @created     2025-12-01
  * @modified    2026-12-24
- * @version     00.01.17.00102 [refine]
+ * @version     00.01.17.00103 [refine]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -551,6 +551,22 @@ uint32_t slices_of_round(uint32_t passes) {
         return DISSEMINATION_SLICES;
     }
     return passes >= DISSEMINATION_SLICES ? DISSEMINATION_SLICES : passes;
+}
+
+/**
+ * The passes the first round can count on (register P1422, AC-AVT-GIS-0187): the first round counted no interval, so
+ * its pass count says nothing (P1186), but the length of the pass it began in is measured. A pass that spans the whole
+ * interval of the tier leaves room for one slice: the next round falls due by the next pass, and eight slices laid
+ * there ran the round over eight intervals, so a sliced system wrote the parts before the slice of its calculation
+ * only eight intervals later (a run at frame 1 s: the soil under a body never stood within 8 s). Shorter passes give
+ * the number that fits, rounded to the nearest whole pass; without a measured pass the round takes every slice.
+ */
+uint32_t first_round_passes(float interval_s, float pass_s) {
+    if (!(pass_s > 0.0f) || !(interval_s > 0.0f)) {
+        return 0u;
+    }
+    const auto fit = static_cast<uint32_t>(interval_s / pass_s + 0.5f);
+    return fit == 0u ? 1u : fit;
 }
 
 /** The round of the registry, or nullptr while this App does not slice. A host-owned App slices from its first run. */
@@ -3162,8 +3178,10 @@ void App::run_schedule_measured(Schedule schedule, float sched_dt) {
                 // THE FIRST ROUND COUNTED NO INTERVAL (register P1186, AC-AVT-ADP-GODOT-0004): the round is laid on the
                 // first host tick and counts the passes from there, so the first Dissemination saw only the ticks since
                 // the start (two in the adapter runs of 08:04 and 08:22, 225/769 systems in two slices, 769 in one
-                // pass). Its passes say nothing of the interval, and it takes every slice, as a round without a pass.
-                round->slices = slices_of_round(round->serial == 0u ? 0u : round->passes);
+                // pass). Its passes say nothing of the interval; the length of its pass does, so it takes as many
+                // slices as passes of that length fit into the interval (first_round_passes, P1422).
+                round->slices = slices_of_round(round->serial == 0u ? first_round_passes(sched_dt, round->pass_s)
+                                                                    : round->passes);
                 round->shortest_s = round->pass_s;
                 round->passes = 0u;  // the passes from here on are counted for the interval of the next round
                 round->pass_s = 0.0f;

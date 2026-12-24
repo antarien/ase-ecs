@@ -105313,7 +105313,10 @@
     "HUB_LANE_JOURNAL"
    ],
    "writes": [],
-   "ctx_reads": [],
+   "ctx_reads": [
+    "<map>",
+    "SystemSliceCursor"
+   ],
    "ctx_writes": [],
    "hub": "write",
    "creates": false,
@@ -105442,13 +105445,15 @@
    "source": "modules/ase-gis/src/hub/gis_qry_sun_hub_wrt_sys.cpp",
    "reads": [
     "<entity>",
+    "GisQrySunChgTag",
     "GisStatQrySunComponent",
     "HUB_LANE_JOURNAL"
    ],
-   "writes": [
-    "GisQrySunChgTag"
+   "writes": [],
+   "ctx_reads": [
+    "<map>",
+    "SystemSliceCursor"
    ],
-   "ctx_reads": [],
    "ctx_writes": [],
    "hub": "write",
    "creates": false,
@@ -105462,8 +105467,12 @@
    "hub_read_open": false,
    "hub_write_open": false,
    "hub_open_why": [],
-   "journal_writes": [],
-   "journal_verbs": [],
+   "journal_writes": [
+    "GisQrySunChgTag"
+   ],
+   "journal_verbs": [
+    "remove"
+   ],
    "why": [],
    "registered": "modules/ase-gis/include/ase/gis/gis_cell_module.hpp:309",
    "converted": false
@@ -106598,6 +106607,7 @@
     "GisStatEnrcSphrRsltSeqComponent"
    ],
    "journal_verbs": [
+    "clear",
     "emplace"
    ],
    "why": [],
@@ -106638,11 +106648,9 @@
    "journal_writes": [
     "GisEnrcAbsnTag",
     "GisEnrcChgTag",
-    "GisEnrcRsltLiveTag",
-    "GisStatEnrcSphrHitComponent"
+    "GisEnrcRsltLiveTag"
    ],
    "journal_verbs": [
-    "clear",
     "emplace"
    ],
    "why": [],
@@ -168908,7 +168916,7 @@
     "destroys entities: the destroy listeners of the entity storage write the hub",
     "one name registered by more than one class"
    ],
-   "registered": "modules/ase-gis/tests/test_gis_acceptance.cpp:583",
+   "registered": "modules/ase-gis/tests/test_gis_acceptance.cpp:584",
    "converted": false
   },
   "PhysicsHubGrndSyncSystem": {
@@ -270518,7 +270526,7 @@
    "journal_writes": [],
    "journal_verbs": [],
    "why": [],
-   "registered": "modules/ase-gis/tests/test_gis_acceptance.cpp:584",
+   "registered": "modules/ase-gis/tests/test_gis_acceptance.cpp:585",
    "converted": false
   },
   "StorageAcssChkSystem": {

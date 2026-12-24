@@ -4,7 +4,7 @@
   {
    "counter_aborted": false,
    "counter_broke": true,
-   "counter_detail": "least sample 0.189713 beyond 0.54",
+   "counter_detail": "least sample 0.248816 beyond 0.54",
    "counter_reached_s": 0.0,
    "counter_reached_samples": 0,
    "drawn_ranges": 3,
@@ -12,8 +12,8 @@
    "file": "AC-AVT-ECS-0019.json",
    "id": "AC-AVT-ECS-0019",
    "nominal_aborted": false,
-   "nominal_detail": "least sample 0.920888 within 0.54",
-   "nominal_measured": 0.9208875298500061,
+   "nominal_detail": "least sample 0.761161 within 0.54",
+   "nominal_measured": 0.7611614465713501,
    "nominal_passed": true,
    "nominal_reached_s": 0.0,
    "nominal_reached_samples": 0,
@@ -27,7 +27,7 @@
   }
  ],
  "guard": {
-  "at_unix": 1798129804,
+  "at_unix": 1798133294,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
@@ -36,35 +36,33 @@
  },
  "module": "ase-ecs",
  "red": [],
- "root_commit": "80bc52ebae48bea0e16f9bb7973786f3024dead3",
+ "root_commit": "461d848f0dcb807c09436521c898794e00a225be",
  "source": {
-  "head": "80bc52ebae48bea0e16f9bb7973786f3024dead3",
+  "head": "461d848f0dcb807c09436521c898794e00a225be",
   "paths": {
-   "adapter/ase-adp-godot/tests/test_godot_acceptance_host.hpp": "b16dd1d977795c0bcdc0d38899eda93e70e598ee8eceb3a1a3af9bf54ec3f2cb",
-   "core/ase-ecs/include/ase/ecs/journal_bulk.hpp": "1da2f2872a7ebb408dae54f5e230f20b92f50c4b1b6f71c844934046eaa7cc1a",
-   "core/ase-ecs/src/app.cpp": "f0d8d4fdb87bd67e80f03b6d693c9889b598abaff90dd7cb77986f5513bacdb2",
-   "core/ase-ecs/tests/test_ecs_acceptance.cpp": "46454a5d07d6be06081901b47852ba0f06f8f22a471f228d65dc80e86d08dbef",
-   "core/ase-log/acceptance/AC-AVT-LOG-0001.json": "429f80ced404e5d0de80e20d22002420138b6d2d19114db524ac32ed4cfb54ce",
-   "kernel/ase-kernel/tests/test_kernel_acceptance.cpp": "9ed2b746823b942e5f3f992da1a01a4c5ad51bc42a08da9d6ffe826c9423997d",
-   "modules/ase-archaeology/acceptance/AC-AVT-ARCHAEOLOGY-0001.json": "490b3c41e6fe08ddc35943639c95d23ae07536c88f5f4a33df2204c304686be1",
-   "modules/ase-archaeology/acceptance/AC-AVT-ARCHAEOLOGY-0002.json": "4aa76a8944802041cb37fdda0c077095f994ecb6ff4a9841679101bf405c3a88",
-   "modules/ase-archaeology/acceptance/AC-AVT-ARCHAEOLOGY-0003.json": "42024703d5532f5bff9044d42767427d5cfdcf33047ff2be9d5d74e547bf1128",
-   "modules/ase-bdi/include/ase/bdi/components/state/bdi_sta_sig_gen_comp.hpp": "ead1a3b47f9e5d7a0db0fe4040fa21b86d40a47f04adf3900bb8c57a74e95779",
-   "modules/ase-bdi/src/sync/bdi_sig_syn_sys.cpp": "5c670f50aa9ba64e29f938ac3a31bf6bab39b38b30eb4b5ce67789fa1642c7aa",
-   "modules/ase-perception/src/sync/perception_scnt_prey_syn_sys.cpp": "1a80e743629f31a09abf0658ceb7498291994a8f672d1e403f9c6a84b4a9ede7",
-   "modules/ase-plant/src/sync/plant_hub_size_sync_sys.cpp": "45a1b44ddb27ad944a2d6c7ffeaa82733e03d71bac5b9ffd719f7f228a6827f0",
-   "shared/ase-tests/include/ase/tests/acceptance_core_time.hpp": "dccffac6fa7bbeb14fc77522092eb24e545331a52b1d7beaf73434d5c4174305",
-   "shared/ase-tests/tests/test_tests_acceptance.cpp": "817082ac448d7984198de58ec29f697792e067afd22eda1f33d9a02843ebd05b"
+   "adapter/ase-adp-godot/tests/test_godot_acceptance.cpp": "6962371ab96ff3687560d66424a259bf1268ae17814e7beee63456b2ad566515",
+   "adapter/ase-adp-godot/tests/test_godot_acceptance_host.hpp": "5a73b147d871320b292cb8f11b1c2f34837cb79f4dfb071e4c56babbc3b17090",
+   "core/ase-ecs/src/app.cpp": "2b595c73fd5d40042404d69235f700946ed20768c01703d5a882d8ee55b8c19a",
+   "modules/ase-gis/acceptance/AC-AVT-GIS-0321.json": "9cde9b1f3eb3d92738d2299d9d8b86891de6a2d4d60851b56e6dbb51cd4923c6",
+   "modules/ase-gis/acceptance/AC-AVT-GIS-0322.json": "23f035991e0ac7626721bb9b63f4a456757321b4b169371303e83e14815968ac",
+   "modules/ase-gis/src/hub/gis_enrc_hub_wrt_sys.cpp": "2c0dd212c12a80d0a3b30fb845ff70846d665d15c712444b9c67d17bb318feb9",
+   "modules/ase-gis/src/hub/gis_qry_soil_hub_wrt_sys.cpp": "dbfad8c1d1c31180dc3229e9481a533308facf040d58b6e2529ccbe65ded89b2",
+   "modules/ase-gis/src/hub/gis_qry_sun_hub_wrt_sys.cpp": "3123e4b335e0b632950b11100d22b1c0939e689226fb601f00a2b240472cb3a2",
+   "modules/ase-gis/src/raster/gis_rstr_enrc_sphr_rslt_sys.cpp": "e74c62b07fe80d1321eb413e8f5703a26b1e44fcc0a8e1260aa9ac50dddfe927",
+   "modules/ase-gis/src/raster/gis_rstr_enrc_sphr_src_sys.cpp": "5da74ba01f35a7db8d0a795831b5184f3bc41bde81c6a1990d5a1846458455c1",
+   "modules/ase-gis/tests/test_gis_acceptance.cpp": "d7c4deeb77c35fb3cdd9be2a03bea3a5b0fe8ae927d9bc390cfe00984fa9418a",
+   "modules/ase-gis/tests/test_gis_acceptance_emit.hpp": "f36c5aa9c65244222d5a0bba7f6deac4fff3606ab960ddeac98499a16c7806e3",
+   "modules/ase-gis/tests/test_gis_acceptance_share.hpp": "54bb082fef71b179430ebf512c73db48d17f26eece0b640dd41519c1368df19a"
   },
   "settled": true,
-  "taken_unix": 1798129476.7862866,
+  "taken_unix": 1798133092.8966267,
   "unit": "core/ase-ecs",
   "unit_built": [
-   "16540d13c65b8cd38756e127e45891a70995ef60277cf657c650311fa7f43660",
-   "16540d13c65b8cd38756e127e45891a70995ef60277cf657c650311fa7f43660"
+   "725ce4f42e18e4a91246f62116f0177cfe1220d3817f84fa4425d2aaf3c10a1c",
+   "725ce4f42e18e4a91246f62116f0177cfe1220d3817f84fa4425d2aaf3c10a1c"
   ],
-  "unit_digest": "d4d6cc3b52ac25f56776d43d1411d8bb8199d3354468d694ebd7b858ec2b5122",
-  "unit_head": "4db42cbd28bf624c99ff26c64fb861e3a70e9f7e"
+  "unit_digest": "fb7551e266174e56343820bf0e0c622c8cd6afd6087c98ec82f78ad7e65150d3",
+  "unit_head": "d8f26dba0488c488dce5d67ae0d3bc2e85cdb175"
  },
- "written_unix": 1798129803
+ "written_unix": 1798133293
 }
