@@ -30,7 +30,7 @@
  * @actor       Engine Unit Test (ENGUTEST)
  * @created     2026-12-21
  * @modified    2026-12-24
- * @version     00.01.15.00002 [feat]
+ * @version     00.01.15.00003 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -62,6 +62,8 @@
 
 #include <ase/containers/vector.hpp>
 #include <ase/utils/clock.hpp>
+
+#include <entt/core/hashed_string.hpp>
 
 #include <cstddef>
 #include <cstdint>

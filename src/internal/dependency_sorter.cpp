@@ -18,8 +18,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @category    process/computation/algorithm
  * @created     2026-02-01
- * @modified    2026-12-21
- * @version     00.01.13.00067 [feat]
+ * @modified    2026-12-24
+ * @version     00.01.13.00068 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -152,6 +152,12 @@ ase::containers::Vector<uint32_t> lay_chains(
     // A READER KEEPS ITS PLACE BETWEEN THE WRITERS OF ITS KEY (register B4402, AC-AVT-GIS-0188): the level plan reads
     // from this order which of two systems that meet on a key comes first, so a reader waits for the writer before it
     // and the next writer waits for every reader since; two readers of one key still move freely
+    // A READ OF THE ENTITY STORAGE HOLDS NO PLACE (register B4402, AC-AVT-ECS-0029, plan row 4.6): a creator never
+    // meets a reader of the entity storage (level_plan.cpp entity_meets: App::run_schedule lays free places before the
+    // level, so the create recycles a laid place); held behind every reader since the creator before it, a chain whose
+    // tail creates stayed open over every head between, and the slice plan laid them all into one slice. Two creators
+    // keep their rank as two writers of one key.
+    const auto entity_key = static_cast<uint32_t>(entt::hashed_string::value("<entity>"));
     ase::containers::HashMap<uint32_t, uint32_t> last_writer;
     ase::containers::HashMap<uint32_t, Places> readers_since;
     for (const uint32_t at : order) {
@@ -160,6 +166,9 @@ ase::containers::Vector<uint32_t> lay_chains(
         }
         if (at < reads.size()) {
             for (const uint32_t key : reads[at]) {
+                if (key == entity_key) {
+                    continue;
+                }
                 const auto writer = last_writer.find(key);
                 if (writer != last_writer.end() && writer->second != at) {
                     wait_on(writer->second, at);

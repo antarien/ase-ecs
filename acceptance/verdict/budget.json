@@ -4,7 +4,7 @@
   {
    "counter_aborted": false,
    "counter_broke": true,
-   "counter_detail": "least sample 0.249014 beyond 0.54",
+   "counter_detail": "least sample 0.249134 beyond 0.54",
    "counter_reached_s": 0.0,
    "counter_reached_samples": 0,
    "drawn_ranges": 3,
@@ -12,8 +12,8 @@
    "file": "AC-AVT-ECS-0019.json",
    "id": "AC-AVT-ECS-0019",
    "nominal_aborted": false,
-   "nominal_detail": "least sample 0.710972 within 0.54",
-   "nominal_measured": 0.7109718918800354,
+   "nominal_detail": "least sample 0.985988 within 0.54",
+   "nominal_measured": 0.9859882593154907,
    "nominal_passed": true,
    "nominal_reached_s": 0.0,
    "nominal_reached_samples": 0,
@@ -27,7 +27,7 @@
   }
  ],
  "guard": {
-  "at_unix": 1798105487,
+  "at_unix": 1798110246,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
@@ -40,22 +40,18 @@
  "source": {
   "head": "374895495ae90c603b3d0da1e02c1208d54920c1",
   "paths": {
-   "modules/ase-hub/include/ase/hub/row_fill.hpp": "2dfc7274f6883117b053ffb8b87c6bb18659062a9bef523a7fdf321359916365",
-   "modules/ase-hub/src/hub/api.cpp": "04ae24fef2e14a6781767816d47efa282a88c882930a92eb0afd9980a31040c1",
-   "modules/ase-render-data/src/hub/render_data_hub_tern_sync_sys.cpp": "a0579a227e0ac82759b2da97be818a4631bf17261aa51d5d427b34c7cb85395f",
-   "modules/ase-terrain/src/hub/terrain_hub_mic_blk_pub_sys.cpp": "80fcba207b18a5844b3963dcac9926030910279a9e4553e1ce5a7cf096eb7faf",
-   "plugins/ase-pl-ptg/include/ase/pl/ptg/types.hpp": "04619d68cc9ed6f696eefe986c7f29d1aeacb63b8787697c3735745b50649329",
-   "plugins/ase-pl-ptg/src/host/ptg_host_cpct_idx_sys.cpp": "d453f1e5dbac1e6bfa3168faf10f9bfdfa885bd85d57a1edef549f0302607117"
+   "modules/ase-render-data/include/ase/render-data/resource/render_data_grnd_rst_inp_resource_manager.hpp": "569ab45c0b69e7eb5359b67390efa322f3a5b9ca50a9e354fd10da02a333aa39",
+   "modules/ase-render-data/src/resource/render_data_grnd_rst_inp_resource_manager.cpp": "3c847e93f8dd45deecffbb38558b1e0f1ae5e24c1d94c94f2e07ab819ae6c0ae"
   },
-  "settled": false,
-  "taken_unix": 1798105294.7134864,
+  "settled": true,
+  "taken_unix": 1798110017.1010273,
   "unit": "core/ase-ecs",
   "unit_built": [
-   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   "72ab78676d87e0bcfe3a4b8f39d5107aafc51f8ccaa9a8dc0735bdefc49921fe",
+   "01f8efe39315d300e5f40ab3a2eee1762c5c61d826b8850194574e03f9bacb4c"
   ],
-  "unit_digest": "6bbc3e94fb8907d084a9f9404b199852fce2b76bf569fe4bc97830085928131c",
-  "unit_head": "e2cbedc1b3e09f0bc5d28a398b92fc5a4eaf7d72"
+  "unit_digest": "a67d6c19e8daa9a24dd50f771c59206ad91f053a369fa91ccf33d51541c86422",
+  "unit_head": "51c85e31a527cbad9f69de12f7ae7e6597aba091"
  },
- "written_unix": 1798105486
+ "written_unix": 1798110246
 }

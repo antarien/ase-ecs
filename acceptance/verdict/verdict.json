@@ -1264,10 +1264,66 @@
    "source": "",
    "state": "active",
    "statement": "Nach dem Ende eines Laufs ist fuer jede Einheit in jedem Schedule bekannt, welche ihrer Systeme die Zeit tragen: eine Zeile nennt die Laeufe und die mittlere Zeit der Einheit und dazu ihre Systeme, das teuerste zuerst, jedes mit der mittleren und der laengsten Zeit seiner Laeufe. Die Mittel der Systeme ergeben zusammen das Mittel der Einheit."
+  },
+  {
+   "counter_aborted": true,
+   "counter_broke": true,
+   "counter_detail": "early abort: sample 0.0039386 beyond 0 at sample 1 (1 s); the run stopped there and did not run to its end",
+   "counter_reached_s": 1.0,
+   "counter_reached_samples": 1,
+   "drawn_ranges": 3,
+   "fault": "",
+   "file": "AC-AVT-ECS-0029.json",
+   "id": "AC-AVT-ECS-0029",
+   "nominal_aborted": false,
+   "nominal_detail": "quantile 0 within 0; 0 of 7 samples over the bound, excess 0 in all, 95th 0",
+   "nominal_measured": 0.0,
+   "nominal_passed": true,
+   "nominal_reached_s": 0.0,
+   "nominal_reached_samples": 0,
+   "nominal_spread": {
+    "complete": true,
+    "excess_sum": 0.0,
+    "judged": 7,
+    "max": 0.0,
+    "over": 0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "worst": [
+     [
+      6,
+      0.0
+     ],
+     [
+      5,
+      0.0
+     ],
+     [
+      4,
+      0.0
+     ],
+     [
+      3,
+      0.0
+     ],
+     [
+      2,
+      0.0
+     ]
+    ]
+   },
+   "property_detail": "",
+   "property_held": true,
+   "reached": true,
+   "red": false,
+   "source": "",
+   "state": "active",
+   "statement": "Teilen Ketten der Stufe Dissemination nichts als die Ablage der Entitaeten, so verteilen sie sich ueber die Durchgaenge des Intervalls: dass eine Kette fragt, ob eine Entitaet lebt, und eine andere eine anlegt, bindet sie nicht aneinander. Kein Durchgang traegt mehr Arbeit der Stufe als den Anteil, den der Takt-Katalog der Stufe Cyclic zuteilt (14,06 ms), und jedes System laeuft je Intervall genau einmal, das Ende einer Kette nie vor ihrem Anfang. Gebunden an das Rechenbudget: geloest wird diese Anforderung nie durch Aenderungen an Takt, Schrittlaenge oder Physik."
   }
  ],
  "guard": {
-  "at_unix": 1798105462,
+  "at_unix": 1798110221,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
@@ -1280,21 +1336,27 @@
  "source": {
   "head": "374895495ae90c603b3d0da1e02c1208d54920c1",
   "paths": {
-   "modules/ase-hub/include/ase/hub/row_fill.hpp": "2dfc7274f6883117b053ffb8b87c6bb18659062a9bef523a7fdf321359916365",
-   "modules/ase-hub/src/hub/api.cpp": "04ae24fef2e14a6781767816d47efa282a88c882930a92eb0afd9980a31040c1",
-   "modules/ase-render-data/src/hub/render_data_hub_tern_sync_sys.cpp": "a0579a227e0ac82759b2da97be818a4631bf17261aa51d5d427b34c7cb85395f",
-   "modules/ase-terrain/src/hub/terrain_hub_mic_blk_pub_sys.cpp": "80fcba207b18a5844b3963dcac9926030910279a9e4553e1ce5a7cf096eb7faf",
-   "plugins/ase-pl-ptg/include/ase/pl/ptg/types.hpp": "04619d68cc9ed6f696eefe986c7f29d1aeacb63b8787697c3735745b50649329",
-   "plugins/ase-pl-ptg/src/host/ptg_host_cpct_idx_sys.cpp": "d453f1e5dbac1e6bfa3168faf10f9bfdfa885bd85d57a1edef549f0302607117"
+   "modules/ase-render-data/include/ase/render-data/resource/render_data_grnd_rst_inp_resource_manager.hpp": "569ab45c0b69e7eb5359b67390efa322f3a5b9ca50a9e354fd10da02a333aa39",
+   "modules/ase-render-data/src/resource/render_data_grnd_rst_inp_resource_manager.cpp": "3c847e93f8dd45deecffbb38558b1e0f1ae5e24c1d94c94f2e07ab819ae6c0ae"
   },
-  "settled": false,
-  "taken_unix": 1798105294.7134864,
+  "settled": true,
+  "taken_unix": 1798110017.1010273,
   "unit": "core/ase-ecs",
-  "unit_digest": "6bbc3e94fb8907d084a9f9404b199852fce2b76bf569fe4bc97830085928131c",
+  "unit_digest": "a67d6c19e8daa9a24dd50f771c59206ad91f053a369fa91ccf33d51541c86422",
   "unit_dirty": {
-   "core/ase-ecs/acceptance/verdict/consistency.json": "9868a7e1833bdb92edb18021362cb53eb47da0909ffc1e1156f8c7da409a37ae"
+   "core/ase-ecs/acceptance/AC-AVT-ECS-0029.json": "0ec159bf1882ba91acafdbf1e72463e3ecdf42035ec3323d126b3a113bbe7325",
+   "core/ase-ecs/acceptance/verdict/budget.json": "dd2effa117d92ebd7ffbcc18303c4234146fcb5b0e4bb7f25b57b7b9c61cb9b7",
+   "core/ase-ecs/acceptance/verdict/consistency.json": "ff512dc1a2dbfd72ca5d5cab5a5430492ed4a5fc68407d93e7b77c598ea3836a",
+   "core/ase-ecs/acceptance/verdict/drafts.json": "1c66193cd7d1ebecb3d901aa868b78e680234718b71326a9db94a32edcdfce7a",
+   "core/ase-ecs/acceptance/verdict/verdict.json": "0b2f871f1e93fbb24651f268d29eae65a5996d562cfe12bf70940002ebacc751",
+   "core/ase-ecs/data/system_access.json": "34cb87b1aea12e352ae06254df4d32320074dff725a97d993621ecc9379b49ba",
+   "core/ase-ecs/scripts/acceptance/samples/planted_stale.json": "f3258955de87c4926ad0b1cb334f0216fd24454ffbeb3ec70b2f2570a31b88ad",
+   "core/ase-ecs/scripts/acceptance/verdict/verdict.json": "e514d9cd6d1f2193402c74be6954aa736eb04e2facfdc722da8e8a79595c660c",
+   "core/ase-ecs/src/internal/dependency_sorter.cpp": "217c3cf47ea09fdb745fde3c5baaa3df4a635e4dcb48fddabbed5cb85c69d710",
+   "core/ase-ecs/src/internal/system_access_table.cpp": "303902508e8d05c48ffc352f6fed068c559b4c8d8250a433bf60e58aad3a3235",
+   "core/ase-ecs/tests/test_ecs_chain_order.cpp": "84a3a8ddb9f6a465e37975f81f0843ba9ecb0120127ed38763cbe56dbaffae7e"
   },
-  "unit_head": "e2cbedc1b3e09f0bc5d28a398b92fc5a4eaf7d72"
+  "unit_head": "51c85e31a527cbad9f69de12f7ae7e6597aba091"
  },
- "written_unix": 1798105462
+ "written_unix": 1798110221
 }
