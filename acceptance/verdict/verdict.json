@@ -1323,7 +1323,7 @@
   }
  ],
  "guard": {
-  "at_unix": 1798121022,
+  "at_unix": 1798123409,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
@@ -1332,36 +1332,28 @@
  },
  "module": "ase-ecs",
  "red": [],
- "root_commit": "07d92c56171a3dc10d296b6e5feba8c9106396af",
+ "root_commit": "2b11e3a36d371a15949ad111dbe997b6ad5efdcf",
  "source": {
-  "head": "07d92c56171a3dc10d296b6e5feba8c9106396af",
+  "head": "2b11e3a36d371a15949ad111dbe997b6ad5efdcf",
   "paths": {
-   "core/ase-ecs/include/ase/ecs/journal_bulk.hpp": "b30e87c8cf70da3d3c79146c952fb9f9462f431a4d7a16bacf09005ad5f48ca5",
-   "kernel/ase-kernel/tests/test_kernel_acceptance.cpp": "3cc99460d7f25cc1f5a1d164e30c4dfc633328d6b1e1a7ff2208ef3a41b6a07a",
-   "modules/ase-bdi/include/ase/bdi/components/state/bdi_sta_vis_move_held_comp.hpp": "79448e73d72e55cd06d7665713d35cc280f7b21ff88cae98bb0dddca956caf0b",
-   "modules/ase-bdi/include/ase/bdi/systems/sync/bdi_vis_dir_syn_sys.hpp": "774c6595c5144512f94ea5c9786b57d6ada0a6a92844a2f258f8fffd4e71efc9",
-   "modules/ase-bdi/include/ase/bdi/types/moved/types.hpp": "5138c3d09716d3337c4a94648fba790d6e8a8f14107f8c8d44c0f5aadda054d4",
-   "modules/ase-bdi/src/sync/bdi_vis_dir_syn_sys.cpp": "324686c51fe11874a4c032f56e8b5ed2112e2b8b4f92a1405ceff2d76690733b",
-   "modules/ase-gis/src/raster/gis_qry_flat_vtx_calc_sys.cpp": "b3fea8cc1ffb9e647471545671b45c1a4922d1825a42200e6da096428993ff9e",
-   "modules/ase-kormus/src/sync/kormus_hub_watr_sync_sys.cpp": "f8ff46813732541f00ff7c82a1e79fee55b8e09bac217350c6d9bf5ce51f09cf",
-   "modules/ase-perception/src/query/perception_qry_req_sys.cpp": "e8dd1bec38d42f2c4baf515cdacf273c8331e37c7d7b6dc5546ec5abb0315f92",
-   "modules/ase-terrain/src/hub/terrain_hub_mcro_pub_sys.cpp": "a800d974df014f703af143ecc17b4c1b0f872d6fd0979380a7e898c1b69bedb6"
+   "clients/avt-client-android/tests/avt_headless_env.cpp": "9583d6b1b8a6faf8df1700497b698518842a263fa9956eeb96bd89c311c959da",
+   "core/ase-ecs/include/ase/ecs/registry.hpp": "e4bb81ffdeb0e415fd7ec153405809526a3b6532fd8ed5f9881950ab89d64297",
+   "kernel/ase-kernel/include/ase/kernel/kernel_embedded_host.hpp": "2f28abd0fc4c571d2ad393e3696d88c7b5db87a166af594889e80effc381fbb5",
+   "kernel/ase-kernel/src/embedded/kernel_embedded_host.cpp": "01b74b7104f8598baccb42be9927c7f606592ca64fe6689d49b875bdcfde64a5",
+   "modules/ase-bdi/src/belief/bdi_bel_idx_sys.cpp": "97b7669101c4ba9e35196a675c9ff0044358873ba0d708e3a769fb79d5cdc804",
+   "modules/ase-bdi/src/sync/bdi_vis_dir_syn_sys.cpp": "c992ff1873d6157b636e0dfefd27464183c42d38344c11b408550fe6e7845acb",
+   "modules/ase-combat/src/sync/cmb_spt_syn_sys.cpp": "ef135e91f6d2225aa50b9bc043700a74c219fbcb86c9b6f7e2c7a1caef22f83c",
+   "modules/ase-hub/data/hub_constants.json": "de64b3c1b5a2b4d5c640d5062013790362fe0c1330936921c80653b37624c267",
+   "modules/ase-hub/include/ase/hub/hub_resource_manager.hpp": "667f22fd9466740a650c319674deb75f4d85e53ee83b47a2682add4820333484",
+   "modules/ase-hub/src/hub/api.cpp": "c85a1c77d65ce260617ae1fdacafc493739f73dc93abf9fb89ed7db43f5ddeba",
+   "modules/ase-hub/src/resource_manager/hub_resource_manager.cpp": "51e4ace8053adf508f4f42b519077208237a1d40af9f3362ef69dddc7bb48a73"
   },
-  "settled": false,
-  "taken_unix": 1798120616.7919345,
+  "settled": true,
+  "taken_unix": 1798123214.3137858,
   "unit": "core/ase-ecs",
-  "unit_digest": "8793304f06a39b1564cc99a95ee7d317e03bd91c5028c9879b26cb096d10c64c",
-  "unit_dirty": {
-   "core/ase-ecs/acceptance/verdict/budget.json": "1d8ed754387412c66273288b41e91c9cc5c7d367549b2de9fac1a8de3f779048",
-   "core/ase-ecs/acceptance/verdict/consistency.json": "7a8b65ff8bd08b2a63d38c6bd85e0ee06b554320a2fe128b65d366b6531f5d1a",
-   "core/ase-ecs/acceptance/verdict/verdict.json": "0853543c8ca30044cdcca5dbf065e92bee861c3239f339848d4434221803f8c1",
-   "core/ase-ecs/data/system_access.json": "fc7364c81eb8c838922c3987ec75647dbb5614cb7ee6d083ee2a169686fa7dc0",
-   "core/ase-ecs/data/system_cadence.json": "fd7b5c3341871bf5668cf1612a483c64acef7e9a96960a64611caf7ad330ff30",
-   "core/ase-ecs/include/ase/ecs/journal_bulk.hpp": "b30e87c8cf70da3d3c79146c952fb9f9462f431a4d7a16bacf09005ad5f48ca5",
-   "core/ase-ecs/src/internal/level_pool.cpp": "860c7a26ab8445334720b32e19f58e3f45c8008ca757440c75bf93aa375279ab",
-   "core/ase-ecs/src/internal/system_access_table.cpp": "60e64702b3c5ed874825e72271593b6be420d68928b53b2f40753aaf2a92ed73"
-  },
-  "unit_head": "a6b745618d03c889285ce4cc11c76dc7b9c9a29a"
+  "unit_digest": "d23718565fb3004d3572673f9cab0fd24590e873b3fbc623f242eddd23035999",
+  "unit_dirty": {},
+  "unit_head": "ee6bfb4e24599c060c679a2953904566e2f67032"
  },
- "written_unix": 1798121021
+ "written_unix": 1798123409
 }
