@@ -19,8 +19,8 @@
  * @usecase     usecase:100357 - run the tick loop
  * @actor       Entity Registry Steward (ENTIREGSTE)
  * @created     2026-12-21
- * @modified    2026-12-23
- * @version     00.00.01.00003 [feat]
+ * @modified    2026-12-24
+ * @version     00.00.01.00004 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -204,8 +204,15 @@ public:
      *         off a lane, when the storage reached the entity mask.
      */
     [[nodiscard]] Entity create() {
+        /* OFF A LANE STRAIGHT ON THE REGISTRY (register P1798, AC-AVT-ECS-0007): the hold resolved lane 0 for this tick,
+         * and Journal::create looked ParallelPass and the lane up again for every row of a create_all before it made
+         * the entity at once; GisTrrMcroHndSynSystem tops F2 at 303 us. The mask refusal stays as Journal::create
+         * keeps it (ARCH_ASE_HUB section 2a): a create without a free place at the entity mask is refused. */
         if (hold_.lane == 0u) {
-            return Journal(registry_).create();
+            const auto& live = registry_.storage<Registry::entity_type>();
+            const bool at_mask = live.free_list() == live.size() &&
+                                 live.size() >= static_cast<size_t>(entt::entt_traits<Registry::entity_type>::entity_mask);
+            return at_mask ? NullEntity : registry_.create();
         }
         Entity entity = NullEntity;
         (void)lane_journal_create_held(registry_, hold_, entity);
