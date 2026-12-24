@@ -20,7 +20,7 @@
  * @actor       Entity Registry Steward (ENTIREGSTE)
  * @created     2026-12-21
  * @modified    2026-12-23
- * @version     00.00.01.00002 [feat]
+ * @version     00.00.01.00003 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -221,8 +221,12 @@ public:
     void emplace(Entity entity, const T& value) {
         static_assert(std::is_trivially_copyable_v<T>,
                       "a component the journal carries is plain data (INST_ASE_ECS: components are POD)");
+        /* OFF A LANE STRAIGHT ON THE REGISTRY (register P1786, AC-AVT-ECS-0007): the hold resolved lane 0 for this
+         * tick, and Journal::emplace looked ParallelPass and the lane up again on every call before it laid the value
+         * the same way; a create_all of five parts paid six lookups per row, create_us=1166 for 1920 rows of
+         * GisTrrMcroHndSynSystem in the kernel budget run of 2026-12-24 10:19. */
         if (hold_.lane == 0u) {
-            Journal(registry_).emplace<T>(entity, value);
+            registry_.emplace_or_replace<T>(entity, value);
             return;
         }
         (void)lane_journal_emplace_held(hold_, entity, &internal::journal_apply_emplace<T>, &value,
@@ -236,8 +240,8 @@ public:
     template <typename T>
     void emplace(Entity entity) {
         if constexpr (std::is_empty_v<T>) {
-            if (hold_.lane == 0u) {
-                Journal(registry_).emplace<T>(entity);
+            if (hold_.lane == 0u) {  // off a lane straight on the registry, as the value form (P1786)
+                registry_.emplace_or_replace<T>(entity);
                 return;
             }
             (void)lane_journal_emplace_held(hold_, entity, &internal::journal_apply_emplace<T>, nullptr, 0u);
@@ -406,8 +410,8 @@ public:
      */
     template <typename T>
     void remove(Entity entity) {
-        if (hold_.lane == 0u) {
-            Journal(registry_).remove<T>(entity);
+        if (hold_.lane == 0u) {  // off a lane straight on the registry, as Journal::remove lands it there (P1786)
+            registry_.remove<T>(entity);
             return;
         }
         (void)lane_journal_remove_held(hold_, entity, entt::type_hash<T>::value());

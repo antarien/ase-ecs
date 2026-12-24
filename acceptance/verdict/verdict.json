@@ -1323,7 +1323,7 @@
   }
  ],
  "guard": {
-  "at_unix": 1798111910,
+  "at_unix": 1798119531,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
@@ -1332,20 +1332,27 @@
  },
  "module": "ase-ecs",
  "red": [],
- "root_commit": "9abf2e2e60a09853fee55e9c340e81fbd3945c02",
+ "root_commit": "07d92c56171a3dc10d296b6e5feba8c9106396af",
  "source": {
-  "head": "b365efc3302bb51a4358f41162560e442488d1cf",
+  "head": "07d92c56171a3dc10d296b6e5feba8c9106396af",
   "paths": {
-   "modules/ase-combat/src/sync/cmb_spt_syn_sys.cpp": "7083791074d450c3aaf5d9b7ee973486b6218f4d6f51b8af73168000df8fd1d1"
+   "modules/ase-hub/src/network/hub_row_rls_pnd_sys.cpp": "c3295b109e620fd61bea27e9bcd539567fde6c2f0677ef08e83012b7b3490710",
+   "modules/ase-terrain/src/hub/terrain_hub_smpl_pub_sys.cpp": "d646f89822f606e7090e425a6021126ce51a3d94a526073b258047a55ed094a4"
   },
-  "settled": false,
-  "taken_unix": 1798111737.4032233,
+  "settled": true,
+  "taken_unix": 1798119271.611489,
   "unit": "core/ase-ecs",
-  "unit_digest": "de8b3d03fa022292972382dc8fa524d5b382e5dd1afabf167a4abbc9587fc29d",
+  "unit_digest": "a6e1103f50adb3eae592cd82b32ba966a550f0530bf14a77c02672e27c85da70",
   "unit_dirty": {
-   "core/ase-ecs/acceptance/verdict/consistency.json": "cd22878c1c2934adcef89d044b4591bb533ad3cd4da36b7cc5f008c63e7cc024"
+   "core/ase-ecs/acceptance/verdict/budget.json": "c953763f8b599bac48f05f665a5d71da9e1fa7fc0b9af94ac9b37bf1b8bf4957",
+   "core/ase-ecs/acceptance/verdict/consistency.json": "d0ddc45378f22068ed7de8d4b73d90747b7a24c21cc996b3bb67cb37a2b1c66b",
+   "core/ase-ecs/acceptance/verdict/verdict.json": "63d905d5df396b7518e434c8d23e93a10468383357b025173b26ab56db0a92be",
+   "core/ase-ecs/data/system_access.json": "54241d6627b6c1e0153412a40c50a3eeed5b08f2884d2ab04f52c69867e62f3c",
+   "core/ase-ecs/data/system_cadence.json": "fd7b5c3341871bf5668cf1612a483c64acef7e9a96960a64611caf7ad330ff30",
+   "core/ase-ecs/src/internal/level_pool.cpp": "860c7a26ab8445334720b32e19f58e3f45c8008ca757440c75bf93aa375279ab",
+   "core/ase-ecs/src/internal/system_access_table.cpp": "4fbed9bedff544928fa38e462b34a708b4be62e9708e9524f0c6c15811d12ec1"
   },
-  "unit_head": "93acd3d0c396fab7832f7d2e985acf78d5acd938"
+  "unit_head": "a6b745618d03c889285ce4cc11c76dc7b9c9a29a"
  },
- "written_unix": 1798111910
+ "written_unix": 1798119530
 }

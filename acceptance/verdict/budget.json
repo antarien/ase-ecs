@@ -4,7 +4,7 @@
   {
    "counter_aborted": false,
    "counter_broke": true,
-   "counter_detail": "least sample 0.248757 beyond 0.54",
+   "counter_detail": "least sample 0.248995 beyond 0.54",
    "counter_reached_s": 0.0,
    "counter_reached_samples": 0,
    "drawn_ranges": 3,
@@ -12,8 +12,8 @@
    "file": "AC-AVT-ECS-0019.json",
    "id": "AC-AVT-ECS-0019",
    "nominal_aborted": false,
-   "nominal_detail": "least sample 0.642167 within 0.54",
-   "nominal_measured": 0.6421669125556946,
+   "nominal_detail": "least sample 0.658605 within 0.54",
+   "nominal_measured": 0.65860515832901,
    "nominal_passed": true,
    "nominal_reached_s": 0.0,
    "nominal_reached_samples": 0,
@@ -27,7 +27,7 @@
   }
  ],
  "guard": {
-  "at_unix": 1798111934,
+  "at_unix": 1798119557,
   "by": "unit_acceptance_guard",
   "checks_only": [],
   "foreign": [],
@@ -36,21 +36,22 @@
  },
  "module": "ase-ecs",
  "red": [],
- "root_commit": "9abf2e2e60a09853fee55e9c340e81fbd3945c02",
+ "root_commit": "07d92c56171a3dc10d296b6e5feba8c9106396af",
  "source": {
-  "head": "b365efc3302bb51a4358f41162560e442488d1cf",
+  "head": "07d92c56171a3dc10d296b6e5feba8c9106396af",
   "paths": {
-   "modules/ase-combat/src/sync/cmb_spt_syn_sys.cpp": "7083791074d450c3aaf5d9b7ee973486b6218f4d6f51b8af73168000df8fd1d1"
+   "modules/ase-hub/src/network/hub_row_rls_pnd_sys.cpp": "c3295b109e620fd61bea27e9bcd539567fde6c2f0677ef08e83012b7b3490710",
+   "modules/ase-terrain/src/hub/terrain_hub_smpl_pub_sys.cpp": "d646f89822f606e7090e425a6021126ce51a3d94a526073b258047a55ed094a4"
   },
-  "settled": false,
-  "taken_unix": 1798111737.4032233,
+  "settled": true,
+  "taken_unix": 1798119271.611489,
   "unit": "core/ase-ecs",
   "unit_built": [
-   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   "2b9ef2d7b01b7be8f06371ad6718eb3e71efa5640d55480e4d08188fd49ab44f",
+   "2b9ef2d7b01b7be8f06371ad6718eb3e71efa5640d55480e4d08188fd49ab44f"
   ],
-  "unit_digest": "de8b3d03fa022292972382dc8fa524d5b382e5dd1afabf167a4abbc9587fc29d",
-  "unit_head": "93acd3d0c396fab7832f7d2e985acf78d5acd938"
+  "unit_digest": "a6e1103f50adb3eae592cd82b32ba966a550f0530bf14a77c02672e27c85da70",
+  "unit_head": "a6b745618d03c889285ce4cc11c76dc7b9c9a29a"
  },
- "written_unix": 1798111933
+ "written_unix": 1798119557
 }

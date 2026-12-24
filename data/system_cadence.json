@@ -61054,7 +61054,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:202 TerrainChkStrtCalcSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:204 TerrainChkStrtCalcSystem"
   },
   "TerrainChkSttsCalcSystem": {
    "units": [
@@ -61064,7 +61064,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:198 TerrainChkSttsCalcSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:200 TerrainChkSttsCalcSystem"
   },
   "TerrainChkSystem": {
    "units": [
@@ -61271,7 +61271,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:312 TerrainEntSrfCalcSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:320 TerrainEntSrfCalcSystem"
   },
   "TerrainGenDevnSystem": {
    "units": [
@@ -61381,7 +61381,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:154 TerrainHeapDelSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:156 TerrainHeapDelSystem"
   },
   "TerrainHgtClcSystem": {
    "units": [
@@ -61473,7 +61473,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:291 TerrainHubCavePubSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:299 TerrainHubCavePubSystem",
    "round_us": 678
   },
   "TerrainHubCaveSynSystem": {
@@ -61524,7 +61524,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:204 TerrainHubChkSttsPubSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:206 TerrainHubChkSttsPubSystem",
    "round_us": 5
   },
   "TerrainHubChnkCnstSynSystem": {
@@ -61555,7 +61555,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:311 TerrainHubEntPosSynSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:319 TerrainHubEntPosSynSystem"
   },
   "TerrainHubEntSrfPubSystem": {
    "units": [
@@ -61565,7 +61565,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:314 TerrainHubEntSrfPubSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:322 TerrainHubEntSrfPubSystem",
    "round_us": 11
   },
   "TerrainHubGenMatSynSystem": {
@@ -61619,6 +61619,16 @@
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
    "registered": "modules/ase-terrain/include/ase/terrain/terrain_star_module.hpp:141 TerrainHubLyrCnstSynSystem"
   },
+  "TerrainHubMcroChgPubSystem": {
+   "units": [
+    "ase-terrain"
+   ],
+   "schedule": "Dissemination",
+   "tier": "Cyclic",
+   "rate": 1,
+   "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:290 TerrainHubMcroChgPubSystem"
+  },
   "TerrainHubMcroCntPubSystem": {
    "units": [
     "ase-terrain"
@@ -61627,7 +61637,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:297 TerrainHubMcroCntPubSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:305 TerrainHubMcroCntPubSystem"
   },
   "TerrainHubMcroPubSystem": {
    "units": [
@@ -61637,7 +61647,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:280 TerrainHubMcroPubSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:282 TerrainHubMcroPubSystem",
    "round_us": 678
   },
   "TerrainHubMcroRlsSystem": {
@@ -61648,7 +61658,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:279 TerrainHubMcroRlsSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:281 TerrainHubMcroRlsSystem",
    "round_us": 1050
   },
   "TerrainHubMcroSelSystem": {
@@ -61659,7 +61669,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:287 TerrainHubMcroSelSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:295 TerrainHubMcroSelSystem",
    "round_us": 225
   },
   "TerrainHubMicBegnPubSystem": {
@@ -61670,7 +61680,7 @@
    "tier": "Kinetic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:259 TerrainHubMicBegnPubSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:261 TerrainHubMicBegnPubSystem"
   },
   "TerrainHubMicBlkPubSystem": {
    "units": [
@@ -61680,7 +61690,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:264 TerrainHubMicBlkPubSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:266 TerrainHubMicBlkPubSystem",
    "round_us": 678
   },
   "TerrainHubMicKeepCnstSynSystem": {
@@ -61701,7 +61711,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:263 TerrainHubMicRelsPubSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:265 TerrainHubMicRelsPubSystem",
    "round_us": 68
   },
   "TerrainHubMicWaitPubSystem": {
@@ -61712,7 +61722,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:269 TerrainHubMicWaitPubSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:271 TerrainHubMicWaitPubSystem",
    "round_us": 678
   },
   "TerrainHubMutHeapSystem": {
@@ -61905,7 +61915,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:187 TerrainHubSmplPubSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:189 TerrainHubSmplPubSystem",
    "round_us": 4508
   },
   "TerrainHubSmplRgstSystem": {
@@ -61987,7 +61997,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:303 TerrainHubTrcPubSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:311 TerrainHubTrcPubSystem"
   },
   "TerrainHubTrfmPubSystem": {
    "units": [
@@ -62037,7 +62047,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:152 TerrainHydDelSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:154 TerrainHydDelSystem"
   },
   "TerrainLogTrcSystem": {
    "units": [
@@ -62087,7 +62097,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:241 TerrainMcroCalcSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:243 TerrainMcroCalcSystem"
   },
   "TerrainMcroCpctCalcSystem": {
    "units": [
@@ -62097,7 +62107,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:227 TerrainMcroCpctCalcSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:229 TerrainMcroCpctCalcSystem"
   },
   "TerrainMcroPndCalcSystem": {
    "units": [
@@ -62107,7 +62117,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:221 TerrainMcroPndCalcSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:223 TerrainMcroPndCalcSystem"
   },
   "TerrainMcroRockCalcSystem": {
    "units": [
@@ -62127,7 +62137,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:234 TerrainMcroRockCellSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:236 TerrainMcroRockCellSystem"
   },
   "TerrainMcroSpwnSystem": {
    "units": [
@@ -62137,7 +62147,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:215 TerrainMcroSpwnSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:217 TerrainMcroSpwnSystem"
   },
   "TerrainMutAplySystem": {
    "units": [
@@ -62738,7 +62748,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:178 TerrainSmplCalcGenSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:180 TerrainSmplCalcGenSystem"
   },
   "TerrainSmplCalcSystem": {
    "units": [
@@ -62748,7 +62758,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:181 TerrainSmplCalcSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:183 TerrainSmplCalcSystem"
   },
   "TerrainSmplCellIdxSystem": {
    "units": [
@@ -62758,7 +62768,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:169 TerrainSmplCellIdxSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:171 TerrainSmplCellIdxSystem"
   },
   "TerrainSmplDelSystem": {
    "units": [
@@ -62768,7 +62778,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:147 TerrainSmplDelSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:149 TerrainSmplDelSystem"
   },
   "TerrainSmplGapLnkSystem": {
    "units": [
@@ -62788,7 +62798,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:160 TerrainSmplIntpSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:162 TerrainSmplIntpSystem"
   },
   "TerrainSmplMarkEndSystem": {
    "units": [
@@ -62798,7 +62808,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:176 TerrainSmplMarkEndSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:178 TerrainSmplMarkEndSystem"
   },
   "TerrainSmplMarkSystem": {
    "units": [
@@ -62808,7 +62818,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:171 TerrainSmplMarkSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:173 TerrainSmplMarkSystem"
   },
   "TerrainSmplMissLogSystem": {
    "units": [
@@ -62818,7 +62828,7 @@
    "tier": "Frame",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:185 TerrainSmplMissLogSystem"
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:187 TerrainSmplMissLogSystem"
   },
   "TerrainSpcDmndCalcSystem": {
    "units": [
@@ -62879,7 +62889,7 @@
    "tier": "Cyclic",
    "rate": 1,
    "reason": "runs every tick of its tier: a slower rate stands only with a proven reader",
-   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:253 TerrainStrmMicNearCalcSystem",
+   "registered": "modules/ase-terrain/include/ase/terrain/terrain_measure_module.hpp:255 TerrainStrmMicNearCalcSystem",
    "round_us": 678
   },
   "TerrainStrmObsPubSystem": {

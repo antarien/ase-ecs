@@ -25,7 +25,7 @@
  * @actor       Entity Registry Steward (ENTIREGSTE)
  * @created     2026-12-17
  * @modified    2026-12-22
- * @version     00.01.14.00009 [feat]
+ * @version     00.01.14.00010 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -159,6 +159,9 @@ struct LevelPool::Impl {
     // the end of the pool: written under mutex, read by spinning workers without it
     std::atomic<bool> stopping{false};
     bool started = false;
+    // workers that entered worker_loop (under mutex): start() returns only once every lane stands
+    uint32_t up = 0u;
+    std::condition_variable came_up;  // a worker entered worker_loop
     LevelJob job = nullptr;
     LevelStall stall = nullptr;
     void* context = nullptr;
@@ -257,6 +260,11 @@ struct LevelPool::Impl {
         const std::string name = "ase-lane-" + std::to_string(lane);
         pthread_setname_np(pthread_self(), name.c_str());
 #endif
+        {
+            const std::lock_guard<std::mutex> lock(mutex);
+            ++up;
+        }
+        came_up.notify_one();
         uint64_t seen = 0u;
         for (;;) {
             LevelJob level_job = nullptr;
@@ -319,6 +327,11 @@ struct LevelPool::Impl {
         for (uint32_t lane = 1u; lane < lanes; ++lane) {
             workers.emplace_back([this, lane] { worker_loop(lane); });
         }
+        // THE LANES STAND BEFORE THE FIRST PASS (AC-AVT-ECS-0019, register P1779): a thread just created has not
+        // entered its loop yet, and the first tick of a fresh App followed App::startup at once, so its levels ran on
+        // the calling thread alone (lane_share tick 0: cpu 0.031052 s of wall 0.033369 s on four lanes)
+        std::unique_lock<std::mutex> lock(mutex);
+        came_up.wait(lock, [this] { return up + 1u >= lanes; });
     }
 };
 
